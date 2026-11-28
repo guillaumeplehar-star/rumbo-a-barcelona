@@ -22,12 +22,12 @@ de la barre d'adresse (ou *Réglages → Installer l'application* dans l'app).
 | Section | Contenu |
 |---|---|
 | 🏠 **Accueil** | Compte à rebours avant le départ, série de jours, objectif quotidien, révisions du jour, phrase du jour et astuce culturelle |
-| 📚 **Vocabulaire** | ~1 190 mots et expressions en 34 thèmes de la vie à Barcelone (logement, bar, métro, démarches NIE, santé, espagnol familier, faux amis, catalan de survie… et pour aller plus loin : donner son avis, fêtes et traditions, escapades, relations, expressions idiomatiques, actualité, cuisine, travail) avec recherche |
+| 📚 **Vocabulaire** | ~1 575 mots et expressions en 46 thèmes de la vie à Barcelone (logement, vie de quartier, bar, métro, démarches NIE, santé, vêtements, ménage, sport, plage, espagnol familier, faux amis, catalan de survie… et pour aller plus loin : donner son avis, fêtes et traditions, escapades, relations, expressions idiomatiques, actualité, culture, fac, écologie, travail), avec recherche et filtre par niveau |
 | 🃏 **Cartes mémoire** | Répétition espacée : les mots reviennent juste avant que tu les oublies |
 | ✅ ✍️ 🎧 🎤 | QCM, écriture, dictée et prononciation pour chaque thème |
 | 📖 **Grammaire** | 31 leçons courtes (A1 → B2) avec exercices corrigés : des bases jusqu'au subjonctif, aux hypothèses (*si tuviera…*) et au discours indirect |
 | 🔁 **Conjugaison** | 56 verbes × 10 temps (avec *vosotros*, plus-que-parfait et subjonctif imparfait), tableaux et entraînement ciblé |
-| 💬 **Dialogues** | 24 situations réelles (aéroport, bar, menu du jour, colocation, carte SIM, coiffeur, mairie, banque, médecin, entretien d'embauche, calçotada, Sant Jordi, état des lieux de fin de séjour, au revoir…) à écouter, avec jeu de rôle et quiz |
+| 💬 **Dialogues** | 36 situations réelles (aéroport, taxi, bar, menu du jour, colocation, ménage entre colocs, voisin bruyant, carte SIM, Poste, coiffeur, salle de sport, mairie, banque, médecin, plainte pour vol, vélo d'occasion, train et auberge pour Gérone, match du Barça, plage, entretien d'embauche, calçotada, Sant Jordi, état des lieux de fin de séjour, au revoir…) à écouter, avec jeu de rôle et quiz |
 | 🧩 **Phrases** | Remettre les mots d'une phrase dans l'ordre, ou l'écrire sous la dictée (phrases des dialogues et des exemples) |
 | 📰 **Lectures** | 8 textes (A2 → B2) sur Barcelone : quartiers, horaires, catalan, castells, Gaudí, Sant Jordi, logement, Sant Joan. Lecture phrase par phrase, traduction, vocabulaire et quiz |
 | 🎯 **Missions** | 36 défis à relever sur place (commander, téléphoner, débattre…), avec une mission du jour une fois arrivé |

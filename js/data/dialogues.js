@@ -703,6 +703,362 @@ el reencuentro|les retrouvailles
   ['« Ojalá pudiera quedarme un año más » veut dire…', ['Si seulement je pouvais rester un an de plus', 'Je vais rester un an de plus', 'Je ne veux pas rester'], 0],
 ]),
 
+D('taxi', '🚕', 'En taxi', 'A1', { A: 'Taxista', B: 'Tú' },
+  'Il est tard et tu es fatigué(e) : tu prends un taxi pour rentrer chez toi, à Gràcia.', `
+B|¡Hola! ¿Está libre?|Bonjour ! Vous êtes libre ?
+A|Sí, suba. ¿Adónde vamos?|Oui, montez. On va où ?
+B|A la calle Verdi, número veinte, en Gràcia, por favor.|Rue Verdi, numéro vingt, à Gràcia, s'il vous plaît.
+A|Muy bien. ¿Vamos por la Diagonal o prefiere otro camino?|Très bien. On passe par la Diagonal, ou vous préférez un autre chemin ?
+B|Como usted quiera, el más rápido.|Comme vous voulez, le plus rapide.
+A|A esta hora no hay tráfico. En diez minutos estamos.|À cette heure-ci, il n'y a pas de circulation. On y est dans dix minutes.
+B|Perfecto. ¿Más o menos cuánto me va a costar?|Parfait. Ça va me coûter combien, à peu près ?
+A|Unos doce o trece euros, con el suplemento de noche.|Environ douze ou treize euros, avec le supplément de nuit.
+B|Vale. ¿Puedo pagar con tarjeta?|D'accord. Je peux payer par carte ?
+A|Sí, claro, llevo datáfono.|Oui, bien sûr, j'ai un terminal de paiement.
+A|Ya estamos. ¿Le dejo aquí, en la esquina?|Nous y voilà. Je vous laisse ici, au coin ?
+B|Sí, aquí está bien. ¿Me da un recibo, por favor?|Oui, ici c'est bien. Vous me donnez un reçu, s'il vous plaît ?
+A|Aquí tiene. ¡Buenas noches!|Voilà. Bonne nuit !
+B|¡Gracias, buenas noches!|Merci, bonne nuit !
+`, `
+¿está libre?|vous êtes libre ? (taxi)
+suba|montez (vouvoiement)
+¿adónde vamos?|on va où ?
+el suplemento de noche|le supplément de nuit
+el datáfono|le terminal de paiement
+¿le dejo aquí?|je vous laisse ici ?
+`, [
+  ['Où va la personne ?', ['À Gràcia', 'À la Barceloneta', 'À l’aéroport'], 0],
+  ['Pourquoi le prix est-il un peu plus élevé ?', ['À cause du supplément de nuit', 'À cause des bagages', 'À cause des embouteillages'], 0],
+  ['Que demande la personne à la fin ?', ['Un reçu', 'La monnaie', 'Le numéro du chauffeur'], 0],
+]),
+
+D('correos', '📦', 'Récupérer un colis à la Poste', 'A2', { A: 'Empleada', B: 'Tú' },
+  'Le facteur est passé pendant que tu étais en cours : tu vas chercher ton colis au bureau de Correos.', `
+A|¡Buenos días! ¿Qué número tiene?|Bonjour ! Vous avez quel numéro ?
+B|El cuarenta y dos. Vengo a recoger un paquete.|Le quarante-deux. Je viens récupérer un colis.
+A|¿Me deja el aviso de llegada y su documento de identidad?|Vous me donnez l'avis de passage et votre pièce d'identité ?
+B|Aquí tiene el aviso. ¿Le vale el pasaporte?|Voici l'avis. Le passeport, ça vous va ?
+A|Sí, perfecto. A ver... Aquí está. Es una caja bastante grande.|Oui, parfait. Voyons... Le voilà. C'est un carton assez gros.
+B|Sí, me la envía mi familia desde Francia.|Oui, c'est ma famille qui me l'envoie de France.
+A|Firme aquí, por favor.|Signez ici, s'il vous plaît.
+B|Ya está. Ah, y también quería enviar esta carta a París.|Voilà. Ah, et je voulais aussi envoyer cette lettre à Paris.
+A|¿Ordinaria o certificada?|En envoi simple ou en recommandé ?
+B|Ordinaria. No es urgente. ¿Cuánto cuesta?|Simple. Ce n'est pas urgent. Ça coûte combien ?
+A|Son dos euros con diez. ¿Algo más?|Ça fait deux euros dix. Autre chose ?
+B|No, nada más. ¿Cuánto tarda en llegar?|Non, rien d'autre. Elle met combien de temps à arriver ?
+A|Unos cuatro o cinco días laborables.|Environ quatre ou cinq jours ouvrables.
+B|Vale, muchas gracias. ¡Que tenga un buen día!|D'accord, merci beaucoup. Bonne journée !
+`, `
+recoger un paquete|récupérer un colis
+el aviso de llegada|l'avis de passage
+firme aquí|signez ici
+ordinario / ordinaria|en envoi simple
+certificado / certificada|en recommandé
+los días laborables|les jours ouvrables
+`, [
+  ['Que doit montrer la personne pour récupérer son colis ?', ['L’avis de passage et une pièce d’identité', 'Seulement sa carte bancaire', 'Son contrat de location'], 0],
+  ['Comment la lettre est-elle envoyée ?', ['En envoi simple', 'En recommandé', 'En express'], 0],
+  ['Combien de temps mettra la lettre ?', ['4 ou 5 jours ouvrables', '24 heures', 'Deux semaines'], 0],
+]),
+
+D('gimnasio', '🏋️', 'S’inscrire à la salle de sport', 'A2', { A: 'Recepcionista', B: 'Tú' },
+  'Tu veux te remettre en forme : tu passes à la salle de sport du quartier pour te renseigner.', `
+A|¡Hola! ¿En qué te puedo ayudar?|Salut ! Je peux t'aider ?
+B|Hola, quería información para apuntarme al gimnasio.|Salut, je voudrais des infos pour m'inscrire à la salle.
+A|Claro. Tenemos la cuota mensual, que son cuarenta euros, o la trimestral, que sale un poco más barata.|Bien sûr. On a l'abonnement mensuel, à quarante euros, ou le trimestriel, qui revient un peu moins cher.
+B|Solo me quedo hasta junio. ¿Hay permanencia?|Je ne reste que jusqu'en juin. Il y a une durée d'engagement ?
+A|No, puedes darte de baja cuando quieras, avisando con quince días de antelación.|Non, tu peux résilier quand tu veux, en prévenant quinze jours à l'avance.
+B|Genial. ¿Y qué incluye la cuota?|Génial. Et qu'est-ce qui est compris dans l'abonnement ?
+A|La sala de máquinas, las clases dirigidas y la piscina. Hay yoga, spinning, pilates...|La salle de musculation, les cours collectifs et la piscine. Il y a du yoga, du spinning, du pilates...
+B|¿Hay que reservar las clases?|Il faut réserver les cours ?
+A|Sí, desde la app, con un día de antelación. Las de la tarde se llenan muy rápido.|Oui, depuis l'appli, un jour à l'avance. Ceux du soir se remplissent très vite.
+B|Vale. ¿Puedo probar un día antes de apuntarme?|D'accord. Je peux essayer un jour avant de m'inscrire ?
+A|Sí, la primera sesión es gratis. ¿Quieres venir mañana?|Oui, la première séance est gratuite. Tu veux venir demain ?
+B|Perfecto, vengo mañana por la tarde. ¿Tengo que traer algo?|Parfait, je viens demain après-midi. Je dois apporter quelque chose ?
+A|Una toalla y un candado para la taquilla del vestuario.|Une serviette et un cadenas pour le casier du vestiaire.
+B|Muy bien, ¡hasta mañana!|Très bien, à demain !
+`, `
+apuntarse|s'inscrire
+la cuota|l'abonnement, la cotisation
+la permanencia|la durée d'engagement minimum
+darse de baja|résilier, se désinscrire
+las clases dirigidas|les cours collectifs
+el candado|le cadenas
+la taquilla|le casier (et aussi : le guichet)
+`, [
+  ['Combien coûte l’abonnement mensuel ?', ['40 €', '14 €', '60 €'], 0],
+  ['Que faut-il faire pour résilier ?', ['Prévenir 15 jours à l’avance', 'Payer trois mois de plus', 'Venir avec son passeport'], 0],
+  ['Que faut-il apporter pour la séance d’essai ?', ['Une serviette et un cadenas', 'Une photo d’identité', 'Des baskets neuves'], 0],
+]),
+
+D('limpieza', '🧹', 'Le ménage entre colocs', 'A2', { A: 'Laura', B: 'Tú' },
+  'La cuisine de la coloc est un champ de bataille : Laura propose d’organiser le ménage.', `
+A|Oye, ¿tienes un momento? Quería hablar contigo de la limpieza.|Dis, tu as un moment ? Je voulais te parler du ménage.
+B|Claro, dime. ¿Pasa algo?|Bien sûr, dis-moi. Il y a un souci ?
+A|Nada grave, pero la cocina está fatal. Nadie friega los platos y la basura se acumula.|Rien de grave, mais la cuisine est dans un état… Personne ne fait la vaisselle et les poubelles s'accumulent.
+B|Tienes razón, perdona. Esta semana he tenido muchísimas clases.|Tu as raison, pardon. Cette semaine, j'ai eu énormément de cours.
+A|No pasa nada. ¿Qué te parece si hacemos un turno de limpieza?|C'est pas grave. Qu'est-ce que tu dirais d'un planning de ménage ?
+B|Me parece genial. ¿Cómo lo organizamos?|Ça me paraît génial. On l'organise comment ?
+A|Pues cada semana uno se encarga de la cocina, otro del baño y otro del salón.|Eh bien, chaque semaine, l'un s'occupe de la cuisine, un autre de la salle de bain et un autre du salon.
+B|Vale. ¿Y la basura?|D'accord. Et les poubelles ?
+A|El que tenga la cocina saca la basura y separa el reciclaje.|Celui qui a la cuisine sort les poubelles et trie le recyclage.
+B|Me parece justo. ¿Empiezo yo con la cocina esta semana?|Ça me paraît juste. Je commence par la cuisine cette semaine ?
+A|¡Perfecto! Yo me pido el baño. Y le escribimos a Marc para que haga el salón.|Parfait ! Moi, je prends la salle de bain. Et on écrit à Marc pour qu'il fasse le salon.
+B|Por cierto, se ha acabado el detergente. ¿Hacemos un bote común para estas cosas?|Au fait, il n'y a plus de lessive. On fait une cagnotte commune pour ces trucs-là ?
+A|Buena idea. Ponemos diez euros cada uno al mes.|Bonne idée. On met dix euros chacun par mois.
+B|Hecho. ¡Esta noche la cocina queda como nueva!|Marché conclu. Ce soir, la cuisine sera comme neuve !
+`, `
+estar fatal|être dans un état lamentable
+el turno de limpieza|le planning de ménage
+encargarse de|s'occuper de
+separar el reciclaje|trier les déchets
+me pido...|moi, je prends... (je me réserve)
+el bote (común)|la cagnotte commune
+`, [
+  ['Quel est le problème ?', ['La cuisine est sale', 'Le loyer a augmenté', 'Il y a trop de bruit'], 0],
+  ['De quoi s’occupe la personne cette semaine ?', ['De la cuisine', 'De la salle de bain', 'Du salon'], 0],
+  ['Combien chacun met-il dans la cagnotte ?', ['10 € par mois', '10 € par semaine', '20 € par mois'], 0],
+]),
+
+D('tren', '🚆', 'Un billet de train pour Gérone', 'A2', { A: 'Taquillera', B: 'Tú' },
+  'Tu veux passer le week-end à Gérone : tu achètes ton billet au guichet de la gare de Sants.', `
+B|Buenos días. Quería un billete para Girona para este sábado.|Bonjour. Je voudrais un billet pour Gérone pour ce samedi.
+A|¿Solo ida o ida y vuelta?|Aller simple ou aller-retour ?
+B|Ida y vuelta. Vuelvo el domingo por la tarde.|Aller-retour. Je rentre dimanche après-midi.
+A|Tiene dos opciones: el AVE, que tarda menos de cuarenta minutos, o el regional, que tarda una hora y media.|Vous avez deux options : l'AVE, qui met moins de quarante minutes, ou le régional, qui met une heure et demie.
+B|¿Y cuál me sale más barato?|Et lequel me revient le moins cher ?
+A|El regional, claro. Con el AVE pagaría más del doble.|Le régional, bien sûr. Avec l'AVE, vous paieriez plus du double.
+B|Entonces el regional. No tengo prisa.|Alors le régional. Je ne suis pas pressé(e).
+A|¿A qué hora quiere salir?|Vous voulez partir à quelle heure ?
+B|Por la mañana, sobre las nueve.|Le matin, vers neuf heures.
+A|Hay uno a las nueve y cuarto. El andén aparece en las pantallas unos minutos antes.|Il y en a un à neuf heures et quart. Le quai s'affiche sur les écrans quelques minutes avant.
+B|Perfecto. ¿Tengo que validar el billete antes de subir?|Parfait. Je dois valider le billet avant de monter ?
+A|Sí, en los tornos de la entrada al andén. Y guárdelo hasta la salida.|Oui, aux tourniquets à l'entrée du quai. Et gardez-le jusqu'à la sortie.
+B|De acuerdo. ¿Me lo puede imprimir, por favor?|D'accord. Vous pouvez me l'imprimer, s'il vous plaît ?
+A|Aquí tiene. ¡Buen viaje!|Voilà. Bon voyage !
+`, `
+¿cuál me sale más barato?|lequel me revient le moins cher ?
+tener prisa|être pressé(e)
+sobre las nueve|vers neuf heures
+el andén|le quai
+los tornos|les tourniquets
+validar|valider, composter
+`, [
+  ['Pourquoi la personne choisit-elle le régional ?', ['Il est moins cher', 'Il est plus rapide', 'L’AVE est complet'], 0],
+  ['Combien de temps met le train régional ?', ['Une heure et demie', 'Moins de quarante minutes', 'Trois heures'], 0],
+  ['Où valide-t-on le billet ?', ['Aux tourniquets à l’entrée du quai', 'Dans le train', 'Au guichet'], 0],
+]),
+
+D('albergue', '🛏️', 'Arrivée à l’auberge de jeunesse', 'A2', { A: 'Recepcionista', B: 'Tú' },
+  'Tu arrives à Gérone et tu t’installes dans une auberge de jeunesse pour le week-end.', `
+B|¡Hola, buenas tardes! Tengo una reserva para dos noches.|Bonjour ! J'ai une réservation pour deux nuits.
+A|¡Buenas! ¿Me dejas el pasaporte o el DNI, por favor?|Salut ! Tu me passes ton passeport ou ta carte d'identité, s'il te plaît ?
+B|Aquí tienes.|Tiens.
+A|Gracias. Estás en una habitación compartida de seis camas, en la segunda planta.|Merci. Tu es dans un dortoir de six lits, au deuxième étage.
+B|Vale. ¿Está incluido el desayuno?|D'accord. Le petit-déjeuner est compris ?
+A|Sí, de siete y media a diez, en el comedor. La tasa turística se paga aparte.|Oui, de sept heures et demie à dix heures, dans la salle à manger. La taxe de séjour se paie à part.
+B|¿Hay taquillas para dejar las cosas?|Il y a des casiers pour laisser ses affaires ?
+A|Sí, debajo de cada cama. Necesitas un candado; si no tienes, te vendemos uno aquí.|Oui, sous chaque lit. Il te faut un cadenas ; si tu n'en as pas, on t'en vend un ici.
+B|Tengo uno, gracias. ¿Y la contraseña del wifi?|J'en ai un, merci. Et le mot de passe du wifi ?
+A|Está en la tarjeta de la habitación. Ah, y el domingo tienes que dejar la habitación antes de las once.|Il est sur la carte de la chambre. Ah, et dimanche, tu dois libérer la chambre avant onze heures.
+B|¿Puedo dejar la mochila en consigna después? Mi tren sale por la tarde.|Je peux laisser mon sac à la consigne après ? Mon train part dans l'après-midi.
+A|Sin problema, la consigna es gratis para los clientes.|Pas de problème, la consigne est gratuite pour les clients.
+B|¡Genial! ¿Y qué me recomiendas ver en Girona?|Génial ! Et qu'est-ce que tu me conseilles de voir à Gérone ?
+A|El barrio judío, la catedral y las casas del río Onyar. ¡Y no te vayas sin pasear por la muralla!|Le quartier juif, la cathédrale et les maisons au bord de l'Onyar. Et ne pars pas sans te promener sur les remparts !
+`, `
+la habitación compartida|le dortoir (chambre partagée)
+la tasa turística|la taxe de séjour
+aparte|à part
+dejar la habitación|libérer la chambre
+la consigna|la consigne (à bagages)
+la muralla|les remparts
+`, [
+  ['Dans quel type de chambre dort la personne ?', ['Un dortoir de six lits', 'Une chambre double', 'Une chambre individuelle'], 0],
+  ['Avant quelle heure faut-il libérer la chambre dimanche ?', ['11 h', '10 h', 'Midi'], 0],
+  ['Que conseille le réceptionniste ?', ['Le quartier juif, la cathédrale et les remparts', 'La plage et le port', 'Le stade et les musées'], 0],
+]),
+
+D('futbol', '⚽', 'Un match du Barça au bar', 'B1', { A: 'Pol', B: 'Tú' },
+  'Soir de match : Pol, un ami catalan, t’emmène voir le Barça dans un bar bondé de Sant Antoni.', `
+A|¡Corre, que empieza el partido! He pillado sitio cerca de la pantalla.|Dépêche-toi, le match commence ! J'ai trouvé une place près de l'écran.
+B|¡Ya voy! Oye, ¿contra quién juega el Barça hoy?|J'arrive ! Dis, le Barça joue contre qui ce soir ?
+A|Contra el Madrid. Es el clásico, el partido más importante del año.|Contre le Real Madrid. C'est le Clásico, le match le plus important de l'année.
+B|Con razón está el bar a tope. Nunca había visto tanta gente con la camiseta azulgrana.|Pas étonnant que le bar soit plein à craquer. Je n'avais jamais vu autant de monde avec le maillot bleu et grenat.
+A|Aquí todos somos culés. Bueno, menos el camarero, que es del Espanyol.|Ici, on est tous pour le Barça. Enfin, sauf le serveur, qui est pour l'Espanyol.
+B|¡Pobre! ¿Y tú desde cuándo eres del Barça?|Le pauvre ! Et toi, tu es pour le Barça depuis quand ?
+A|Desde que nací. Mi abuelo me llevaba al Camp Nou todos los domingos.|Depuis ma naissance. Mon grand-père m'emmenait au Camp Nou tous les dimanches.
+B|¡Uy, casi! ¿Eso no era penalti?|Oh, presque ! Ce n'était pas penalty, ça ?
+A|¡Clarísimo! El árbitro no se entera de nada.|Évident ! L'arbitre ne capte rien.
+B|¡Gooool! ¿Quién lo ha marcado?|Buuut ! Qui l'a marqué ?
+A|¡No lo he visto, estaba abrazando a un desconocido! ¡Vamos!|Je ne l'ai pas vu, j'étais en train de serrer un inconnu dans mes bras ! Allez !
+B|¿Cómo van? Me he perdido con tanto grito.|C'est combien ? Je suis perdu(e) avec tous ces cris.
+A|Uno a cero para nosotros, y quedan diez minutos. Si aguantamos, nos ponemos líderes.|Un à zéro pour nous, et il reste dix minutes. Si on tient, on passe en tête du championnat.
+B|¡Qué nervios! La próxima vez quiero verlo en el estadio.|Quel stress ! La prochaine fois, je veux le voir au stade.
+`, `
+pillar sitio|trouver une place
+el clásico|le Clásico (Barça – Real Madrid)
+a tope|plein à craquer
+azulgrana|bleu et grenat (les couleurs du Barça)
+culé|supporter du Barça
+el árbitro|l'arbitre
+aguantar|tenir (bon)
+`, [
+  ['Contre quelle équipe joue le Barça ?', ['Le Real Madrid', 'L’Espanyol', 'L’Atlético'], 0],
+  ['Pour quelle équipe est le serveur ?', ['L’Espanyol', 'Le Barça', 'Le Real Madrid'], 0],
+  ['Quel est le score à dix minutes de la fin ?', ['1 à 0 pour le Barça', '0 à 0', '1 à 1'], 0],
+]),
+
+D('vecino', '🔊', 'Un voisin un peu trop bruyant', 'B1', { A: 'Sergi', B: 'Tú' },
+  'Depuis une semaine, ton voisin du dessus met de la musique jusqu’à deux heures du matin. Tu montes lui en parler, poliment.', `
+B|Hola, buenas noches. Perdona que te moleste, vivo justo debajo, en el tercero segunda.|Bonsoir. Excuse-moi de te déranger, j'habite juste en dessous, au troisième, porte 2.
+A|Ah, hola. ¿Qué pasa?|Ah, salut. Qu'est-ce qu'il y a ?
+B|Mira, no es por nada, pero estos días la música se oye muchísimo en mi piso, hasta muy tarde.|Écoute, c'est pas pour t'embêter, mais ces jours-ci, on entend énormément la musique chez moi, jusqu'à très tard.
+A|¿En serio? Uy, no tenía ni idea de que se oyera tanto.|Sérieux ? Oh, je n'avais aucune idée qu'on l'entendait autant.
+B|Sí, sobre todo a partir de medianoche. Y es que yo me levanto a las siete para trabajar.|Oui, surtout à partir de minuit. Et le truc, c'est que je me lève à sept heures pour travailler.
+A|Lo siento mucho, de verdad. Es que esta semana han venido unos amigos de fuera y nos hemos liado un poco.|Je suis vraiment désolé. C'est que cette semaine, des amis sont venus d'ailleurs et on s'est un peu laissé emporter.
+B|Lo entiendo, no pasa nada. Solo os pediría que bajarais el volumen a partir de las once.|Je comprends, ce n'est pas grave. Je vous demanderais juste de baisser le volume à partir de onze heures.
+A|Claro, sin problema. Y si algún día se nos va la mano, llama a la puerta sin cortarte.|Bien sûr, pas de problème. Et si un jour on exagère, frappe à la porte sans te gêner.
+B|Gracias, te lo agradezco. Y si un día hacéis una fiesta, avisadme antes, ¿vale?|Merci, c'est sympa. Et si un jour vous faites une fête, prévenez-moi avant, d'accord ?
+A|¡Mejor aún: te invitamos! Así no te molesta el ruido.|Encore mieux : on t'invite ! Comme ça, le bruit ne te dérangera pas.
+B|¡Trato hecho! Pues nada, me alegro de conocerte por fin.|Marché conclu ! Bon, je suis content(e) de te rencontrer enfin.
+A|Igualmente. Me llamo Sergi, por cierto.|Moi aussi. Je m'appelle Sergi, au fait.
+B|¡Pues nos vemos por la escalera! Buenas noches, Sergi.|Eh bien, on se croisera dans l'escalier ! Bonne nuit, Sergi.
+`, `
+perdona que te moleste|excuse-moi de te déranger
+no es por nada, pero...|c'est pas pour t'embêter, mais...
+liarse|se laisser emporter
+bajar el volumen|baisser le volume
+se nos va la mano|on exagère, on abuse
+sin cortarte|sans te gêner
+¡trato hecho!|marché conclu !
+`, [
+  ['Quel est le problème ?', ['La musique est trop forte la nuit', 'Une fuite d’eau', 'Des poubelles dans l’escalier'], 0],
+  ['Que demande la personne ?', ['De baisser le volume à partir de 23 h', 'D’arrêter toutes les fêtes', 'De déménager'], 0],
+  ['Comment se termine la conversation ?', ['Sergi propose de l’inviter à sa prochaine fête', 'Ils se disputent', 'La personne appelle la police'], 0],
+]),
+
+D('denuncia', '🚓', 'Porter plainte après un vol', 'B1', { A: 'Agente', B: 'Tú' },
+  'On t’a volé ton portefeuille dans le métro. Tu vas au commissariat des Mossos d’Esquadra pour porter plainte.', `
+A|Buenas tardes. ¿En qué le puedo ayudar?|Bonjour. En quoi puis-je vous aider ?
+B|Buenas tardes. Vengo a poner una denuncia. Me han robado la cartera en el metro.|Bonjour. Je viens porter plainte. On m'a volé mon portefeuille dans le métro.
+A|Lo siento. ¿Cuándo y dónde ha ocurrido exactamente?|Je suis désolé. Quand et où est-ce que ça s'est passé exactement ?
+B|Hace una hora, en la línea tres, entre Liceu y Drassanes. Había muchísima gente.|Il y a une heure, sur la ligne 3, entre Liceu et Drassanes. Il y avait énormément de monde.
+A|¿Vio a la persona que se la llevó?|Vous avez vu la personne qui l'a pris ?
+B|No, no me di cuenta de nada. Cuando bajé del vagón, el bolso estaba abierto.|Non, je ne me suis rendu compte de rien. Quand je suis descendu(e) du wagon, mon sac était ouvert.
+A|Por desgracia, pasa mucho. ¿Qué llevaba en la cartera?|Malheureusement, ça arrive souvent. Qu'est-ce qu'il y avait dans le portefeuille ?
+B|Unos cincuenta euros, la tarjeta del banco y mi documento de identidad francés.|Environ cinquante euros, ma carte bancaire et ma pièce d'identité française.
+A|¿Ha bloqueado ya la tarjeta?|Vous avez déjà fait opposition sur la carte ?
+B|Sí, llamé al banco nada más darme cuenta.|Oui, j'ai appelé la banque dès que je m'en suis rendu compte.
+A|Muy bien. Necesito sus datos: nombre, dirección en Barcelona y un teléfono de contacto.|Très bien. J'ai besoin de vos coordonnées : nom, adresse à Barcelone et un téléphone.
+B|Claro. ¿Me darán un justificante de la denuncia?|Bien sûr. Vous me donnerez un récépissé de la plainte ?
+A|Sí, le doy una copia. La necesitará para pedir un documento nuevo en su consulado.|Oui, je vous donne une copie. Vous en aurez besoin pour refaire vos papiers au consulat.
+B|¿Y hay alguna posibilidad de recuperar la cartera?|Et il y a une chance de récupérer le portefeuille ?
+A|A veces aparecen en objetos perdidos, sin el dinero. Si la encontramos, le llamaremos.|Parfois, ils réapparaissent aux objets trouvés, sans l'argent. Si on le retrouve, on vous appellera.
+B|Gracias por todo. La próxima vez llevaré el bolso por delante.|Merci pour tout. La prochaine fois, je porterai mon sac devant moi.
+`, `
+poner una denuncia|porter plainte
+¿cuándo ha ocurrido?|quand est-ce arrivé ?
+darse cuenta de|se rendre compte de
+bloquear la tarjeta|faire opposition sur sa carte
+nada más + infinitif|dès que…
+el justificante|le récépissé, le justificatif
+objetos perdidos|les objets trouvés
+`, [
+  ['Où a eu lieu le vol ?', ['Dans le métro, ligne 3', 'Dans un bar de Gràcia', 'À la plage'], 0],
+  ['À quoi servira la copie de la plainte ?', ['À refaire ses papiers au consulat', 'À se faire rembourser par le métro', 'À ouvrir un compte'], 0],
+  ['Qu’a déjà fait la personne ?', ['Faire opposition sur sa carte', 'Retrouver le voleur', 'Aller au consulat'], 0],
+]),
+
+D('bici', '🚲', 'Acheter un vélo d’occasion', 'B1', { A: 'Iván', B: 'Tú' },
+  'Tu as trouvé un vélo d’occasion sur une appli de petites annonces. Tu retrouves le vendeur devant le marché de Sant Antoni pour l’essayer.', `
+B|¡Hola! ¿Eres Iván? Te escribí por lo de la bici.|Salut ! Tu es Iván ? Je t'ai écrit pour le vélo.
+A|¡Sí, hola! Aquí la tienes. Está casi nueva, solo la he usado un año.|Oui, salut ! Le voilà. Il est presque neuf, je ne l'ai utilisé qu'un an.
+B|Tiene buena pinta. ¿Puedo probarla?|Il a l'air bien. Je peux l'essayer ?
+A|Claro, date una vuelta por la plaza.|Bien sûr, fais un tour sur la place.
+B|Los frenos van bien, pero las marchas hacen un ruido raro.|Les freins marchent bien, mais les vitesses font un drôle de bruit.
+A|Es la cadena, que necesita un poco de aceite. Nada grave.|C'est la chaîne, il lui faut un peu d'huile. Rien de grave.
+B|Ya... En el anuncio ponía ciento veinte euros. ¿Me la dejarías en noventa?|Mouais... Dans l'annonce, c'était cent vingt euros. Tu me le laisserais à quatre-vingt-dix ?
+A|Uf, noventa es muy poco. Ten en cuenta que te llevas también el candado y las luces.|Ouf, quatre-vingt-dix, c'est très peu. Tiens compte du fait que tu repars aussi avec l'antivol et les lumières.
+B|Ya, pero tendré que llevarla al taller para arreglar las marchas. ¿Cien?|Oui, mais je vais devoir l'emmener à l'atelier pour réparer les vitesses. Cent ?
+A|Venga, ciento diez y no se hable más.|Allez, cent dix et on n'en parle plus.
+B|Vale, trato hecho. ¿Te puedo pagar por Bizum?|D'accord, marché conclu. Je peux te payer par Bizum ?
+A|Perfecto. Te paso mi número.|Parfait. Je te donne mon numéro.
+B|Ya está, te lo acabo de mandar. ¿Te ha llegado?|Voilà, je viens de te l'envoyer. Tu l'as reçu ?
+A|Sí, aquí está. ¡Que la disfrutes! Y átala siempre bien, que en Barcelona roban muchas bicis.|Oui, c'est bon. Profites-en bien ! Et attache-le toujours bien, il y a beaucoup de vols de vélos à Barcelone.
+`, `
+tener buena pinta|avoir l'air bien
+darse una vuelta|faire un tour
+las marchas|les vitesses
+¿me la dejarías en...?|tu me le laisserais à... ?
+y no se hable más|et on n'en parle plus
+Bizum|le paiement instantané entre téléphones (très utilisé en Espagne)
+atar|attacher
+`, [
+  ['Quel était le prix dans l’annonce ?', ['120 €', '110 €', '90 €'], 0],
+  ['À quel prix la personne achète-t-elle le vélo ?', ['110 €', '100 €', '90 €'], 0],
+  ['Quel est le problème du vélo ?', ['Les vitesses font du bruit', 'Les freins ne marchent pas', 'Il manque une lumière'], 0],
+]),
+
+D('series', '📺', 'Parler d’une série', 'B1', { A: 'Marta', B: 'Tú' },
+  'Autour d’un café, Marta te demande si tu as commencé la série espagnole qu’elle t’a conseillée.', `
+A|¿Qué? ¿Empezaste la serie que te recomendé?|Alors ? Tu as commencé la série que je t'ai conseillée ?
+B|¡Sí! El domingo me vi cuatro capítulos seguidos. Me ha enganchado muchísimo.|Oui ! Dimanche, j'ai enchaîné quatre épisodes d'affilée. Je suis complètement accro.
+A|¡Te lo dije! ¿La estás viendo en versión original?|Je te l'avais dit ! Tu la regardes en VO ?
+B|Sí, con subtítulos en español. Sin subtítulos me cuesta mucho, hablan rapidísimo.|Oui, avec les sous-titres en espagnol. Sans sous-titres, j'ai beaucoup de mal, ils parlent super vite.
+A|Es normal, y encima usan mucha jerga. ¿Por qué capítulo vas?|C'est normal, et en plus ils utilisent beaucoup d'argot. Tu en es à quel épisode ?
+B|Voy por el quinto, cuando descubren quién es el traidor.|J'en suis au cinquième, quand ils découvrent qui est le traître.
+A|¡Ay, pues espera, que lo mejor está por llegar! Pero no te digo nada, que no quiero hacerte spoiler.|Oh, alors attends, le meilleur reste à venir ! Mais je ne te dis rien, je ne veux pas te spoiler.
+B|¡Ni se te ocurra! Oye, ¿y la protagonista? Me encanta cómo actúa.|N'y pense même pas ! Dis, et l'actrice principale ? J'adore son jeu.
+A|Es buenísima. Ha ganado un montón de premios. Si te gusta, tienes que ver sus películas.|Elle est excellente. Elle a gagné plein de prix. Si elle te plaît, il faut que tu voies ses films.
+B|Apúntamelo. ¿Hay segunda temporada?|Note-le-moi. Il y a une deuxième saison ?
+A|Se estrena en mayo. Si quieres, quedamos y vemos el estreno en mi casa.|Elle sort en mai. Si tu veux, on se retrouve et on regarde le premier épisode chez moi.
+B|¡Me encanta el plan! Yo llevo las palomitas.|J'adore le plan ! J'apporte le pop-corn.
+A|Hecho. Y mientras tanto, nada de buscar el final en internet, ¿eh?|Marché conclu. Et en attendant, interdiction de chercher la fin sur internet, hein ?
+`, `
+engancharse|devenir accro
+seguidos / seguidas|d'affilée
+la jerga|l'argot, le jargon
+¿por qué capítulo vas?|tu en es à quel épisode ?
+hacer spoiler|spoiler, révéler la fin
+¡ni se te ocurra!|n'y pense même pas !
+las palomitas|le pop-corn
+`, [
+  ['Combien d’épisodes la personne a-t-elle regardés dimanche ?', ['Quatre', 'Trois', 'Toute la saison'], 0],
+  ['Comment regarde-t-elle la série ?', ['En VO avec des sous-titres en espagnol', 'En français', 'Sans sous-titres'], 0],
+  ['Quand sort la deuxième saison ?', ['En mai', 'En mars', 'L’année prochaine'], 0],
+]),
+
+D('playa', '🏖️', 'Une journée à la plage', 'A2', { A: 'Núria', B: 'Tú' },
+  'Premier vrai week-end de chaleur : Núria te propose de passer la journée à la plage.', `
+A|¡Por fin hace calor! ¿Vamos a la Barceloneta?|Enfin il fait chaud ! On va à la Barceloneta ?
+B|Vale, pero estará llenísima. ¿No hay alguna playa más tranquila?|D'accord, mais elle va être bondée. Il n'y a pas une plage plus tranquille ?
+A|Podemos ir a la de Bogatell. Está un poco más lejos, pero hay menos gente.|On peut aller à celle du Bogatell. Elle est un peu plus loin, mais il y a moins de monde.
+B|Perfecto. Yo llevo la sombrilla y unos bocadillos.|Parfait. J'apporte le parasol et des sandwichs.
+A|Y yo la nevera con agua y fruta. ¡Ah! No te olvides la crema, que el sol pica mucho.|Et moi la glacière avec de l'eau et des fruits. Ah ! N'oublie pas la crème, le soleil tape fort.
+B|¡Qué bien se está aquí! ¿Nos damos un chapuzón?|Qu'est-ce qu'on est bien ici ! On pique une tête ?
+A|Espera, mira la bandera. Es amarilla, hay que tener cuidado.|Attends, regarde le drapeau. Il est jaune, il faut faire attention.
+B|¿Por las olas?|À cause des vagues ?
+A|No, por las medusas. El socorrista dice que han visto algunas cerca de la orilla.|Non, à cause des méduses. Le sauveteur dit qu'ils en ont vu quelques-unes près du bord.
+B|¡Qué miedo! ¿Y si me pica una?|Ça fait peur ! Et si une méduse me pique ?
+A|Vas al puesto de socorro y te curan. Pero no te rasques, ¡y nada de agua dulce!|Tu vas au poste de secours et ils te soignent. Mais ne te gratte pas, et surtout pas d'eau douce !
+B|Vale... Me baño solo hasta las rodillas. ¡Ay, está helada!|D'accord... Je me baigne seulement jusqu'aux genoux. Aïe, elle est glacée !
+A|¡No exageres! En junio ya está buenísima.|N'exagère pas ! En juin, elle est déjà super bonne.
+B|Oye, creo que me estoy quemando la espalda.|Dis, je crois que je prends un coup de soleil dans le dos.
+A|¡Normal, llevas tres horas al sol! Ponte debajo de la sombrilla y luego nos tomamos algo en el chiringuito.|Normal, ça fait trois heures que tu es au soleil ! Mets-toi sous le parasol, et après on va boire un verre au chiringuito.
+`, `
+estar llenísimo / llenísima|être bondé(e)
+el sol pica|le soleil tape
+darse un chapuzón|piquer une tête
+la medusa|la méduse
+el puesto de socorro|le poste de secours
+rascarse|se gratter
+quemarse|prendre un coup de soleil
+`, [
+  ['Pourquoi choisir une autre plage que la Barceloneta ?', ['Il y aura trop de monde', 'L’eau est sale', 'Elle est fermée'], 0],
+  ['Pourquoi le drapeau est-il jaune ?', ['À cause des méduses', 'À cause des vagues', 'À cause du vent'], 0],
+  ['Que ne faut-il pas faire en cas de piqûre ?', ['Se gratter et rincer à l’eau douce', 'Aller au poste de secours', 'Sortir de l’eau'], 0],
+]),
+
 ];
 
 const DIALOGUE_BY_ID = new Map(DIALOGUES.map(d => [d.id, d]));

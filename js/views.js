@@ -87,6 +87,31 @@ function cardLink({ href, icon, title, level, meta, done = false, progress = nul
       ${progress != null ? progressBar(progress) : ''}
     </div></a>`;
 }
+/* Filtre par niveau des grilles (vocabulaire, dialogues) : le choix est gardé pendant la visite */
+const levelPick = {};
+function levelChips(key, items) {
+  const levels = [...new Set(items.map(x => x.level))].sort();
+  return `<div class="chip-row level-chips" data-key="${key}">${[['', 'Tous'], ...levels.map(l => [l, l])].map(([l, label]) => {
+    const n = l ? items.filter(x => x.level === l).length : items.length;
+    return `<button class="chip" type="button" data-level="${l}">${label} <small>${n}</small></button>`;
+  }).join('')}</div>`;
+}
+/** Les cartes de la grille doivent être dans le même ordre que `items`. */
+function bindLevelChips(el, key, items, grid) {
+  const apply = () => {
+    const cur = levelPick[key] || '';
+    [...grid.children].forEach((card, i) => { card.hidden = !!cur && items[i].level !== cur; });
+    $$(`.level-chips[data-key="${key}"] .chip`, el).forEach(c => c.classList.toggle('on', c.dataset.level === cur));
+  };
+  $(`.level-chips[data-key="${key}"]`, el).addEventListener('click', e => {
+    const c = e.target.closest('.chip');
+    if (!c) return;
+    levelPick[key] = c.dataset.level;
+    apply();
+  });
+  apply();
+}
+
 function statTile(icon, value, label, ratio, href) {
   const tag = href ? `a href="${href}"` : 'div';
   return `<${tag} class="stat"><span class="stat-icon">${icon}</span><div><div class="stat-value">${value}</div><div class="stat-label">${label}</div>${ratio != null ? progressBar(ratio, 'bar-xs') : ''}</div></${href ? 'a' : 'div'}>`;
@@ -242,12 +267,14 @@ Views.vocab = el => {
   ${pageHead('', '📚 Vocabulaire', `${ALL_WORDS.length} mots et expressions classés par situations de ta vie à Barcelone.`)}
   <div class="search"><input id="q" type="search" placeholder="🔎 Chercher un mot en français ou en espagnol…" autocomplete="off"></div>
   <div id="results"></div>
+  <div id="browse">${levelChips('vocab', VOCAB)}
   <div class="theme-grid" id="grid">${VOCAB.map(t => {
     const s = Vocab.stats(t);
     return cardLink({ href: `#/vocab/${t.id}`, icon: t.icon, title: t.title, level: t.level, done: s.seen === s.total,
       meta: `${s.seen}/${s.total} mots${s.mastered ? ` · ${s.mastered} 🏆` : ''}`, progress: s.seen / s.total });
-  }).join('')}</div>`;
-  const q = $('#q', el), res = $('#results', el), grid = $('#grid', el);
+  }).join('')}</div></div>`;
+  const q = $('#q', el), res = $('#results', el), grid = $('#browse', el);
+  bindLevelChips(el, 'vocab', VOCAB, $('#grid', el));
   q.addEventListener('input', () => {
     const v = fold(q.value);
     if (v.length < 2) { res.innerHTML = ''; grid.hidden = false; return; }
@@ -566,10 +593,12 @@ Views.dialogues = el => {
   el.innerHTML = `
   ${pageHead('', '💬 Dialogues', 'Des situations réelles de ta future vie à Barcelone. Écoute, lis, puis joue un des rôles.')}
   ${practiceCard('all', 'Entraîne-toi avec les phrases de tous les dialogues')}
-  <div class="theme-grid">${DIALOGUES.map(d => {
+  ${levelChips('dialogues', DIALOGUES)}
+  <div class="theme-grid" id="dgrid">${DIALOGUES.map(d => {
     const done = !!Store.state.dialogues[d.id];
     return cardLink({ href: `#/dialogues/${d.id}`, icon: d.icon, title: d.title, level: d.level, done, meta: done ? '✓ terminé' : d.lines.length + ' répliques' });
   }).join('')}</div>`;
+  bindLevelChips(el, 'dialogues', DIALOGUES, $('#dgrid', el));
 };
 
 Views.dialogue = (el, id) => {

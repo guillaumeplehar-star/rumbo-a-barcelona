@@ -182,6 +182,41 @@ el otoño|l'automne
 ¿qué día es hoy?|quel jour sommes-nous ?
 `),
 
+V('tiempo', '⏳', 'Le temps qui passe', 'A2', `
+hace dos días|il y a deux jours
+hace un rato|il y a un moment
+dentro de una semana|dans une semaine|Me mudo dentro de una semana.|Je déménage dans une semaine.
+dentro de poco|bientôt / d'ici peu
+desde hace|depuis (+ durée)|Vivo aquí desde hace tres meses.|J'habite ici depuis trois mois.
+¿desde cuándo?|depuis quand ?
+al cabo de|au bout de|Al cabo de una hora, llegó el técnico.|Au bout d'une heure, le technicien est arrivé.
+de vez en cuando|de temps en temps
+a menudo|souvent
+casi nunca|presque jamais
+¿cada cuánto?|tous les combien ?
+enseguida|tout de suite|Enseguida vuelvo.|Je reviens tout de suite.
+aún|encore / toujours (= todavía)
+de momento|pour l'instant
+mientras tanto|pendant ce temps / en attendant
+a la vez|en même temps
+últimamente|ces derniers temps
+a tiempo|à temps
+con antelación|à l'avance|Hay que reservar con antelación.|Il faut réserver à l'avance.
+cuanto antes|le plus tôt possible|Llámame cuanto antes.|Appelle-moi dès que possible.
+hasta que|jusqu'à ce que
+durar|durer
+la madrugada|le petit matin (entre minuit et l'aube)|Volvimos a casa a las cuatro de la madrugada.|On est rentrés à quatre heures du matin.
+madrugar|se lever tôt
+a primera hora|à la première heure, tôt le matin
+a última hora|au dernier moment / en fin de journée
+a principios de|au début de
+a mediados de|vers le milieu de|Llego a mediados de enero.|J'arrive vers la mi-janvier.
+a finales de|à la fin de
+el finde|le week-end (familier)
+la quincena|la quinzaine
+el siglo|le siècle
+`),
+
 V('gente', '👨‍👩‍👧', 'Les gens & la famille', 'A1', `
 la familia|la famille
 los padres|les parents
@@ -258,6 +293,41 @@ al final de la calle|au bout de la rue
 la primera calle a la izquierda|la première rue à gauche
 a cinco minutos andando|à cinq minutes à pied
 perdido / perdida|perdu(e)
+`),
+
+V('barrio', '🏘️', 'La vie de quartier', 'A2', `
+la manzana (de casas)|le pâté de maisons|Mi piso está a dos manzanas de la playa.|Mon appart est à deux pâtés de maisons de la plage.
+el chaflán|le pan coupé (les angles coupés des immeubles de l'Eixample)
+el portal|l'entrée de l'immeuble|Te espero en el portal.|Je t'attends en bas de l'immeuble.
+el telefonillo|l'interphone
+el timbre|la sonnette
+el buzón|la boîte aux lettres
+la escalera|l'escalier
+el rellano|le palier
+el bajo|le rez-de-chaussée
+el entresuelo|l'entresol (entre le rez-de-chaussée et le 1er)
+el principal|le « principal » (l'étage noble, au-dessus de l'entresol)
+primero segunda|1er étage, porte 2 (adresse à Barcelone : 1º 2ª)|Vivo en la calle Verdi, número diez, primero segunda.|J'habite au 10 rue Verdi, 1er étage, porte 2.
+el estanco|le bureau de tabac (timbres, recharges…)|En el estanco venden sellos.|Au bureau de tabac, on vend des timbres.
+el sello|le timbre (poste)
+Correos|la Poste
+el paquete|le colis
+recoger un paquete|récupérer un colis
+el punto de recogida|le point relais
+la panadería|la boulangerie
+la frutería|le primeur (fruits et légumes)
+la carnicería|la boucherie
+la pescadería|la poissonnerie
+la ferretería|la quincaillerie
+la droguería|la droguerie (produits ménagers)
+la lavandería|la laverie
+la tintorería|le pressing
+el colmado|l'épicerie de quartier (mot catalan)
+el quiosco|le kiosque à journaux
+las obras|les travaux|Hay obras en mi calle desde hace un mes.|Il y a des travaux dans ma rue depuis un mois.
+el vecindario|le voisinage
+el bar de la esquina|le bar du coin
+¿hay alguna farmacia por aquí?|il y a une pharmacie par ici ?
 `),
 
 V('transporte', '🚇', 'Transports', 'A1', `
@@ -381,6 +451,44 @@ el plato|l'assiette / le plat
 el tenedor|la fourchette
 el cuchillo|le couteau
 la cuchara|la cuillère
+`),
+
+V('hogar', '🧹', 'Ménage & petits travaux', 'A2', `
+barrer|balayer
+la escoba|le balai
+la fregona|le balai serpillière
+fregar el suelo|laver le sol
+pasar la aspiradora|passer l'aspirateur
+quitar el polvo|faire la poussière
+hacer la cama|faire le lit
+planchar|repasser
+la plancha|le fer à repasser
+sacar la basura|sortir les poubelles
+te toca|c'est ton tour|Hoy te toca sacar la basura.|Aujourd'hui, c'est à toi de sortir les poubelles.
+el turno de limpieza|le planning de ménage
+ordenar|ranger
+recoger|ranger / débarrasser|Recoge tus cosas del salón, porfa.|Range tes affaires du salon, stp.
+la secadora|le sèche-linge
+el tendedero|l'étendoir
+la pinza|la pince à linge
+el detergente|la lessive
+el suavizante|l'adoucissant
+la lejía|l'eau de Javel
+la bayeta|la lavette
+el estropajo|l'éponge à récurer
+el fregadero|l'évier
+el lavabo|le lavabo (parfois aussi : les toilettes)
+el grifo|le robinet
+gotear|goutter / fuir|El grifo gotea toda la noche.|Le robinet goutte toute la nuit.
+atascado / atascada|bouché(e)|El fregadero está atascado.|L'évier est bouché.
+la cerradura|la serrure
+cambiar una bombilla|changer une ampoule
+el destornillador|le tournevis
+el martillo|le marteau
+el taladro|la perceuse
+colgar un cuadro|accrocher un tableau
+el fontanero / la fontanera|le plombier / la plombière
+el electricista|l'électricien / l'électricienne
 `),
 
 V('comida', '🛒', 'Nourriture & courses', 'A1', `
@@ -513,6 +621,45 @@ abierto|ouvert
 cerrado|fermé
 `),
 
+V('ropa', '👕', 'Vêtements & accessoires', 'A1', `
+la camisa|la chemise
+el jersey|le pull
+la sudadera|le sweat
+los vaqueros|le jean
+los pantalones cortos|le short
+el pijama|le pyjama
+la ropa interior|les sous-vêtements
+los calcetines|les chaussettes
+las medias|les collants
+las botas|les bottes
+las sandalias|les sandales
+las chanclas|les tongs
+la bufanda|l'écharpe
+los guantes|les gants
+el gorro|le bonnet
+la gorra|la casquette
+el cinturón|la ceinture
+el traje|le costume
+la corbata|la cravate
+el chubasquero|l'imperméable / le K-way
+las gafas de sol|les lunettes de soleil
+el reloj|la montre (et l'horloge)
+los pendientes|les boucles d'oreilles
+el collar|le collier
+el anillo|la bague
+ponerse|mettre (un vêtement)|Ponte el abrigo, que hace frío.|Mets ton manteau, il fait froid.
+quitarse|enlever (un vêtement)
+vestirse|s'habiller
+de manga larga|à manches longues
+de manga corta|à manches courtes
+de rayas|à rayures
+de cuadros|à carreaux
+de algodón|en coton
+de lana|en laine
+¿qué me pongo?|qu'est-ce que je mets ?
+ir arreglado / ir arreglada|être bien habillé(e)|Para la boda hay que ir arreglado.|Pour le mariage, il faut être bien habillé.
+`),
+
 V('trabajo', '💼', 'Études & travail', 'A2', `
 el trabajo|le travail / le boulot
 trabajar|travailler
@@ -625,6 +772,41 @@ me encuentro mal|je ne me sens pas bien
 la tirita|le pansement
 `),
 
+V('cuerpo', '🧍', 'Le corps & l’apparence', 'A2', `
+el cuerpo|le corps
+la cara|le visage
+el pelo|les cheveux
+la nariz|le nez
+la oreja|l'oreille
+el cuello|le cou
+el hombro|l'épaule
+el pecho|la poitrine
+la barriga|le ventre
+el dedo|le doigt
+el codo|le coude
+la muñeca|le poignet (et la poupée)
+la rodilla|le genou
+el tobillo|la cheville|Me he torcido el tobillo.|Je me suis tordu la cheville.
+la uña|l'ongle
+la piel|la peau
+los labios|les lèvres
+la ceja|le sourcil
+el corazón|le cœur
+delgado / delgada|mince
+fuerte|fort(e), costaud
+la barba|la barbe
+el bigote|la moustache
+calvo / calva|chauve
+castaño / castaña|châtain
+el pelo rizado|les cheveux bouclés
+el pelo liso|les cheveux raides
+los ojos azules|les yeux bleus
+el tatuaje|le tatouage
+parecerse a|ressembler à|Te pareces mucho a tu hermana.|Tu ressembles beaucoup à ta sœur.
+¿cómo es físicamente?|il / elle est comment physiquement ?
+mide un metro setenta|il / elle mesure 1,70 m
+`),
+
 V('ocio', '🎉', 'Sorties & loisirs', 'A2', `
 salir|sortir
 quedar|se donner rendez-vous|¿Quedamos a las nueve en la plaza?|On se retrouve à neuf heures sur la place ?
@@ -660,6 +842,106 @@ no puedo, tengo planes|je ne peux pas, j'ai des projets
 el intercambio de idiomas|l'échange linguistique
 la fiesta mayor|la fête de quartier (Catalogne)
 la sobremesa|le moment de discussion après le repas
+`),
+
+V('deporte', '⚽', 'Sport & forme', 'A2', `
+el fútbol|le football
+el equipo|l'équipe
+el jugador / la jugadora|le joueur / la joueuse
+el entrenador / la entrenadora|l'entraîneur / l'entraîneuse
+el balón|le ballon
+marcar un gol|marquer un but
+empatar|faire match nul
+el resultado|le score, le résultat
+¿cómo van?|où en est le score ?
+el estadio|le stade
+la afición|les supporters (et la passion)
+ser del Barça|être pour le Barça|¿Eres del Barça o del Espanyol?|Tu es pour le Barça ou pour l'Espanyol ?
+culé|supporter du Barça
+apuntarse al gimnasio|s'inscrire à la salle de sport
+la cuota|l'abonnement, la cotisation
+la clase de yoga|le cours de yoga
+entrenar|s'entraîner
+estirar|s'étirer
+estar en forma|être en forme (physiquement)
+ponerse en forma|se remettre en forme
+las agujetas|les courbatures|Tengo agujetas por todo el cuerpo.|J'ai des courbatures partout.
+sudar|transpirer
+la piscina|la piscine
+el polideportivo|le centre sportif
+el vestuario|le vestiaire
+el pádel|le padel (sport de raquette, très populaire en Espagne)
+el baloncesto|le basket
+la carrera|la course (et aussi : les études supérieures)
+montar en bici|faire du vélo
+hacer surf|faire du surf
+escalar|faire de l'escalade
+las zapatillas de deporte|les baskets, les chaussures de sport
+`),
+
+V('playa', '🏖️', 'Plage & mer', 'A2', `
+la arena|le sable
+la ola|la vague
+la orilla|le bord de l'eau
+el paseo marítimo|la promenade du bord de mer
+la sombrilla|le parasol
+la tumbona|le transat
+el socorrista / la socorrista|le sauveteur / la sauveteuse
+la bandera roja|le drapeau rouge (baignade interdite)
+la medusa|la méduse|Cuidado, hoy hay medusas.|Attention, aujourd'hui il y a des méduses.
+la marea|la marée
+la roca|le rocher
+el barco|le bateau
+el velero|le voilier
+el puerto deportivo|le port de plaisance
+bucear|plonger (avec masque et tuba)
+las gafas de bucear|le masque de plongée
+la tabla de surf|la planche de surf
+darse un chapuzón|piquer une tête|¿Nos damos un chapuzón?|On pique une tête ?
+ponerse moreno / ponerse morena|bronzer
+me he quemado|j'ai pris un coup de soleil
+el agua está buenísima|l'eau est super bonne
+el agua está helada|l'eau est glacée
+la puesta de sol|le coucher de soleil
+el amanecer|le lever du soleil
+la nevera portátil|la glacière
+el bocadillo|le sandwich (dans une baguette)|Llevamos unos bocadillos a la playa.|On emporte des sandwichs à la plage.
+el vendedor ambulante|le vendeur ambulant
+el castillo de arena|le château de sable
+`),
+
+V('naturaleza', '🌿', 'Nature & animaux', 'A2', `
+la naturaleza|la nature
+el paisaje|le paysage
+el árbol|l'arbre
+la flor|la fleur
+la hoja|la feuille
+la hierba|l'herbe
+el bosque|la forêt
+el río|la rivière, le fleuve
+el lago|le lac
+la isla|l'île
+la colina|la colline
+el valle|la vallée
+la cueva|la grotte
+la piedra|la pierre
+el campo|la campagne (et le terrain de sport)|Este finde nos vamos al campo.|Ce week-end, on part à la campagne.
+la tierra|la terre
+el parque natural|le parc naturel
+el pájaro|l'oiseau
+la gaviota|la mouette
+la paloma|le pigeon (et la colombe)
+la cotorra|la perruche (il y en a partout dans les parcs de Barcelone)
+el jabalí|le sanglier (ils descendent de Collserola jusqu'en ville !)
+el perro|le chien
+el gato|le chat
+la mascota|l'animal de compagnie
+sacar al perro|sortir le chien|Saco al perro dos veces al día.|Je sors le chien deux fois par jour.
+el caballo|le cheval
+la vaca|la vache
+el pez|le poisson (vivant ; dans l'assiette : el pescado)
+el mosquito|le moustique
+la cucaracha|le cafard
 `),
 
 V('clima', '☀️', 'La météo', 'A1', `
@@ -783,6 +1065,45 @@ usar|utiliser
 cambiar|changer
 perder|perdre
 ganar|gagner
+`),
+
+V('verbos2', '🧩', 'Encore plus de verbes utiles', 'A2', `
+aprovechar|profiter de|Aprovecha el buen tiempo para ir a la playa.|Profite du beau temps pour aller à la plage.
+apetecer|avoir envie (me apetece = ça me dit)
+soler|avoir l'habitude de|Suelo cenar a las nueve.|D'habitude, je dîne à neuf heures.
+tardar|mettre (du temps)|¿Cuánto tardas en llegar?|Tu mets combien de temps pour arriver ?
+hacer falta|falloir, être nécessaire|No hace falta reservar.|Pas besoin de réserver.
+faltar|manquer|Falta sal.|Il manque du sel.
+sobrar|rester, être en trop|Ha sobrado mucha comida.|Il reste beaucoup de nourriture.
+importar|importer, déranger|¿Te importa cerrar la ventana?|Ça te dérange de fermer la fenêtre ?
+molestar|déranger, gêner
+doler|faire mal
+parecer|sembler
+darse cuenta (de)|se rendre compte (de)|No me di cuenta de la hora.|Je ne me suis pas rendu compte de l'heure.
+acordarse (de)|se souvenir (de)
+equivocarse|se tromper
+apañarse|se débrouiller
+arreglar|réparer, arranger
+conseguir|réussir à, obtenir
+intentar|essayer de
+probar|goûter, essayer
+elegir|choisir
+decidir|décider
+enterarse (de)|apprendre (une nouvelle), piger|¿Te has enterado de la noticia?|Tu es au courant de la nouvelle ?
+quejarse (de)|se plaindre (de)
+preocuparse (por)|s'inquiéter (pour)
+compartir|partager
+prestar|prêter
+gastar|dépenser
+ahorrar|économiser
+cobrar|encaisser, toucher (un salaire)
+mejorar|améliorer, s'améliorer
+echar|jeter, verser, mettre
+caber|tenir, rentrer (dans)|No cabe en la maleta.|Ça ne rentre pas dans la valise.
+dejar de|arrêter de|He dejado de fumar.|J'ai arrêté de fumer.
+volver a|refaire, re-…|Vuelve a llamar mañana.|Rappelle demain.
+acabar de|venir de|Acabo de llegar.|Je viens d'arriver.
+cumplir años|fêter son anniversaire|Mañana cumplo treinta años.|Demain, j'ai trente ans.
 `),
 
 V('adjetivos', '🎨', 'Adjectifs & couleurs', 'A1', `
@@ -1304,6 +1625,108 @@ estimado / estimada|cher / chère (début d'e-mail formel)
 quedo a la espera de|dans l'attente de|Quedo a la espera de su respuesta.|Dans l'attente de votre réponse.
 un saludo|cordialement (fin d'e-mail)
 la pausa para el café|la pause café
+`),
+
+V('cultura', '🎨', 'Culture : séries, musique, art', 'B1', `
+la serie|la série
+el capítulo|l'épisode
+la temporada|la saison
+engancharse a|devenir accro à|Me he enganchado a una serie española.|Je suis devenu accro à une série espagnole.
+¡no me hagas spoiler!|ne me spoile pas !
+en versión original|en version originale (VO)
+los subtítulos|les sous-titres
+el argumento|l'intrigue, l'histoire
+el estreno|la sortie, la première
+el actor / la actriz|l'acteur / l'actrice
+el director / la directora|le réalisateur / la réalisatrice
+el escenario|la scène
+la obra de teatro|la pièce de théâtre
+la taquilla|le guichet, la billetterie
+agotado / agotada|épuisé(e) (complet… ou très fatigué)|Las entradas están agotadas.|Les billets sont épuisés.
+el cantante / la cantante|le chanteur / la chanteuse
+el grupo|le groupe
+la canción|la chanson
+la letra|les paroles (d'une chanson)
+la gira|la tournée
+el festival|le festival
+la sala de conciertos|la salle de concert
+el cuadro|le tableau
+el pintor / la pintora|le peintre / la peintre
+la escultura|la sculpture
+la obra maestra|le chef-d'œuvre
+el libro|le livre
+la novela|le roman
+el escritor / la escritora|l'écrivain / l'écrivaine
+gratis|gratuit, gratuitement|Los domingos por la tarde, muchos museos son gratis.|Le dimanche après-midi, beaucoup de musées sont gratuits.
+recomendar|recommander, conseiller
+`),
+
+V('universidad', '🎓', 'Fac & cours de langue', 'B1', `
+matricularse|s'inscrire (à la fac, à un cours)
+la matrícula|l'inscription, les frais d'inscription
+el curso|le cours, l'année (scolaire)|¿En qué curso estás?|Tu es en quelle année ?
+el cuatrimestre|le semestre (4 mois de cours)
+el grado|la licence (diplôme universitaire)
+el máster|le master
+la nota|la note
+sacar buena nota|avoir une bonne note|He sacado un notable en el examen.|J'ai eu « notable » à l'examen.
+el aprobado|la moyenne (5 sur 10)
+el notable|mention bien (7 ou 8 sur 10)
+el sobresaliente|mention très bien (9 ou 10 sur 10)
+el suspenso|la note en dessous de la moyenne
+la recuperación|le rattrapage
+el trabajo en grupo|le travail de groupe
+entregar|rendre (un devoir)|Tengo que entregar el trabajo el viernes.|Je dois rendre le devoir vendredi.
+los deberes|les devoirs
+la redacción|la rédaction
+empollar|bûcher, potasser (familier)
+la residencia (de estudiantes)|la résidence universitaire
+el campus|le campus
+la tutoría|la permanence du prof
+el profe / la profe|le / la prof (familier)
+el compañero de clase / la compañera de clase|le / la camarade de classe
+el horario de clases|l'emploi du temps
+faltar a clase|manquer un cours
+la academia de idiomas|l'école de langues
+el nivel|le niveau|¿Qué nivel de español tienes?|Tu as quel niveau d'espagnol ?
+la prueba de nivel|le test de niveau
+el DELE|le DELE (diplôme officiel d'espagnol langue étrangère)
+el bolígrafo / el boli|le stylo
+el cuaderno|le cahier
+`),
+
+V('medioambiente', '♻️', 'Écologie & recyclage', 'B1', `
+el reciclaje|le recyclage
+el contenedor|le conteneur (la poubelle de rue)
+el contenedor amarillo|le conteneur jaune (plastique, canettes, briques)
+el contenedor azul|le conteneur bleu (papier, carton)
+el contenedor verde|le conteneur vert (verre)
+el contenedor marrón|le conteneur marron (déchets organiques)
+el contenedor gris|le conteneur gris (tout le reste)
+el vidrio|le verre (matière)|El vidrio va al contenedor verde.|Le verre va dans le conteneur vert.
+el cartón|le carton
+los envases|les emballages
+los residuos|les déchets
+la bolsa de plástico|le sac en plastique
+de usar y tirar|jetable
+reutilizar|réutiliser
+ahorrar agua|économiser l'eau
+malgastar|gaspiller
+la contaminación|la pollution
+contaminar|polluer
+la calidad del aire|la qualité de l'air
+sostenible|durable, écoresponsable
+la energía renovable|l'énergie renouvelable
+las placas solares|les panneaux solaires
+la zona de bajas emisiones|la zone à faibles émissions (ZFE)
+el punto limpio|la déchetterie (à Barcelone : punt verd)
+la huella de carbono|l'empreinte carbone
+el consumo|la consommation
+el calentamiento global|le réchauffement climatique
+el embalse|le réservoir (lac de barrage)|Los embalses están al veinte por ciento.|Les réservoirs sont remplis à vingt pour cent.
+las restricciones de agua|les restrictions d'eau
+proteger|protéger
+concienciar|sensibiliser
 `),
 
 ];

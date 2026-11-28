@@ -84,13 +84,13 @@ const PLAN = [
   { title: 'Manger & boire', goal: 'Commander au bar, faire ses courses au marché, dire ce que tu aimes.',
     vocab: ['comida', 'bar', 'verbos'], grammar: ['irregulares', 'gustar'], dialogues: ['bar', 'mercado', 'menu'] },
   { title: 'Se déplacer', goal: 'Prendre le métro, demander ton chemin, parler de la météo.',
-    vocab: ['ciudad', 'transporte', 'clima'], grammar: ['preguntas', 'perifrasis'], dialogues: ['metro'] },
+    vocab: ['ciudad', 'transporte', 'clima'], grammar: ['preguntas', 'perifrasis'], dialogues: ['metro', 'taxi'] },
   { title: 'Se loger', goal: 'Chercher une colocation, visiter, parler de la maison et organiser des sorties.',
     vocab: ['piso', 'casa', 'ocio', 'tecnologia'], grammar: ['reflexivos', 'posesivos', 'comparativos'], dialogues: ['piso', 'quedar', 'sim', 'reserva'] },
   { title: 'Démarches & argent', goal: 'NIE, mairie, banque, shopping : survivre à la paperasse. Raconter ta journée.',
-    vocab: ['administracion', 'compras', 'trabajo'], grammar: ['perfecto', 'porpara', 'pronombres'], dialogues: ['padron', 'banco', 'tienda'] },
+    vocab: ['administracion', 'compras', 'ropa', 'trabajo'], grammar: ['perfecto', 'porpara', 'pronombres'], dialogues: ['padron', 'banco', 'tienda', 'correos'] },
   { title: 'Santé & imprévus', goal: 'Pharmacie, médecin, urgences, émotions. Raconter au passé.',
-    vocab: ['salud', 'emergencias', 'emociones'], grammar: ['indefinido', 'imperfecto', 'gerundio'], dialogues: ['farmacia', 'medico'] },
+    vocab: ['salud', 'cuerpo', 'emergencias', 'emociones'], grammar: ['indefinido', 'imperfecto', 'gerundio'], dialogues: ['farmacia', 'medico', 'denuncia'] },
   { title: 'Parler comme un local', goal: 'Expressions familières, faux amis, un peu de catalan. Futur, impératif et subjonctif.',
     vocab: ['coloquial', 'conectores', 'fauxamis', 'catalan'], grammar: ['futuro', 'imperativo', 'subjuntivo'], dialogues: ['averia', 'fiesta'] },
 ];
@@ -98,17 +98,17 @@ const PLAN = [
 /* Plan « à Barcelone » : 6 mois à partir de la date de départ, pour continuer à progresser sur place (B1 → B2) */
 const PLAN2 = [
   { title: 'S’installer', goal: 'Te débrouiller au quotidien, te faire tes premiers amis et raconter tes premiers jours au passé.',
-    vocab: ['relaciones', 'cocina'], grammar: ['relato', 'perifrasis2'], dialogues: ['devolucion'], readings: ['barrios', 'horarios'] },
+    vocab: ['barrio', 'hogar', 'verbos2', 'relaciones', 'cocina'], grammar: ['relato', 'perifrasis2'], dialogues: ['devolucion', 'limpieza', 'gimnasio'], readings: ['barrios', 'horarios'] },
   { title: 'Parler de toi et des autres', goal: 'Raconter ce qui s’était passé, préciser avec les relatifs, découvrir les traditions catalanes et voyager.',
-    vocab: ['fiestas', 'escapadas'], grammar: ['pluscuamperfecto', 'relativos'], dialogues: ['calcotada', 'entrevista'], readings: ['catalan', 'castells'] },
+    vocab: ['tiempo', 'fiestas', 'escapadas', 'deporte'], grammar: ['pluscuamperfecto', 'relativos'], dialogues: ['calcotada', 'entrevista', 'tren', 'albergue'], readings: ['catalan', 'castells'] },
   { title: 'Donner ton avis', goal: 'Dire ce que tu penses, réagir, douter, comprendre les panneaux et te débrouiller au travail.',
-    vocab: ['opinion', 'oficina'], grammar: ['subjuntivo2', 'se'], dialogues: [], readings: ['gaudi'] },
+    vocab: ['opinion', 'oficina', 'cultura', 'universidad'], grammar: ['subjuntivo2', 'se'], dialogues: ['series', 'vecino'], readings: ['gaudi'] },
   { title: 'Imaginer et nuancer', goal: 'Les hypothèses, le subjonctif après « cuando » ou « aunque », les expressions imagées… et ta première Sant Jordi.',
-    vocab: ['expresiones'], grammar: ['subjuntivo3', 'condicional'], dialogues: ['santjordi'], readings: ['sant-jordi'] },
+    vocab: ['expresiones', 'naturaleza'], grammar: ['subjuntivo3', 'condicional'], dialogues: ['santjordi', 'bici'], readings: ['sant-jordi'] },
   { title: 'Comprendre l’actualité', goal: 'Lire la presse, rapporter ce que disent les autres et débattre des sujets qui comptent à Barcelone.',
-    vocab: ['actualidad'], grammar: ['indirecto'], dialogues: [], readings: ['vivienda'] },
+    vocab: ['actualidad', 'medioambiente'], grammar: ['indirecto'], dialogues: ['futbol'], readings: ['vivienda'] },
   { title: 'Dernière ligne droite', goal: 'Profiter de chaque conversation, préparer ton départ… et réviser tout ce que tu as appris.',
-    vocab: [], grammar: [], dialogues: ['fianza', 'despedida'], readings: ['sant-joan'] },
+    vocab: ['playa'], grammar: [], dialogues: ['playa', 'fianza', 'despedida'], readings: ['sant-joan'] },
 ];
 
 /* Missions sur place : de vrais défis à relever dans la vie de tous les jours.
