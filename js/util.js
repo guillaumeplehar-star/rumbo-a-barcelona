@@ -138,11 +138,40 @@ function revealChoice(buttons, isCorrect, chosen) {
     if (isCorrect(j)) b.classList.add('correct'); else if (j === chosen) b.classList.add('wrong');
   });
 }
-/** Champ de réponse en espagnol : sans correction automatique ni majuscule forcée. */
-const answerInput = (attrs = '') => `<input type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" ${attrs}>`;
+/** Champ de réponse (espagnol par défaut) : sans correction automatique ni majuscule forcée. */
+const answerInput = (attrs = '', lang = 'es') => `<input type="text" lang="${lang}" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" ${attrs}>`;
 
-const ACCENTS = ['á', 'é', 'í', 'ó', 'ú', 'ñ', 'ü', '¿', '¡'];
-const accentBar = () => `<div class="accent-bar" aria-label="Caractères espagnols">${ACCENTS.map(c => `<button type="button" class="acc" data-acc="${c}" tabindex="-1">${c}</button>`).join('')}</div>`;
+/** Chiffre 1 à 9 d'une touche, y compris en AZERTY sans Maj (la touche « & » = 1) et au pavé numérique ; 0 sinon. */
+function digitKey(e) {
+  const m = /^(?:Digit|Numpad)([1-9])$/.exec(e.code || '');
+  if (m) return +m[1];
+  return /^[1-9]$/.test(e.key) ? +e.key : 0;
+}
+
+const ACCENTS = {
+  es: ['á', 'é', 'í', 'ó', 'ú', 'ñ', 'ü', '¿', '¡'],
+  ca: ['à', 'è', 'é', 'í', 'ï', 'ò', 'ó', 'ú', 'ü', 'ç', '·'],
+};
+const accentBar = (lang = 'es') => `<div class="accent-bar" aria-label="Caractères spéciaux">${(ACCENTS[lang] || ACCENTS.es).map(c => `<button type="button" class="acc" data-acc="${c}" tabindex="-1">${c}</button>`).join('')}${lang === 'es' ? `<span class="acc-hint hover-only">Au clavier : a' → á, e' → é… n~ → ñ</span>` : ''}</div>`;
+
+/* Sur ordinateur, dans un champ en espagnol : a' → á, e' → é, i' → í, o' → ó, u' → ú, n~ → ñ, u: → ü.
+   (Une apostrophe après une voyelle n'existe jamais en espagnol : aucun risque de fausse correction.) */
+const ACCENT_KEYS = {
+  "'": { a: 'á', e: 'é', i: 'í', o: 'ó', u: 'ú', A: 'Á', E: 'É', I: 'Í', O: 'Ó', U: 'Ú' },
+  '~': { n: 'ñ', N: 'Ñ' },
+  ':': { u: 'ü', U: 'Ü' },
+};
+ACCENT_KEYS['’'] = ACCENT_KEYS["'"];
+document.addEventListener('input', e => {
+  const inp = e.target;
+  if (!(inp instanceof HTMLInputElement) || inp.lang !== 'es' || e.inputType !== 'insertText') return;
+  const pos = inp.selectionStart;
+  if (pos == null || pos < 2 || pos !== inp.selectionEnd) return;
+  const v = inp.value, rep = ACCENT_KEYS[v[pos - 1]]?.[v[pos - 2]];
+  if (!rep) return;
+  inp.value = v.slice(0, pos - 2) + rep + v.slice(pos);
+  inp.setSelectionRange(pos - 1, pos - 1);
+});
 
 let lastInput = null;   // remis à null à chaque changement de page (app.js)
 document.addEventListener('focusin', e => {
@@ -157,9 +186,10 @@ document.addEventListener('click', e => {
   if (!inp) inp = b.closest('section, form, .card, .session')?.querySelector('input[type=text]:not([disabled])');
   if (!inp) return;
   const s = inp.selectionStart ?? inp.value.length, en = inp.selectionEnd ?? inp.value.length;
-  inp.value = inp.value.slice(0, s) + b.dataset.acc + inp.value.slice(en);
+  const c = b.dataset.acc;
+  inp.value = inp.value.slice(0, s) + c + inp.value.slice(en);
   inp.focus();
-  inp.setSelectionRange(s + 1, s + 1);
+  inp.setSelectionRange(s + c.length, s + c.length);
   inp.dispatchEvent(new Event('input', { bubbles: true }));
 });
 

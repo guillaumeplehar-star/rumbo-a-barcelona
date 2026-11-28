@@ -72,8 +72,9 @@ function cardLink({ href, icon, title, level, meta, done = false, progress = nul
       ${progress != null ? progressBar(progress) : ''}
     </div></a>`;
 }
-function statTile(icon, value, label, ratio) {
-  return `<div class="stat"><span class="stat-icon">${icon}</span><div><div class="stat-value">${value}</div><div class="stat-label">${label}</div>${ratio != null ? progressBar(ratio, 'bar-xs') : ''}</div></div>`;
+function statTile(icon, value, label, ratio, href) {
+  const tag = href ? `a href="${href}"` : 'div';
+  return `<${tag} class="stat"><span class="stat-icon">${icon}</span><div><div class="stat-value">${value}</div><div class="stat-label">${label}</div>${ratio != null ? progressBar(ratio, 'bar-xs') : ''}</div></${href ? 'a' : 'div'}>`;
 }
 function pageHead(icon, title, sub, badge = '') {
   return `<header class="page-head">${icon ? `<div class="page-icon">${icon}</div>` : ''}<div>${badge}<h1>${title}</h1>${sub ? `<p class="muted">${sub}</p>` : ''}</div></header>`;
@@ -149,10 +150,10 @@ Views.home = el => {
   </section>
 
   <section class="stat-grid">
-    ${statTile('🔥', streak, streak > 1 ? 'jours de suite' : 'jour de suite')}
-    ${statTile('⭐', `${today}<small> / ${s.goal}</small>`, 'XP aujourd’hui', today / s.goal)}
-    ${statTile('📚', sum.seen, 'mots vus')}
-    ${statTile('🏆', sum.mastered, 'mots maîtrisés')}
+    ${statTile('🔥', streak, streak > 1 ? 'jours de suite' : 'jour de suite', null, '#/progress')}
+    ${statTile('⭐', `${today}<small> / ${s.goal}</small>`, 'XP aujourd’hui', today / s.goal, '#/progress')}
+    ${statTile('📚', sum.seen, 'mots vus', null, '#/progress')}
+    ${statTile('🏆', sum.mastered, 'mots maîtrisés', null, '#/progress')}
   </section>
 
   <section class="card card-accent">
@@ -253,13 +254,21 @@ Views.theme = (el, id) => {
 
 Views.study = (el, mode, id, query) => {
   if (!['flash', 'qcm', 'write', 'listen', 'speak'].includes(mode)) return Views.notFound(el);
-  const isReview = id === 'review';
-  const theme = isReview ? null : Vocab.theme(id);
-  if (!isReview && !theme) return Views.notFound(el);
-  const back = isReview ? '#/' : `#/vocab/${id}`;
+  // review = révisions toutes thématiques ; hard = les mots qui résistent (page Progrès)
+  const special = id === 'review' || id === 'hard';
+  const theme = special ? null : Vocab.theme(id);
+  if (!special && !theme) return Views.notFound(el);
+  const back = { review: '#/', hard: '#/progress' }[id] || `#/vocab/${id}`;
   let items;
 
-  if (mode === 'flash') {
+  if (id === 'hard') {
+    items = shuffle(Vocab.hard(15));
+    if (!items.length) {
+      el.innerHTML = endScreen('👏', 'Aucun mot difficile', '<p class="muted">Les mots où tu te trompes apparaîtront ici pour que tu les retravailles.</p>',
+        `<a class="btn btn-primary btn-lg" href="${back}">Retour</a>`);
+      return;
+    }
+  } else if (mode === 'flash') {
     const due = shuffle(Vocab.dueIds(theme && theme.id).map(i => WORD_BY_ID.get(i))).slice(0, 150);
     const newWords = theme ? Vocab.newWords(theme) : [];
     items = [...due, ...newWords.slice(0, query.has('more') ? 10 : Store.newQuota())];
@@ -659,7 +668,86 @@ Views.plan = el => {
   <p class="muted small center">Un thème de vocabulaire est validé quand tu as vu 80 % de ses mots, une leçon à partir de ${LESSON_PASS} %, un dialogue quand tu l’as joué ou réussi son quiz. Tu peux changer la date de début dans les <a href="#/settings" class="link">réglages</a>.</p>`;
 };
 
+/* ================= PROGRÈS ================= */
+function bestStreak(xp) {
+  const days = Object.keys(xp).filter(k => xp[k] > 0).map(keyToIndex).sort((a, b) => a - b);
+  let best = 0, cur = 0;
+  days.forEach((d, i) => { cur = i && d === days[i - 1] + 1 ? cur + 1 : 1; best = Math.max(best, cur); });
+  return best;
+}
+
+Views.progress = el => {
+  const s = Store.state, goal = Store.settings.goal, today = dayIndex();
+  // XP des 28 derniers jours
+  const days = Array.from({ length: 28 }, (_, k) => today - 27 + k);
+  const vals = days.map(i => s.xp[indexToKey(i)] || 0);
+  const top = Math.max(goal, ...vals);
+  const studied = Object.values(s.xp).filter(v => v > 0).length;
+  // État des mots
+  const order = ['mastered', 'learning', 'due', 'new'];
+  const counts = { new: 0, learning: 0, due: 0, mastered: 0 };
+  for (const w of ALL_WORDS) counts[SRS.status(w.id, today)]++;
+  // Révisions des 7 prochains jours (le retard compte pour aujourd'hui)
+  const forecast = Array(7).fill(0);
+  for (const [id, c] of Object.entries(s.cards)) {
+    const d = Math.max(0, c.due - today);
+    if (d < 7 && WORD_BY_ID.has(id)) forecast[d]++;
+  }
+  const fTop = Math.max(1, ...forecast);
+  const lessons = GRAMMAR.filter(g => Store.lessonPassed(g.id)).length;
+  const dials = DIALOGUES.filter(d => s.dialogues[d.id]).length;
+  const hard = Vocab.hard(12);
+  const dayLabel = d => (d === 0 ? 'auj.' : d === 1 ? 'dem.' : formatDay(today + d, { weekday: 'short' }));
+
+  el.innerHTML = `
+  ${pageHead('', '📈 Mes progrès', 'Ton travail jour après jour, les révisions qui t’attendent et les mots qui te résistent.')}
+  <section class="stat-grid">
+    ${statTile('⭐', Store.totalXp(), 'XP au total')}
+    ${statTile('🔥', Store.streak(), 'jours de suite')}
+    ${statTile('🏅', bestStreak(s.xp), 'meilleure série')}
+    ${statTile('📆', studied, studied > 1 ? 'jours de travail' : 'jour de travail')}
+  </section>
+
+  <section class="card">
+    <div class="row-between wrap gap-s"><h2>⭐ XP des 4 dernières semaines</h2><span class="muted small"><i class="goal-key"></i> objectif : ${goal} XP par jour</span></div>
+    <div class="chart" style="--goal:${(goal / top * 100).toFixed(1)}%" role="img" aria-label="XP gagnés chaque jour sur 28 jours">
+      ${days.map((i, k) => `<div class="col ${vals[k] >= goal ? 'hit' : ''} ${i === today ? 'today' : ''}" title="${formatDay(i, { weekday: 'long', day: 'numeric', month: 'long' })} : ${vals[k]} XP"><span style="height:${(vals[k] / top * 100).toFixed(1)}%"></span></div>`).join('')}
+    </div>
+    <div class="chart-axis muted small"><span>${formatDay(days[0])}</span><span>${formatDay(days[14])}</span><span>aujourd’hui</span></div>
+  </section>
+
+  <div class="grid-2">
+    <section class="card">
+      <h2>📚 Tes ${ALL_WORDS.length} mots</h2>
+      <div class="stack" role="img" aria-label="Répartition des mots par état">${order.map(k => (counts[k] ? `<span class="dot-${k}" style="flex:${counts[k]}" title="${STATUS_LABEL[k]} : ${counts[k]}"></span>` : '')).join('')}</div>
+      <div class="legend muted small">${order.map(k => `<span><i class="dot dot-${k}"></i> ${STATUS_LABEL[k].toLowerCase()} : <b>${counts[k]}</b></span>`).join('')}</div>
+      <div class="kv"><span>📖 Leçons validées</span><b>${lessons} / ${GRAMMAR.length}</b></div>${progressBar(lessons / GRAMMAR.length, 'bar-xs')}
+      <div class="kv"><span>💬 Dialogues terminés</span><b>${dials} / ${DIALOGUES.length}</b></div>${progressBar(dials / DIALOGUES.length, 'bar-xs')}
+    </section>
+    <section class="card">
+      <h2>🗓️ Révisions à venir</h2>
+      <div class="forecast">${forecast.map((n, d) => `<div class="fore-col"><b>${n}</b><div class="fore-bar"><span style="height:${(n / fTop * 100).toFixed(1)}%"></span></div><span class="muted small">${dayLabel(d)}</span></div>`).join('')}</div>
+      <p class="muted small">Nombre de cartes à revoir chaque jour si tu fais tes révisions.</p>
+      ${forecast[0] ? `<a class="btn btn-primary" href="#/study/flash/review">Réviser maintenant (${forecast[0]})</a>` : ''}
+    </section>
+  </div>
+
+  <section class="card">
+    <div class="row-between wrap gap-s"><h2>🧗 Les mots qui te résistent</h2>
+      ${hard.length ? `<div class="chip-row no-mt"><a class="chip" href="#/study/write/hard">✍️ Les écrire</a><a class="chip" href="#/study/qcm/hard">✅ QCM</a><a class="chip" href="#/study/listen/hard">🎧 Dictée</a></div>` : ''}</div>
+    ${hard.length ? `<div class="word-list flush">${hard.map(w => wordRow(w, { theme: true })).join('')}</div>`
+      : '<p class="muted">Aucun pour l’instant 👏 Les mots où tu te trompes apparaîtront ici.</p>'}
+  </section>`;
+};
+
 /* ================= RÉGLAGES ================= */
+const mergeMessage = ch => {
+  const parts = [];
+  if (ch.cards) parts.push(`${ch.cards} mot${ch.cards > 1 ? 's' : ''}`);
+  if (ch.lessons) parts.push(`${ch.lessons} leçon${ch.lessons > 1 ? 's' : ''}`);
+  if (ch.dialogues) parts.push(`${ch.dialogues} dialogue${ch.dialogues > 1 ? 's' : ''}`);
+  return parts.length ? `Fusion réussie ✓ ${parts.join(', ')} mis à jour` : 'Fusion réussie ✓ tu étais déjà à jour';
+};
 Views.settings = el => {
   const s = Store.settings;
   const voices = Speech.esVoices();
@@ -690,12 +778,35 @@ Views.settings = el => {
     <label>Vitesse de lecture : <b id="rate-v">${s.rate}</b><input type="range" min="0.5" max="1.2" step="0.05" data-k="rate" data-num value="${s.rate}"></label>
     <button class="btn btn-ghost" id="test-voice" type="button">🔊 Tester la voix</button>
   </section>
-  <section class="card form">
-    <h2>Sauvegarde</h2>
-    <p class="muted small">Ta progression est enregistrée dans ce navigateur, sur cet appareil. Exporte-la pour la transférer ailleurs (par exemple sur ton téléphone), puis importe le fichier là-bas.</p>
+  <section class="card form" id="sync">
+    <h2>📲 Téléphone ↔ ordinateur</h2>
+    <p class="muted small">Chaque appareil garde sa propre progression. Pour avoir la même partout :</p>
+    <ol class="steps small">
+      <li>Ici, touche <b>« Copier mon code »</b>.</li>
+      <li>Envoie-le-toi (WhatsApp, mail, notes…).</li>
+      <li>Sur l’autre appareil, ouvre les réglages, colle le code ci-dessous et touche <b>« Fusionner »</b>.</li>
+    </ol>
+    <p class="muted small">Rien n’est effacé : pour chaque mot, c’est la révision la plus récente qui est gardée. Fais-le dans les deux sens pour que tes deux appareils soient à jour.</p>
     <div class="row gap-s wrap">
-      <button class="btn btn-ghost" id="export" type="button">⬇️ Exporter ma progression</button>
-      <label class="btn btn-ghost">⬆️ Importer<input type="file" id="import" accept="application/json,.json" hidden></label>
+      <button class="btn btn-primary" id="code-copy" type="button">📋 Copier mon code</button>
+      ${navigator.share ? '<button class="btn btn-ghost" id="code-share" type="button">📤 Envoyer…</button>' : ''}
+    </div>
+    <textarea id="code-out" rows="3" readonly hidden aria-label="Ton code de transfert"></textarea>
+    <label>Code venant de ton autre appareil <textarea id="code-in" rows="3" placeholder="Colle ici le code RUMBO-…" spellcheck="false" autocomplete="off"></textarea></label>
+    <div><button class="btn btn-ghost" id="code-merge" type="button">🔀 Fusionner avec ma progression</button></div>
+  </section>
+  <section class="card form">
+    <h2>💻 Installer l’application</h2>
+    <p class="muted small">Sur ordinateur comme sur téléphone, Rumbo a Barcelona s’installe comme une vraie application : une icône pour l’ouvrir en un clic, une fenêtre à part, et elle marche même sans internet.</p>
+    <div id="install-zone">${installHtml()}</div>
+    <p class="muted small hover-only">⌨️ Au clavier, appuie sur <kbd>?</kbd> pour voir tous les raccourcis.</p>
+  </section>
+  <section class="card form">
+    <h2>💾 Sauvegarde</h2>
+    <p class="muted small">Tu peux aussi garder une copie de ta progression dans un fichier. L’importer la fusionne avec celle-ci, sans rien effacer.</p>
+    <div class="row gap-s wrap">
+      <button class="btn btn-ghost" id="export" type="button">⬇️ Exporter un fichier</button>
+      <label class="btn btn-ghost">⬆️ Importer un fichier<input type="file" id="import" accept="application/json,.json" hidden></label>
       <button class="btn btn-danger-ghost" id="reset" type="button">🗑️ Tout réinitialiser</button>
     </div>
   </section>
@@ -725,10 +836,42 @@ Views.settings = el => {
     if (!f) return;
     const r = new FileReader();
     r.onload = () => {
-      try { Store.importJson(r.result); toast('Progression importée ✓', 'ok'); route(); }
+      try { toast(mergeMessage(Store.mergeJson(r.result)), 'ok'); route(); }
       catch (err) { toast('Import impossible : ' + err.message, 'ko'); }
     };
     r.readAsText(f);
+  };
+
+  // Code de transfert : préparé tout de suite pour que « Copier » réagisse instantanément
+  // (Safari n'autorise le presse-papiers que juste après le clic).
+  let code = null;
+  const codeReady = Store.transferCode().then(c => (code = c));
+  const showCode = c => {
+    const out = $('#code-out', el);
+    out.hidden = false;
+    out.value = c;
+    out.focus();
+    out.select();
+    toast('Copie automatique impossible : sélectionne le code affiché et copie-le');
+  };
+  $('#code-copy', el).onclick = async () => {
+    const c = code || await codeReady;
+    try { await navigator.clipboard.writeText(c); toast('Code copié ✓ Colle-le dans un message pour toi', 'ok'); }
+    catch { showCode(c); }
+  };
+  const share = $('#code-share', el);
+  if (share) {
+    share.onclick = async () => {
+      const c = code || await codeReady;
+      try { await navigator.share({ title: 'Ma progression Rumbo a Barcelona', text: c }); }
+      catch (err) { if (err.name !== 'AbortError') showCode(c); }
+    };
+  }
+  $('#code-merge', el).onclick = async () => {
+    const v = $('#code-in', el).value;
+    if (!v.trim()) { toast('Colle d’abord le code de ton autre appareil', 'ko'); $('#code-in', el).focus(); return; }
+    try { toast(mergeMessage(await Store.mergeCode(v)), 'ok'); route(); }
+    catch (err) { toast(err.message, 'ko'); }
   };
   $('#reset', el).onclick = () => {
     if (!confirm('Effacer toute ta progression ? Cette action est irréversible (pense à exporter avant).')) return;

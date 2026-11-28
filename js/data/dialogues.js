@@ -348,6 +348,182 @@ mejorar|aller mieux
   ['Que doit-elle faire si ça ne va pas mieux ?', ['Revenir dans 3 jours', 'Aller aux urgences tout de suite', 'Rien'], 0],
 ]),
 
+D('aeropuerto', '✈️', 'Arrivée à l’aéroport', 'A1', { A: 'Informador', B: 'Tú' },
+  'Tu viens d’atterrir à l’aéroport du Prat avec ta valise. Au point d’information, tu demandes comment aller en ville.', `
+B|¡Hola! Perdone, ¿cómo puedo ir al centro de Barcelona?|Bonjour ! Excusez-moi, comment je peux aller dans le centre de Barcelone ?
+A|Tiene varias opciones: el Aerobús, el tren o el metro.|Vous avez plusieurs options : l'Aerobús, le train ou le métro.
+B|¿Cuál es el más rápido?|Lequel est le plus rapide ?
+A|El Aerobús. Sale cada diez minutos y tarda unos treinta y cinco minutos hasta plaza Catalunya.|L'Aerobús. Il part toutes les dix minutes et met environ trente-cinq minutes jusqu'à la place de Catalogne.
+B|¿Y cuánto cuesta el billete?|Et combien coûte le billet ?
+A|Unos siete euros solo ida. Puede pagar con tarjeta en el autobús.|Environ sept euros l'aller simple. Vous pouvez payer par carte dans le bus.
+B|Vale. Pero voy a vivir cerca de la estación de Sants.|D'accord. Mais je vais habiter près de la gare de Sants.
+A|Entonces le recomiendo el tren: la línea R2 Nord va directa a Sants.|Alors je vous conseille le train : la ligne R2 Nord va directement à Sants.
+B|¡Genial! ¿Dónde está la estación de tren?|Génial ! Où est la gare ?
+A|En la terminal 2. Desde aquí hay un autobús gratuito, la lanzadera.|Au terminal 2. D'ici, il y a un bus gratuit, la navette.
+B|¿Y dónde compro el billete?|Et où est-ce que j'achète le billet ?
+A|En las máquinas de la estación. Si se queda varios meses, pregunte por la T-usual.|Aux distributeurs de la gare. Si vous restez plusieurs mois, demandez la T-usual.
+B|Perfecto, muchas gracias por su ayuda.|Parfait, merci beaucoup pour votre aide.
+A|De nada. ¡Que disfrute de Barcelona!|De rien. Profitez bien de Barcelone !
+`, `
+¿cómo puedo ir a…?|comment je peux aller à… ?
+tardar|mettre (du temps)
+solo ida|aller simple
+ida y vuelta|aller-retour
+la lanzadera|la navette
+la máquina|le distributeur (de billets)
+`, [
+  ['Quel est le moyen le plus rapide pour aller place de Catalogne ?', ['L’Aerobús', 'Le métro', 'Le taxi'], 0],
+  ['Quelle ligne va directement à Sants ?', ['La R2 Nord', 'La L9 Sud', 'L’Aerobús'], 0],
+  ['Comment aller au terminal 2 ?', ['Avec la navette gratuite', 'À pied', 'En taxi'], 0],
+]),
+
+D('menu', '🍽️', 'Le menu du jour', 'A1', { A: 'Camarera', B: 'Tú' },
+  'Il est 14 h, l’heure du déjeuner. Tu entres dans un petit restaurant de l’Eixample qui propose un « menú del día ».', `
+A|¡Hola! ¿Cuántos sois?|Bonjour ! Vous êtes combien ?
+B|Solo yo. ¿Tenéis menú del día?|Juste moi. Vous avez un menu du jour ?
+A|Sí, son catorce euros con bebida, pan y postre o café. Siéntate donde quieras.|Oui, c'est quatorze euros avec boisson, pain et dessert ou café. Assieds-toi où tu veux.
+A|Mira, de primero hay ensalada, macarrones o crema de calabaza.|Regarde, en entrée il y a de la salade, des macaronis ou du velouté de potiron.
+B|Para mí, la crema de calabaza.|Pour moi, le velouté de potiron.
+A|¿Y de segundo? Tenemos pollo al horno, merluza a la plancha o albóndigas.|Et en plat ? On a du poulet au four, du merlu grillé ou des boulettes de viande.
+B|¿Las albóndigas llevan cerdo?|Il y a du porc dans les boulettes ?
+A|Sí, son de cerdo y ternera.|Oui, elles sont au porc et au bœuf.
+B|Entonces la merluza, por favor.|Alors le merlu, s'il te plaît.
+A|Muy bien. ¿Y para beber?|Très bien. Et comme boisson ?
+B|Agua del grifo, por favor.|Une carafe d'eau, s'il te plaît.
+A|¿Postre o café?|Dessert ou café ?
+B|Un cortado. ¿Y me traes la cuenta cuando puedas?|Un noisette. Et tu m'apportes l'addition quand tu peux ?
+A|¡Claro! Ahora mismo.|Bien sûr ! Tout de suite.
+`, `
+el menú del día|le menu du jour (entrée, plat, dessert)
+de primero / de segundo|en entrée / en plat
+¿lleva…?|est-ce qu'il y a… dedans ?
+agua del grifo|eau du robinet (une carafe d'eau)
+la cuenta|l'addition
+ahora mismo|tout de suite
+`, [
+  ['Combien coûte le menu ?', ['14 €', '12 €', '18 €'], 0],
+  ['Pourquoi la personne ne prend pas les boulettes ?', ['Il y a du porc dedans', 'Elles sont froides', 'Il n’y en a plus'], 0],
+  ['Que prend-elle à la fin du repas ?', ['Un cortado', 'Un dessert', 'Rien'], 0],
+]),
+
+D('sim', '📶', 'Prendre une carte SIM', 'A2', { A: 'Dependiente', B: 'Tú' },
+  'Ton forfait français coûte cher à l’étranger. Tu entres dans une boutique de téléphonie pour prendre une carte SIM espagnole.', `
+B|Hola, buenas. Quería una tarjeta SIM de prepago.|Bonjour. Je voudrais une carte SIM prépayée.
+A|Muy bien. ¿Cuántos datos necesitas al mes?|Très bien. De combien de données as-tu besoin par mois ?
+B|Bastantes, uso mucho el móvil. ¿Qué tarifas tenéis?|Pas mal, j'utilise beaucoup mon portable. Quels forfaits vous avez ?
+A|Tenemos una de quince euros al mes con cincuenta gigas y llamadas ilimitadas.|On en a un à quinze euros par mois avec cinquante gigas et les appels illimités.
+B|Suena bien. ¿Hay permanencia?|Ça a l'air bien. Il y a un engagement ?
+A|No, es de prepago: recargas cada mes y lo dejas cuando quieras.|Non, c'est du prépayé : tu recharges chaque mois et tu arrêtes quand tu veux.
+B|Perfecto, me la quedo. ¿Qué necesitas?|Parfait, je la prends. De quoi as-tu besoin ?
+A|Tu pasaporte o tu documento de identidad.|Ton passeport ou ta carte d'identité.
+B|Aquí tienes mi carné de identidad francés.|Voici ma carte d'identité française.
+A|Gracias. ¿Te pongo la tarjeta en el móvil para comprobar que funciona?|Merci. Je te mets la carte dans le portable pour vérifier qu'elle marche ?
+B|Sí, por favor. ¿Puedo seguir usando WhatsApp con mi número francés?|Oui, s'il te plaît. Je peux continuer à utiliser WhatsApp avec mon numéro français ?
+A|Sí, WhatsApp sigue funcionando igual. Ya está, ¡aquí tienes tu nuevo número!|Oui, WhatsApp continue de marcher pareil. C'est bon, voilà ton nouveau numéro !
+B|¡Genial! ¿Y cómo recargo el mes que viene?|Génial ! Et comment je recharge le mois prochain ?
+A|Desde la aplicación, con tarjeta, o aquí en la tienda.|Depuis l'application, par carte, ou ici en boutique.
+`, `
+de prepago|prépayé
+la tarifa|le forfait / le tarif
+los datos / los gigas|les données / les gigas
+llamadas ilimitadas|appels illimités
+la permanencia|la durée d'engagement
+recargar|recharger
+`, [
+  ['Combien coûte le forfait ?', ['15 € par mois', '50 € par mois', '5 € par mois'], 0],
+  ['Y a-t-il un engagement ?', ['Non, on arrête quand on veut', 'Oui, 12 mois', 'Oui, 24 mois'], 0],
+  ['Quel document faut-il montrer ?', ['Un passeport ou une carte d’identité', 'Un relevé bancaire', 'Un contrat de location'], 0],
+]),
+
+D('peluqueria', '💇', 'Chez le coiffeur', 'A2', { A: 'Peluquera', B: 'Tú' },
+  'Tes cheveux ont besoin d’une coupe. Tu entres sans rendez-vous dans un salon de coiffure de ton quartier.', `
+B|Hola, ¿tenéis hueco ahora o tengo que pedir cita?|Bonjour, vous avez de la place maintenant ou je dois prendre rendez-vous ?
+A|Si esperas diez minutos, te atiendo yo.|Si tu attends dix minutes, je m'occupe de toi.
+B|Vale, espero. ¿Cuánto cuesta un corte?|D'accord, j'attends. Combien coûte une coupe ?
+A|Dieciocho euros, con el lavado incluido.|Dix-huit euros, shampoing compris.
+A|Ya puedes pasar. ¿Qué te hacemos hoy?|Tu peux venir. Qu'est-ce qu'on te fait aujourd'hui ?
+B|Quiero cortarme las puntas, pero no mucho.|Je voudrais couper les pointes, mais pas beaucoup.
+A|¿Unos dos dedos?|Environ deux doigts ?
+B|Sí, más o menos. Y un poco más corto por los lados.|Oui, à peu près. Et un peu plus court sur les côtés.
+A|¿Te corto también el flequillo o lo dejo así?|Je te coupe aussi la frange ou je la laisse comme ça ?
+B|Déjalo así, me gusta largo.|Laisse-la comme ça, je l'aime longue.
+A|¿Qué tal? ¿Te gusta cómo ha quedado?|Alors ? Le résultat te plaît ?
+B|¡Me encanta! Muchas gracias.|J'adore ! Merci beaucoup.
+A|De nada. La próxima vez, si quieres, pide cita por WhatsApp.|De rien. La prochaine fois, si tu veux, prends rendez-vous par WhatsApp.
+`, `
+tener hueco|avoir de la place, un créneau
+pedir cita|prendre rendez-vous
+un corte (de pelo)|une coupe (de cheveux)
+las puntas|les pointes
+el flequillo|la frange
+¿cómo ha quedado?|ça donne quoi ? (le résultat)
+`, [
+  ['Combien de temps faut-il attendre ?', ['10 minutes', '1 heure', 'Pas du tout'], 0],
+  ['Que veut la personne ?', ['Couper un peu les pointes', 'Tout couper très court', 'Une couleur'], 0],
+  ['Que fait la coiffeuse avec la frange ?', ['Elle la laisse comme ça', 'Elle la coupe', 'Elle la colore'], 0],
+]),
+
+D('reserva', '📞', 'Réserver une table par téléphone', 'A2', { A: 'Encargado', B: 'Tú' },
+  'Samedi, c’est l’anniversaire d’une amie. Tu appelles un restaurant de la Barceloneta pour réserver une table.', `
+A|Restaurante La Barca, ¿dígame?|Restaurant La Barca, j'écoute ?
+B|Hola, buenas tardes. Quería reservar una mesa para el sábado por la noche.|Bonjour. Je voudrais réserver une table pour samedi soir.
+A|¿Para cuántas personas?|Pour combien de personnes ?
+B|Para seis. ¿Tenéis algo a las nueve?|Pour six. Vous avez quelque chose à neuf heures ?
+A|A las nueve está completo. Os puedo ofrecer a las nueve y media o a las diez.|À neuf heures, c'est complet. Je peux vous proposer neuf heures et demie ou dix heures.
+B|A las nueve y media está bien. ¿Puede ser en la terraza?|Neuf heures et demie, c'est bien. C'est possible en terrasse ?
+A|Sí, pero si hace mal tiempo os ponemos dentro. ¿A nombre de quién?|Oui, mais s'il fait mauvais on vous met à l'intérieur. Au nom de qui ?
+B|A nombre de Dupont.|Au nom de Dupont.
+A|¿Me lo deletreas, por favor?|Tu me l'épelles, s'il te plaît ?
+B|De, u, pe, o, ene, te.|D, U, P, O, N, T.
+A|Perfecto. ¿Y un número de teléfono?|Parfait. Et un numéro de téléphone ?
+B|Seis, uno, dos, treinta y cuatro, cincuenta y seis, setenta y ocho.|Six, un, deux, trente-quatre, cinquante-six, soixante-dix-huit.
+B|Ah, es un cumpleaños. ¿Podemos traer una tarta?|Ah, c'est un anniversaire. On peut apporter un gâteau ?
+A|Sí, claro, os la guardamos en la nevera.|Oui, bien sûr, on vous le garde au frigo.
+A|Pues ya está: el sábado a las nueve y media, seis personas, en la terraza.|Bon, c'est noté : samedi à neuf heures et demie, six personnes, en terrasse.
+B|Genial, muchas gracias. ¡Hasta el sábado!|Génial, merci beaucoup. À samedi !
+`, `
+¿dígame?|allô ? / j'écoute (au téléphone)
+reservar una mesa|réserver une table
+está completo|c'est complet
+¿a nombre de quién?|au nom de qui ?
+deletrear|épeler
+la tarta|le gâteau
+`, [
+  ['Pour combien de personnes est la réservation ?', ['6', '9', '10'], 0],
+  ['À quelle heure ?', ['21 h 30', '21 h', '22 h'], 0],
+  ['Pourquoi est-ce une soirée spéciale ?', ['C’est un anniversaire', 'C’est un mariage', 'C’est Noël'], 0],
+]),
+
+D('fiesta', '🎉', 'Rencontrer des gens en soirée', 'A2', { A: 'Álex', B: 'Tú' },
+  'Une amie t’a invité(e) à une fête dans un appartement du Born. Sur le balcon, quelqu’un vient te parler.', `
+A|¡Hola! No nos conocemos, ¿no? Soy Álex, el compañero de piso de Lucía.|Salut ! On ne se connaît pas, non ? Moi c'est Álex, le colocataire de Lucía.
+B|¡Hola, qué tal! Conocí a Lucía en un intercambio de idiomas.|Salut, ça va ! J'ai rencontré Lucía dans un échange linguistique.
+A|¡Ah, qué bien! Entonces no eres de aquí. ¿De dónde eres?|Ah, super ! Alors tu n'es pas d'ici. Tu viens d'où ?
+B|Soy de Francia, de Lyon.|Je viens de France, de Lyon.
+A|¡Qué guay! ¿Y cuánto tiempo llevas en Barcelona?|Trop bien ! Et ça fait combien de temps que tu es à Barcelone ?
+B|Llevo solo tres semanas. Me quedo hasta junio.|Seulement trois semaines. Je reste jusqu'en juin.
+A|¿Y qué tal? ¿Te está gustando?|Et alors ? Ça te plaît ?
+B|Me encanta. La gente es muy maja y siempre hay algo que hacer.|J'adore. Les gens sont très sympas et il y a toujours quelque chose à faire.
+A|Pues hablas muy bien español, ¿eh?|En tout cas tu parles très bien espagnol, hein !
+B|¡Qué va! Todavía me cuesta cuando la gente habla rápido.|Mais non ! J'ai encore du mal quand les gens parlent vite.
+A|Si quieres practicar, el jueves vamos a un concierto en Gràcia. ¿Te apuntas?|Si tu veux pratiquer, jeudi on va à un concert à Gràcia. Ça te dit de venir ?
+B|¡Me apunto! ¿Me pasas tu número?|Carrément ! Tu me donnes ton numéro ?
+A|Claro. Te meto en el grupo de WhatsApp y os paso la ubicación.|Bien sûr. Je te mets dans le groupe WhatsApp et je vous envoie la localisation.
+B|¡Perfecto! Oye, ¿vamos a por algo de beber?|Parfait ! Dis, on va se chercher quelque chose à boire ?
+A|¡Venga, vamos!|Allez, on y va !
+`, `
+el compañero de piso|le colocataire
+¿cuánto tiempo llevas aquí?|ça fait combien de temps que tu es là ?
+majo / maja|sympa
+¡qué va!|mais non ! / pas du tout !
+me cuesta|j'ai du mal
+¿te apuntas?|tu viens ? / ça te tente ?
+`, [
+  ['Qui est Álex ?', ['Le colocataire de Lucía', 'Le frère de Lucía', 'Un collègue de travail'], 0],
+  ['Depuis combien de temps la personne est-elle à Barcelone ?', ['3 semaines', '3 mois', '3 jours'], 0],
+  ['Que propose Álex ?', ['Un concert jeudi à Gràcia', 'Un match de foot', 'Un dîner samedi'], 0],
+]),
+
 ];
 
 const DIALOGUE_BY_ID = new Map(DIALOGUES.map(d => [d.id, d]));

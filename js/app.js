@@ -14,6 +14,7 @@ const NAV = [
   { href: '#/conj', icon: '🔁', label: 'Conjugaison', key: 'conj' },
   { href: '#/dialogues', icon: '💬', label: 'Dialogues', key: 'dialogues' },
   { href: '#/plan', icon: '🗓️', label: 'Mon plan', key: 'plan', sideOnly: true },
+  { href: '#/progress', icon: '📈', label: 'Progrès', key: 'progress', sideOnly: true },
   { href: '#/settings', icon: '⚙️', label: 'Réglages', key: 'settings', sideOnly: true },
 ];
 
@@ -21,21 +22,22 @@ const ROUTES = [
   [/^$/, el => Views.home(el), ''],
   [/^vocab$/, el => Views.vocab(el), 'vocab'],
   [/^vocab\/([\w-]+)$/, (el, m) => Views.theme(el, m[1]), 'vocab'],
-  [/^study\/(\w+)\/([\w-]+)$/, (el, m, q) => Views.study(el, m[1], m[2], q), m => (m[2] === 'review' ? '' : 'vocab')],
+  [/^study\/(\w+)\/([\w-]+)$/, (el, m, q) => Views.study(el, m[1], m[2], q), m => ({ review: '', hard: 'progress' }[m[2]] ?? 'vocab')],
   [/^grammar$/, el => Views.grammar(el), 'grammar'],
   [/^grammar\/([\w-]+)$/, (el, m) => Views.lesson(el, m[1]), 'grammar'],
   [/^conj(?:\/(table|drill))?(?:\/(.*))?$/, (el, m) => Views.conj(el, m[1] || 'table', m[2] ? decodeURIComponent(m[2]) : ''), 'conj'],
   [/^dialogues$/, el => Views.dialogues(el), 'dialogues'],
   [/^dialogues\/([\w-]+)$/, (el, m) => Views.dialogue(el, m[1]), 'dialogues'],
   [/^plan$/, el => Views.plan(el), 'plan'],
+  [/^progress$/, el => Views.progress(el), 'progress'],
   [/^settings$/, el => Views.settings(el), 'settings'],
 ];
 
 /** Construit les deux barres de navigation une seule fois ; route() ne fait que changer l'onglet actif. */
 function renderNav() {
-  const link = n => `<a href="${n.href}" data-key="${n.key}"><span class="ni">${n.icon}</span><span>${n.label}</span></a>`;
-  $('#nav').innerHTML = NAV.map(link).join('');
-  $('#bottom-nav').innerHTML = NAV.filter(n => !n.sideOnly).map(link).join('');
+  const link = (n, i) => `<a href="${n.href}" data-key="${n.key}"${i != null ? ` title="${n.label} (Alt+${i + 1})"` : ''}><span class="ni">${n.icon}</span><span>${n.label}</span></a>`;
+  $('#nav').innerHTML = NAV.map((n, i) => link(n, i)).join('');
+  $('#bottom-nav').innerHTML = NAV.filter(n => !n.sideOnly).map(n => link(n)).join('');
 }
 function setActiveNav(section) {
   $$('#nav a, #bottom-nav a').forEach(a => a.classList.toggle('active', a.dataset.key === section));
@@ -47,9 +49,93 @@ function renderTopStats() {
   const dLabel = days > 0 ? `J-${days}` : days === 0 ? 'Jour J' : `J+${-days}`;
   $('#top-stats').innerHTML = `
     <a class="pill" href="#/plan" title="Jours avant le départ">✈️ ${dLabel}</a>
-    <span class="pill" title="Jours de suite">🔥 ${Store.streak()}</span>
-    <span class="pill" id="xp-pill" title="XP aujourd’hui / objectif">${xpPillHtml()}</span>`;
+    <a class="pill" href="#/progress" title="Jours de suite">🔥 ${Store.streak()}</a>
+    <a class="pill" href="#/progress" id="xp-pill" title="XP aujourd’hui / objectif">${xpPillHtml()}</a>`;
 }
+
+/* ----- Installation comme application (ordinateur, Android) ----- */
+let installEvt = null;
+const isInstalled = () => navigator.standalone === true
+  || matchMedia('(display-mode: standalone), (display-mode: window-controls-overlay), (display-mode: minimal-ui)').matches;
+function installHtml() {
+  if (isInstalled()) return '<p>✅ Tu utilises l’application installée.</p>';
+  if (installEvt) return '<button class="btn btn-primary" type="button" data-install>💻 Installer sur cet appareil</button>';
+  return `<ul class="steps small">
+    <li><b>Ordinateur (Edge ou Chrome)</b> : clique sur l’icône « Installer » à droite de la barre d’adresse, ou menu ⋯ → Applications → Installer.</li>
+    <li><b>iPhone (Safari)</b> : bouton Partager → « Sur l’écran d’accueil ».</li>
+    <li><b>Android (Chrome)</b> : menu ⋮ → « Installer l’application ».</li></ul>`;
+}
+function renderInstall() {
+  $('#install-btn').hidden = !installEvt;
+  const zone = $('#install-zone');
+  if (zone) zone.innerHTML = installHtml();
+}
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault();   // on propose notre propre bouton
+  installEvt = e;
+  renderInstall();
+});
+window.addEventListener('appinstalled', () => {
+  installEvt = null;
+  renderInstall();
+  toast('Application installée ✓ Retrouve-la dans le menu Démarrer ou sur ton écran d’accueil.', 'ok');
+});
+document.addEventListener('click', async e => {
+  if (!e.target.closest('[data-install]') || !installEvt) return;
+  const evt = installEvt;
+  installEvt = null;
+  evt.prompt();
+  const { outcome } = await evt.userChoice;
+  if (outcome !== 'accepted') installEvt = evt;
+  renderInstall();
+});
+
+/* ----- Raccourcis clavier ----- */
+const SHORTCUTS = [
+  ['<kbd>Alt</kbd> + <kbd>1</kbd> … <kbd>8</kbd>', 'Aller à une rubrique du menu'],
+  ['<kbd>/</kbd>', 'Chercher un mot'],
+  ['<kbd>?</kbd>', 'Afficher ou masquer cette aide'],
+  ['<kbd>Échap</kbd>', 'Quitter la séance en cours, fermer cette fenêtre'],
+  ['<kbd>Espace</kbd>', 'Retourner une carte, parler (prononciation)'],
+  ['<kbd>Entrée</kbd>', 'Valider, passer à la suite'],
+  ['<kbd>1</kbd> … <kbd>4</kbd>', 'Noter une carte, choisir une réponse de QCM'],
+  ["<kbd>a'</kbd> <kbd>e'</kbd> <kbd>i'</kbd> <kbd>o'</kbd> <kbd>u'</kbd>", 'á é í ó ú, en tapant une réponse en espagnol'],
+  ['<kbd>n~</kbd> <kbd>u:</kbd>', 'ñ et ü'],
+];
+function openHelp() {
+  if ($('#kbd-help')) return;
+  document.body.insertAdjacentHTML('beforeend', `
+    <div class="modal" id="kbd-help" role="dialog" aria-modal="true" aria-labelledby="kbd-title">
+      <div class="modal-box card">
+        <div class="row-between"><h2 id="kbd-title">⌨️ Raccourcis clavier</h2><button class="icon-btn" id="kbd-close" type="button" aria-label="Fermer">✕</button></div>
+        <table class="kbd-tbl">${SHORTCUTS.map(([k, d]) => `<tr><td>${k}</td><td>${d}</td></tr>`).join('')}</table>
+        <p class="muted small">Les chiffres marchent aussi sans Maj sur un clavier AZERTY.</p>
+      </div>
+    </div>`);
+  const m = $('#kbd-help');
+  m.addEventListener('click', e => { if (e.target === m || e.target.closest('#kbd-close')) closeHelp(); });
+  $('#kbd-close').focus();
+}
+function closeHelp() { $('#kbd-help')?.remove(); }
+
+document.addEventListener('keydown', e => {
+  if (e.defaultPrevented || e.repeat) return;
+  if (e.key === 'Escape' && $('#kbd-help')) { e.preventDefault(); closeHelp(); return; }
+  // Alt + chiffre (Alt Gr = Ctrl + Alt : ignoré)
+  if (e.altKey && !e.ctrlKey && !e.metaKey) {
+    const n = digitKey(e);
+    if (n && NAV[n - 1]) { e.preventDefault(); closeHelp(); location.hash = NAV[n - 1].href; }
+    return;
+  }
+  if (e.ctrlKey || e.metaKey || (e.target instanceof Element && e.target.matches('input, textarea, select, [contenteditable]'))) return;
+  if (e.key === '?') { e.preventDefault(); if ($('#kbd-help')) closeHelp(); else openHelp(); return; }
+  if (e.key === '/' && !document.body.classList.contains('in-session')) {
+    e.preventDefault();
+    if ($('#q')) { $('#q').focus(); return; }
+    window.addEventListener('hashchange', () => $('#q')?.focus(), { once: true });
+    location.hash = '#/vocab';
+  }
+});
 
 function route() {
   if (currentCleanup) { try { currentCleanup(); } catch (e) { console.warn(e); } }
@@ -100,9 +186,13 @@ document.addEventListener('xp', e => {
   if (before < goal && after >= goal) toast(`🎉 Objectif du jour atteint : ${goal} XP ! ¡Enhorabuena!`, 'ok');
 });
 
+// Une autre fenêtre de l'app a enregistré : on met à jour les compteurs du haut
+document.addEventListener('store-sync', renderTopStats);
+
 window.addEventListener('hashchange', route);
 window.addEventListener('DOMContentLoaded', () => {
   renderNav();
+  $('#kbd-btn').onclick = openHelp;
   route();
   if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
     navigator.serviceWorker.register('sw.js').catch(() => {});

@@ -1,4 +1,5 @@
 {
+  "id": "./",
   "name": "Rumbo a Barcelona",
   "short_name": "Rumbo BCN",
   "description": "Apprendre l'espagnol d'Espagne avant de partir vivre à Barcelone.",
@@ -13,5 +14,11 @@
     { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
     { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
     { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ],
+  "shortcuts": [
+    { "name": "Réviser mes cartes", "short_name": "Réviser", "url": "./#/study/flash/review", "icons": [{ "src": "icon-192.png", "sizes": "192x192" }] },
+    { "name": "Vocabulaire", "url": "./#/vocab", "icons": [{ "src": "icon-192.png", "sizes": "192x192" }] },
+    { "name": "Conjugaison", "url": "./#/conj/drill", "icons": [{ "src": "icon-192.png", "sizes": "192x192" }] },
+    { "name": "Dialogues", "url": "./#/dialogues", "icons": [{ "src": "icon-192.png", "sizes": "192x192" }] }
   ]
 }

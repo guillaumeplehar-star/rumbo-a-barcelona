@@ -16,18 +16,20 @@ const SRS = {
       else { c.ivl = c.reps === 0 ? 4 : Math.max(c.ivl + 2, Math.round(c.ivl * c.ease * 1.3)); c.ease += 0.15; }
       c.reps++; c.due = today + c.ivl;
     }
-    c.last = today;
+    c.t = Date.now();   // dernière modification : sert à fusionner deux appareils
     return c;
   },
   review(id, grade) {
     Store.state.cards[id] = this.compute(this.get(id), grade);
     Store.save();
   },
-  /** Erreur dans un quiz : le mot revient dans les révisions du jour. */
+  /** Erreur dans un quiz : le mot revient dans les révisions du jour (et compte parmi les mots difficiles). */
   lapse(id) {
     const c = this.get(id);
     if (!c) return;
     c.due = Math.min(c.due, dayIndex());
+    c.lapses++;
+    c.t = Date.now();
     Store.save();
   },
   previewLabel(id, grade) {
@@ -68,4 +70,12 @@ const Vocab = {
   },
   stats(theme) { return this.count(theme.words); },
   summary() { return this.count(ALL_WORDS); },
+  /** Les mots où l'on s'est le plus trompé (les plus fragiles d'abord). */
+  hard(n = 15) {
+    return Object.entries(Store.state.cards)
+      .filter(([id, c]) => c.lapses > 0 && WORD_BY_ID.has(id))
+      .sort(([, a], [, b]) => b.lapses - a.lapses || a.ease - b.ease)
+      .slice(0, n)
+      .map(([id]) => WORD_BY_ID.get(id));
+  },
 };

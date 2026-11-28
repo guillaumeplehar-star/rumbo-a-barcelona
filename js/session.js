@@ -14,7 +14,10 @@ function runSession(el, cfg) {
   let keyFn = null;
 
   const onKey = e => {
-    if (!keyFn || e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.repeat || e.ctrlKey || e.metaKey || e.altKey || $('#kbd-help')) return;
+    // Échap = quitter la séance (déjà traité si la fenêtre d'aide était ouverte)
+    if (e.key === 'Escape' && !e.defaultPrevented) { e.preventDefault(); location.hash = back; return; }
+    if (!keyFn) return;
     if (e.target instanceof Element && e.target.matches('input, textarea, select') && e.key !== 'Enter') return;
     keyFn(e);
   };
@@ -40,7 +43,7 @@ function runSession(el, cfg) {
   function frame(body, actions = '') {
     el.innerHTML = `<div class="session">
       <div class="session-top">
-        <a class="icon-btn" href="${back}" title="Quitter" aria-label="Quitter">✕</a>
+        <a class="icon-btn" href="${back}" title="Quitter (Échap)" aria-label="Quitter">✕</a>
         ${progressBar(completed / total, 'grow')}
         <span class="muted small nowrap">${Math.min(completed + 1, total)} / ${total}</span>
       </div>
@@ -95,7 +98,7 @@ function runSession(el, cfg) {
         $('.session-actions', el).innerHTML = `<div class="grade-row">${labels.map((l, g) =>
           `<button class="btn grade g${g}" data-g="${g}"><b>${l}</b><span>${SRS.previewLabel(w.id, g)}</span><kbd>${g + 1}</kbd></button>`).join('')}</div>`;
         $$('.grade', el).forEach(b => { b.onclick = () => grade(+b.dataset.g); });
-        keyFn = e => { if (e.key >= '1' && e.key <= '4') grade(+e.key - 1); };
+        keyFn = e => { const n = digitKey(e); if (n >= 1 && n <= 4) grade(n - 1); };
       };
       $('#flip', el).onclick = flip;
       keyFn = e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); flip(); } };
@@ -138,7 +141,7 @@ function runSession(el, cfg) {
         feedback(ok, ok ? '' : `<b>${esc(w.es)}</b> = ${esc(w.fr)}`);
       };
       $$('.option', el).forEach(b => { b.onclick = () => choose(+b.dataset.i); });
-      keyFn = e => { const n = +e.key; if (n >= 1 && n <= shown.length) choose(n - 1); };
+      keyFn = e => { const n = digitKey(e); if (n >= 1 && n <= shown.length) choose(n - 1); };
     },
 
     write(w) { typed(w, false); },
@@ -183,8 +186,8 @@ function runSession(el, cfg) {
           : `<div class="prompt-label">Traduis en ${langName(w.lang)}</div><div class="prompt-word fr">${esc(w.fr)}</div>`}
       </div>
       <form id="af" class="answer" autocomplete="off">
-        ${answerInput(`id="ans" placeholder="Ta réponse…" lang="${w.lang}"`)}
-        ${accentBar()}
+        ${answerInput('id="ans" placeholder="Ta réponse…"', w.lang)}
+        ${accentBar(w.lang)}
         <div class="row gap-s"><button class="btn btn-primary btn-lg grow" type="submit">Vérifier</button><button class="btn btn-ghost btn-lg" type="button" id="skip">Je ne sais pas</button></div>
       </form>`);
     const inp = $('#ans', el);
@@ -200,7 +203,7 @@ function runSession(el, cfg) {
     const done = (res, given) => {
       $('#af', el).classList.add('locked');
       $$('#af input, #af button', el).forEach(x => { x.disabled = true; });
-      const card = SRS.get(w.id), dueBefore = card && card.due;
+      const card = SRS.get(w.id), before = card && { ...card };
       record(w, res.ok, 4);
       const hint = answerHint(res);
       const parts = [];
@@ -215,7 +218,7 @@ function runSession(el, cfg) {
       feedback(res.ok, parts.join('<br>'), override);
       if (override) {
         $('#override', el).onclick = () => {
-          if (card) { card.due = dueBefore; Store.save(); }   // annule la remise en révision faite par record()
+          if (card) { Object.assign(card, before, { t: Date.now() }); Store.save(); }   // annule l'erreur comptée par record()
           correct++; gain(4); mistakes.delete(w.id); next();
         };
       }

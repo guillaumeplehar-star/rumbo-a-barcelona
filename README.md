@@ -6,9 +6,15 @@ Application pour apprendre l'espagnol d'Espagne avant (et pendant) ton séjour �
 
 **En ligne (téléphone ou ordinateur) :** https://guillaumeplehar-star.github.io/rumbo-a-barcelona/
 
-**Sur ce PC :** double-clique sur `index.html`. Elle s'ouvre dans ton navigateur, rien à installer.
+**Sur ce PC :** double-clique sur l'icône **Rumbo a Barcelona** du Bureau (ou cherche-la dans le menu Démarrer).
+Elle s'ouvre dans sa propre fenêtre. Clic droit sur l'icône de la barre des tâches → *Épingler* pour la garder sous la main.
 
-> Utilise de préférence **Chrome** ou **Edge** : ce sont eux qui ont les meilleures voix espagnoles
+**Sur un autre ordinateur :** ouvre l'adresse dans Edge ou Chrome, puis clique sur l'icône « Installer » à droite
+de la barre d'adresse (ou *Réglages → Installer l'application* dans l'app).
+
+**Sur ton téléphone :** ouvre l'adresse, puis *Partager → Sur l'écran d'accueil* (iPhone) ou *⋮ → Installer l'application* (Android).
+
+> Utilise de préférence **Chrome** ou **Edge** sur ordinateur : ce sont eux qui ont les meilleures voix espagnoles
 > et la reconnaissance vocale (exercices de prononciation).
 
 ## Ce qu'il y a dedans
@@ -21,28 +27,44 @@ Application pour apprendre l'espagnol d'Espagne avant (et pendant) ton séjour �
 | ✅ ✍️ 🎧 🎤 | QCM, écriture, dictée et prononciation pour chaque thème |
 | 📖 **Grammaire** | 22 leçons courtes (A1 → B1) avec exercices corrigés |
 | 🔁 **Conjugaison** | 56 verbes × 8 temps (avec *vosotros*), tableaux et entraînement ciblé |
-| 💬 **Dialogues** | 12 situations réelles (bar, colocation, métro, mairie, banque, pharmacie, médecin…) à écouter, avec jeu de rôle et quiz |
+| 💬 **Dialogues** | 18 situations réelles (aéroport, bar, menu du jour, colocation, carte SIM, coiffeur, réservation au téléphone, soirée, mairie, banque, médecin…) à écouter, avec jeu de rôle et quiz |
 | 🗓️ **Mon plan** | Parcours de 8 semaines jusqu'au départ (~20-30 min/jour) |
+| 📈 **Progrès** | XP des 4 dernières semaines, état de tes mots, révisions à venir, et les mots qui te résistent (à retravailler en un clic) |
+
+## Au clavier (ordinateur)
+
+Appuie sur `?` dans l'app pour voir tous les raccourcis. Les principaux :
+
+| Touche | Action |
+|---|---|
+| `Alt` + `1` … `8` | Aller à une rubrique du menu |
+| `/` | Chercher un mot |
+| `Espace` / `Entrée` | Retourner la carte, valider, continuer |
+| `1` … `4` | Noter une carte, choisir une réponse (marche aussi sans Maj en AZERTY) |
+| `Échap` | Quitter la séance |
+| `a'` `e'` `i'` `o'` `u'` · `n~` · `u:` | á é í ó ú · ñ · ü en tapant une réponse |
 
 ## Conseils
 
 - **Fais tes révisions tous les jours**, même 5 minutes : c'est la régularité qui compte.
 - Clique sur 🔊 partout et **répète à voix haute**.
 - Pas de voix espagnole ? Windows : *Paramètres → Heure et langue → Voix → Ajouter des voix → Español (España)*.
-- Tape les accents avec les boutons `á é í ó ú ñ` sous les champs de réponse.
+- Sur téléphone, tape les accents avec les boutons `á é í ó ú ñ` sous les champs de réponse.
 
-## Ta progression
+## Ta progression (téléphone ↔ ordinateur)
 
-Elle est enregistrée **dans le navigateur** (rien n'est envoyé sur internet).
-Pour passer sur un autre appareil : *Réglages → Exporter ma progression*, puis *Importer* sur l'autre appareil.
+Elle est enregistrée **sur chaque appareil** (rien n'est envoyé sur internet). Pour avoir la même partout :
 
-## L'avoir sur ton téléphone
+1. *Réglages → Téléphone ↔ ordinateur → Copier mon code* sur le premier appareil ;
+2. envoie-toi le code (WhatsApp, mail, notes…) ;
+3. sur l'autre appareil, colle-le dans les réglages puis *Fusionner*.
 
-L'application est une simple page web : pour l'utiliser sur ton téléphone, il faut la mettre en ligne
-(gratuitement, par exemple avec **Netlify Drop** ou **GitHub Pages** en glissant le dossier).
-Ouvre ensuite l'adresse sur ton téléphone puis *Ajouter à l'écran d'accueil* : elle s'installe comme une
-vraie app et fonctionne même hors connexion.
+La fusion n'efface rien : pour chaque mot, la révision la plus récente est gardée. Fais-le dans les deux sens.
+Tu peux aussi garder une copie dans un fichier (*Réglages → Sauvegarde*).
 
-Pour tester en local avec un petit serveur : `python -m http.server 8642` puis http://localhost:8642
+## Pour les curieux
+
+Application web sans dépendance (HTML, CSS, JavaScript), hors connexion grâce à un service worker.
+Pour tester en local : `python -m http.server 8642` puis http://localhost:8642
 
 ¡Buena suerte en Barcelona! ☀️
