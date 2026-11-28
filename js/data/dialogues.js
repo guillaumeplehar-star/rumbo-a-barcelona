@@ -524,6 +524,185 @@ me cuesta|j'ai du mal
   ['Que propose Álex ?', ['Un concert jeudi à Gràcia', 'Un match de foot', 'Un dîner samedi'], 0],
 ]),
 
+/* ---------- Pour continuer à progresser sur place ---------- */
+
+D('devolucion', '🧾', 'Rendre un article', 'B1', { A: 'Dependiente', B: 'Tú' },
+  'La semaine dernière, tu as acheté des baskets dans une boutique du Passeig de Gràcia. Elles te font mal aux pieds : tu viens les rendre.', `
+B|Hola, buenas. Quería devolver estas zapatillas.|Bonjour. Je voudrais rendre ces baskets.
+A|Claro. ¿Les pasa algo?|Bien sûr. Il y a un problème ?
+B|Me hacen daño al andar. Las compré la semana pasada, pero solo me las he puesto una vez.|Elles me font mal quand je marche. Je les ai achetées la semaine dernière, mais je ne les ai mises qu'une fois.
+A|¿Tienes el tique de compra?|Tu as le ticket de caisse ?
+B|Sí, aquí lo tienes.|Oui, le voilà.
+A|Vale. Te las puedo cambiar por otro número o por otro modelo.|D'accord. Je peux te les échanger contre une autre pointure ou un autre modèle.
+B|Preferiría que me devolvierais el dinero, si es posible.|Je préférerais que vous me remboursiez, si c'est possible.
+A|Lo siento, pero en rebajas no devolvemos el dinero. Solo hacemos cambios o te damos un vale.|Désolé, mais pendant les soldes on ne rembourse pas. On fait seulement des échanges ou on te donne un avoir.
+B|¡Vaya! Nadie me lo dijo cuando las compré.|Mince ! Personne ne me l'a dit quand je les ai achetées.
+A|Está indicado en el tique, mira, aquí abajo.|C'est indiqué sur le ticket, regarde, ici en bas.
+B|Bueno... ¿Y hasta cuándo es válido el vale?|Bon... Et jusqu'à quand l'avoir est-il valable ?
+A|Tres meses, y lo puedes usar en cualquiera de nuestras tiendas.|Trois mois, et tu peux l'utiliser dans n'importe laquelle de nos boutiques.
+B|Entonces me llevo el vale, y así miro con calma.|Alors je prends l'avoir, comme ça je regarde tranquillement.
+A|Perfecto. Firma aquí, por favor. ¡Y perdona las molestias!|Parfait. Signe ici, s'il te plaît. Et désolé pour le dérangement !
+`, `
+devolver|rendre (un article), rembourser
+hacer daño|faire mal
+el tique de compra|le ticket de caisse
+el número|la pointure (chaussures)
+las rebajas|les soldes
+el vale|l'avoir, le bon d'achat
+perdona las molestias|désolé pour le dérangement
+`, [
+  ['Pourquoi la personne rend-elle les baskets ?', ['Elles lui font mal', 'Elles sont trop chères', 'La couleur ne lui plaît pas'], 0],
+  ['Pourquoi ne peut-elle pas être remboursée ?', ['C’est la période des soldes', 'Elle n’a pas le ticket', 'Elle les a trop portées'], 0],
+  ['Combien de temps l’avoir est-il valable ?', ['3 mois', '1 mois', '1 an'], 0],
+]),
+
+D('entrevista', '💼', 'Entretien pour un petit boulot', 'B1', { A: 'Encargada', B: 'Tú' },
+  'Tu cherches un petit boulot pour le week-end. Tu as un entretien avec la responsable d’un café du quartier de Gràcia.', `
+A|Hola, siéntate. Así que buscas trabajo para los fines de semana, ¿no?|Bonjour, assieds-toi. Alors tu cherches du travail pour le week-end, c'est ça ?
+B|Sí, eso es. Estoy en Barcelona hasta junio y me gustaría trabajar unas horas.|Oui, c'est ça. Je suis à Barcelone jusqu'en juin et j'aimerais travailler quelques heures.
+A|¿Has trabajado antes en hostelería?|Tu as déjà travaillé dans la restauration ?
+B|Sí, trabajé dos veranos en un restaurante en Francia, en Biarritz.|Oui, j'ai travaillé deux étés dans un restaurant en France, à Biarritz.
+A|¡Ah, muy bien! ¿Y qué hacías allí?|Ah, très bien ! Et qu'est-ce que tu faisais là-bas ?
+B|Servía mesas, preparaba cafés y a veces ayudaba en la cocina.|Je servais en salle, je préparais les cafés et parfois j'aidais en cuisine.
+A|¿Hablas otros idiomas? Aquí vienen muchos turistas.|Tu parles d'autres langues ? Ici, il vient beaucoup de touristes.
+B|Hablo francés, inglés y, bueno, ¡cada día un poco mejor español!|Je parle français, anglais et, bon, espagnol un peu mieux chaque jour !
+A|Ja, ja, se nota. ¿Qué disponibilidad tienes?|Haha, ça se voit. Quelles sont tes disponibilités ?
+B|Los sábados y los domingos, todo el día. Entre semana no puedo, salvo los viernes por la tarde.|Le samedi et le dimanche, toute la journée. En semaine, je ne peux pas, sauf le vendredi après-midi.
+A|Perfecto. Sería un contrato de doce horas semanales. ¿Tienes NIE y número de la Seguridad Social?|Parfait. Ce serait un contrat de douze heures par semaine. Tu as un NIE et un numéro de Sécurité sociale ?
+B|Tengo el NIE. El número de la Seguridad Social lo estoy tramitando.|J'ai le NIE. Le numéro de Sécurité sociale, je suis en train de faire la demande.
+A|Vale, no hay problema. ¿Podrías venir el sábado a hacer una prueba?|D'accord, pas de problème. Tu pourrais venir samedi faire un essai ?
+B|¡Claro! ¿A qué hora tendría que estar aquí?|Bien sûr ! À quelle heure je devrais être là ?
+A|A las nueve. Si todo va bien, empiezas la semana que viene.|À neuf heures. Si tout se passe bien, tu commences la semaine prochaine.
+`, `
+la hostelería|la restauration, l'hôtellerie
+servir mesas|servir en salle
+la disponibilidad|les disponibilités
+entre semana|en semaine
+tramitar|faire les démarches (pour un papier)
+hacer una prueba|faire un essai
+`, [
+  ['Où la personne a-t-elle déjà travaillé ?', ['Dans un restaurant à Biarritz', 'Dans un hôtel à Paris', 'Dans un café à Barcelone'], 0],
+  ['Quand est-elle disponible ?', ['Le week-end', 'Le matin en semaine', 'Seulement le soir'], 0],
+  ['Que doit-elle faire samedi ?', ['Un essai à 9 h', 'Signer le contrat', 'Apporter son CV'], 0],
+]),
+
+D('calcotada', '🧅', 'Une calçotada entre amis', 'B1', { A: 'Núria', B: 'Tú' },
+  'Fin février, des amis catalans t’invitent à une calçotada à la campagne, près de Valls. C’est ta première fois.', `
+A|¡Por fin llegas! ¿Es tu primera calçotada?|Enfin tu arrives ! C'est ta première calçotada ?
+B|Sí, la primera. ¿Qué son exactamente los calçots?|Oui, la première. C'est quoi exactement, les calçots ?
+A|Son una especie de cebolletas largas que se asan a la brasa. Es típico de Cataluña en invierno.|C'est une sorte de longs oignons qu'on grille sur la braise. C'est typique de la Catalogne en hiver.
+B|¿Y por qué están tan negros?|Et pourquoi ils sont si noirs ?
+A|Porque se queman por fuera. Luego los envolvemos en papel de periódico para que se hagan por dentro.|Parce qu'ils brûlent à l'extérieur. Ensuite, on les enveloppe dans du papier journal pour qu'ils cuisent à l'intérieur.
+B|¿Y cómo se comen?|Et comment ça se mange ?
+A|Mira: coges el calçot por arriba, tiras de la parte quemada y lo mojas en la salsa romesco.|Regarde : tu prends le calçot par le haut, tu tires sur la partie brûlée et tu le trempes dans la sauce romesco.
+B|¿Qué lleva la salsa?|Qu'est-ce qu'il y a dans la sauce ?
+A|Tomate, ajo, almendras, avellanas, pimientos secos y aceite. ¡Ponte el babero, que te vas a manchar!|Tomate, ail, amandes, noisettes, piments secs et huile. Mets le bavoir, tu vas te tacher !
+B|¡Ja, ja! Ahora entiendo por qué todo el mundo lleva babero.|Haha ! Maintenant je comprends pourquoi tout le monde porte un bavoir.
+A|Y después de los calçots viene la carne a la brasa, con butifarra y alcachofas.|Et après les calçots, il y a la viande grillée, avec de la saucisse catalane et des artichauts.
+B|Madre mía, ¡cuánta comida! ¿Cuántos calçots se suelen comer?|Oh là là, que de nourriture ! On en mange combien, d'habitude ?
+A|Depende... ¡Hay gente que se come más de treinta!|Ça dépend... Il y a des gens qui en mangent plus de trente !
+B|Pues yo voy a intentar llegar a diez. ¡Están buenísimos!|Eh bien moi, je vais essayer d'arriver à dix. Ils sont délicieux !
+`, `
+a la brasa|grillé sur la braise
+envolver|envelopper
+tirar de|tirer sur
+mojar|tremper
+el babero|le bavoir
+mancharse|se tacher
+`, [
+  ['Comment cuit-on les calçots ?', ['Sur la braise', 'À l’eau', 'Au four'], 0],
+  ['Dans quoi les trempe-t-on ?', ['La sauce romesco', 'L’aïoli', 'L’huile d’olive'], 0],
+  ['Pourquoi tout le monde porte-t-il un bavoir ?', ['Pour ne pas se tacher', 'C’est un costume traditionnel', 'Il fait froid'], 0],
+]),
+
+D('santjordi', '🌹', 'La Sant Jordi', 'A2', { A: 'Librera', B: 'Tú' },
+  'Le 23 avril, les rues de Barcelone se remplissent de stands de livres et de roses. Tu cherches un cadeau pour ta colocataire.', `
+B|¡Hola! ¡Cuánta gente hay hoy en la calle!|Bonjour ! Qu'est-ce qu'il y a comme monde dans la rue aujourd'hui !
+A|¡Es Sant Jordi! Es el día más bonito del año en Barcelona. ¿Buscas algún libro?|C'est la Sant Jordi ! C'est le plus beau jour de l'année à Barcelone. Tu cherches un livre ?
+B|Sí, es para mi compañera de piso. Le gusta mucho la novela negra.|Oui, c'est pour ma colocataire. Elle aime beaucoup les romans policiers.
+A|Entonces te recomiendo este. Es de un autor barcelonés y pasa en el barrio del Raval.|Alors je te conseille celui-ci. Il est d'un auteur barcelonais et ça se passe dans le quartier du Raval.
+B|¡Qué buena pinta! ¿Está en castellano o en catalán?|Il a l'air super ! Il est en espagnol ou en catalan ?
+A|Lo tenemos en los dos idiomas.|On l'a dans les deux langues.
+B|En castellano, por favor. Mi catalán todavía no es tan bueno.|En espagnol, s'il te plaît. Mon catalan n'est pas encore assez bon.
+A|Hoy tiene un diez por ciento de descuento. Son diecinueve euros. ¿Te lo envuelvo para regalo?|Aujourd'hui, il y a dix pour cent de réduction. Ça fait dix-neuf euros. Je te fais un paquet cadeau ?
+B|Sí, por favor. ¿Y dónde puedo comprar una rosa?|Oui, s'il te plaît. Et où est-ce que je peux acheter une rose ?
+A|En el puesto de al lado. Muchas asociaciones venden rosas para recaudar dinero.|Au stand d'à côté. Beaucoup d'associations vendent des roses pour récolter de l'argent.
+B|¿Es verdad que antes los chicos regalaban una rosa y las chicas un libro?|C'est vrai qu'avant, les garçons offraient une rose et les filles un livre ?
+A|Sí, era así, pero ahora cada uno regala lo que quiere. ¡Lo importante es regalar!|Oui, c'était comme ça, mais maintenant chacun offre ce qu'il veut. L'important, c'est d'offrir !
+B|Me encanta esta tradición. ¡Gracias y feliz Sant Jordi!|J'adore cette tradition. Merci et bonne Sant Jordi !
+A|¡Igualmente! Que lo disfrute tu compañera.|Toi aussi ! Que ta colocataire en profite bien.
+`, `
+el puesto|le stand
+la novela negra|le roman policier
+tener buena pinta|avoir l'air bon, prometteur
+el descuento|la réduction
+envolver para regalo|faire un paquet cadeau
+recaudar dinero|récolter de l'argent
+`, [
+  ['Quel genre de livre la colocataire aime-t-elle ?', ['Les romans policiers', 'La poésie', 'Les livres de cuisine'], 0],
+  ['Combien coûte le livre ?', ['19 €', '10 €', '29 €'], 0],
+  ['Qui vend souvent les roses ?', ['Des associations', 'La mairie', 'Seulement les libraires'], 0],
+]),
+
+D('fianza', '🔑', 'Récupérer sa caution', 'B2', { A: 'Casera', B: 'Tú' },
+  'Fin juin, tu quittes l’appartement. La propriétaire vient vérifier son état avant de te rendre la caution.', `
+A|Bueno, vamos a ver cómo está el piso.|Bon, voyons dans quel état est l'appartement.
+B|Lo he limpiado todo a fondo esta mañana.|J'ai tout nettoyé à fond ce matin.
+A|Sí, se nota. La cocina está impecable. Pero ¿qué es esta mancha en la pared?|Oui, ça se voit. La cuisine est impeccable. Mais qu'est-ce que c'est que cette tache sur le mur ?
+B|Ya estaba cuando llegué. La apuntamos en el inventario que firmamos en enero, ¿no se acuerda?|Elle y était déjà quand je suis arrivé(e). On l'a notée dans l'inventaire qu'on a signé en janvier, vous ne vous souvenez pas ?
+A|Ah, puede ser. Déjeme mirar el documento... Sí, aquí está. Tiene razón.|Ah, c'est possible. Laissez-moi regarder le document... Oui, c'est là. Vous avez raison.
+B|Además, le mandé fotos el primer día, por si acaso.|En plus, je vous ai envoyé des photos le premier jour, au cas où.
+A|Muy bien hecho. ¿Y la persiana de la habitación? No sube bien.|Bien vu. Et le volet de la chambre ? Il ne monte pas bien.
+B|Se rompió hace un mes. Se lo dije por WhatsApp y me contestó que lo arreglaría el técnico.|Il s'est cassé il y a un mois. Je vous l'ai dit par WhatsApp et vous m'avez répondu que le technicien le réparerait.
+A|Es verdad, se me olvidó llamarlo. Eso es cosa mía, no se preocupe.|C'est vrai, j'ai oublié de l'appeler. Ça, c'est pour moi, ne vous inquiétez pas.
+B|Entonces, ¿cuándo me devolverá la fianza?|Alors, quand est-ce que vous me rendrez la caution ?
+A|Tengo que descontar la última factura de la luz, que todavía no ha llegado.|Je dois déduire la dernière facture d'électricité, qui n'est pas encore arrivée.
+B|De acuerdo, pero le agradecería que me la devolviera antes de finales de julio.|D'accord, mais je vous serais reconnaissant(e) de me la rendre avant la fin juillet.
+A|Sin problema. En cuanto llegue la factura, le hago una transferencia.|Pas de problème. Dès que la facture arrive, je vous fais un virement.
+B|Perfecto. Aquí tiene las llaves. ¡Ha sido un placer vivir aquí!|Parfait. Voici les clés. Ça a été un plaisir de vivre ici !
+`, `
+la fianza|la caution
+limpiar a fondo|nettoyer à fond
+la mancha|la tache
+el inventario|l'inventaire (état des lieux)
+la persiana|le volet roulant
+descontar|déduire
+la transferencia|le virement
+`, [
+  ['La tache sur le mur…', ['était déjà là à l’arrivée', 'a été faite par la personne', 'n’existe pas'], 0],
+  ['Pourquoi la propriétaire garde-t-elle encore la caution ?', ['Elle attend la dernière facture d’électricité', 'Le volet est cassé', 'Le ménage n’est pas fait'], 0],
+  ['Comment la caution sera-t-elle rendue ?', ['Par virement', 'En espèces', 'Par chèque'], 0],
+]),
+
+D('despedida', '👋', 'Au revoir, Barcelone', 'B1', { A: 'Marta', B: 'Tú' },
+  'C’est ton dernier soir à Barcelone. Tu prends un dernier verre avec Marta, en terrasse, sur la plaça del Sol à Gràcia.', `
+A|No me puedo creer que te vayas mañana. ¡Qué rápido han pasado estos seis meses!|Je n'arrive pas à croire que tu partes demain. Ces six mois sont passés si vite !
+B|Ya ves. Parece que fue ayer cuando llegué con mi maleta sin saber decir casi nada.|Eh oui. On dirait que c'était hier, quand je suis arrivé(e) avec ma valise sans savoir dire presque rien.
+A|¡Y mírate ahora! Hablas español de maravilla... bueno, casi.|Et regarde-toi maintenant ! Tu parles espagnol à merveille... enfin, presque.
+B|Gracias a vosotros. Si no os hubiera conocido, no habría aprendido tanto.|Grâce à vous. Si je ne vous avais pas rencontrés, je n'aurais pas autant appris.
+A|¿Qué es lo que más vas a echar de menos?|Qu'est-ce qui va te manquer le plus ?
+B|Muchas cosas: el mar, las terrazas, el vermut de los domingos... y a vosotros, claro.|Plein de choses : la mer, les terrasses, le vermouth du dimanche... et vous, bien sûr.
+A|Tienes que prometerme que volverás pronto.|Tu dois me promettre que tu reviendras vite.
+B|Te lo prometo. Y tú tienes que venir a verme a Francia.|Promis. Et toi, tu dois venir me voir en France.
+A|¡Hecho! Cuando tenga vacaciones, te aviso.|Marché conclu ! Quand j'aurai des vacances, je te préviens.
+B|Ojalá pudiera quedarme un año más...|Si seulement je pouvais rester un an de plus...
+A|¿Y por qué no? Siempre puedes buscar trabajo aquí.|Et pourquoi pas ? Tu peux toujours chercher du travail ici.
+B|No te digo que no... ¡Quién sabe!|Je ne dis pas non... Qui sait !
+A|Bueno, brindemos: ¡por Barcelona y por los reencuentros!|Bon, trinquons : à Barcelone et aux retrouvailles !
+B|¡Por Barcelona! Y que no se pierda la costumbre de hablar en español.|À Barcelone ! Et qu'on ne perde pas l'habitude de parler espagnol.
+`, `
+parece que fue ayer|on dirait que c'était hier
+echar de menos|manquer (quelqu'un, quelque chose)
+prometer|promettre
+¡hecho!|marché conclu !
+avisar|prévenir
+el reencuentro|les retrouvailles
+`, [
+  ['Combien de temps la personne est-elle restée à Barcelone ?', ['6 mois', '1 an', '3 mois'], 0],
+  ['Que promet Marta ?', ['De prévenir quand elle aura des vacances', 'De venir à l’aéroport demain', 'De lui écrire en catalan'], 0],
+  ['« Ojalá pudiera quedarme un año más » veut dire…', ['Si seulement je pouvais rester un an de plus', 'Je vais rester un an de plus', 'Je ne veux pas rester'], 0],
+]),
+
 ];
 
 const DIALOGUE_BY_ID = new Map(DIALOGUES.map(d => [d.id, d]));

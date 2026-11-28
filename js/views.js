@@ -4,24 +4,36 @@
 const Views = {};
 const daysToDeparture = () => keyToIndex(Store.settings.departure) - dayIndex();
 
-/* ---------- Plan de 8 semaines ---------- */
+/* ---------- Plan : 8 semaines avant le départ, puis 6 mois à Barcelone ---------- */
+const MONTH = 30.44;   // jours
 const Plan = {
   start() { return keyToIndex(Store.planStart()); },
+  dep() { return keyToIndex(Store.settings.departure); },
   currentWeek() { return Math.max(0, Math.min(PLAN.length - 1, Math.floor((dayIndex() - this.start()) / 7))); },
-  /** Éléments d'une semaine, avec leur état « terminé » calculé une seule fois. */
+  /** Étape en cours : une semaine avant le départ (phase 1), un mois sur place ensuite (phase 2). */
+  current() {
+    const today = dayIndex(), dep = this.dep();
+    if (today < dep) { const i = this.currentWeek(); return { phase: 1, i, block: PLAN[i] }; }
+    const i = Math.min(PLAN2.length - 1, Math.floor((today - dep) / MONTH));
+    return { phase: 2, i, block: PLAN2[i] };
+  },
+  monthStart(i) { return this.dep() + Math.round(i * MONTH); },
+  /** Éléments d'une étape, avec leur état « terminé » calculé une seule fois. */
   items(w) {
     return [
       ...w.vocab.map(id => ({ type: 'vocab', id })),
       ...w.grammar.map(id => ({ type: 'grammar', id })),
       ...w.dialogues.map(id => ({ type: 'dialogue', id })),
+      ...(w.readings || []).map(id => ({ type: 'reading', id })),
     ].map(it => ({ ...it, done: this.isDone(it) }));
   },
   isDone(it) {
     if (it.type === 'vocab') { const s = Vocab.stats(Vocab.theme(it.id)); return s.seen / s.total >= 0.8; }
     if (it.type === 'grammar') return Store.lessonPassed(it.id);
+    if (it.type === 'reading') return !!Store.state.readings[it.id];
     return !!Store.state.dialogues[it.id];
   },
-  progress(items) { return items.filter(i => i.done).length / items.length; },
+  progress(items) { return items.length ? items.filter(i => i.done).length / items.length : 1; },
 };
 
 function planItemRow(it) {
@@ -32,6 +44,9 @@ function planItemRow(it) {
   } else if (it.type === 'grammar') {
     const g = GRAMMAR_BY_ID.get(it.id), sc = Store.state.lessons[g.id];
     [icon, label, kind, href, extra] = [g.icon, g.title, 'Grammaire', `#/grammar/${g.id}`, sc != null ? `${sc} %` : ''];
+  } else if (it.type === 'reading') {
+    const r = READING_BY_ID.get(it.id);
+    [icon, label, kind, href] = [r.icon, r.title, 'Lecture', `#/lectures/${r.id}`];
   } else {
     const d = DIALOGUE_BY_ID.get(it.id);
     [icon, label, kind, href] = [d.icon, d.title, 'Dialogue', `#/dialogues/${d.id}`];
@@ -124,14 +139,17 @@ Views.home = el => {
   const sum = Vocab.summary();
   const today = Store.todayXp();
   const streak = Store.streak();
-  const wk = Plan.currentWeek(), week = PLAN[wk];
+  const cur = Plan.current(), week = cur.block;
   const items = Plan.items(week);
   const pending = items.filter(i => !i.done).slice(0, 4);
   const [pEs, pFr] = dailyPick(PHRASES);
   const tip = dailyPick(TIPS, 3);
   const h = new Date().getHours();
   const hello = h < 13 ? '¡Buenos días' : h < 21 ? '¡Buenas tardes' : '¡Buenas noches';
-  const nextTheme = PLAN.flatMap(w => w.vocab).find(id => { const st = Vocab.stats(Vocab.theme(id)); return st.seen < st.total; }) || 'bases';
+  const nextTheme = [...PLAN, ...PLAN2].flatMap(w => w.vocab).find(id => { const st = Vocab.stats(Vocab.theme(id)); return st.seen < st.total; }) || 'bases';
+  // Sur place : une mission par jour, tirée parmi celles qui restent
+  const todo = MISSION_LIST.filter(m => !Store.state.missions[m.id]);
+  const mission = days <= 0 && todo.length ? dailyPick(todo, 5) : null;
 
   let title, sub;
   if (days > 1) { title = `J-${days} avant Barcelone`; sub = days > 14 ? `Encore ${Math.round(days / 7)} semaines pour te préparer. ¡Vamos!` : 'Dernière ligne droite, tu vas y arriver !'; }
@@ -167,11 +185,19 @@ Views.home = el => {
     ${sum.seen >= 8 ? `<div class="chip-row"><a class="chip" href="#/study/qcm/review">✅ Quiz mélangé</a><a class="chip" href="#/study/write/review">✍️ Écriture</a><a class="chip" href="#/study/listen/review">🎧 Dictée</a>${Speech.canListen ? '<a class="chip" href="#/study/speak/review">🎤 Prononciation</a>' : ''}</div>` : ''}
   </section>
 
+  ${mission ? `<section class="card mission-card">
+    <div class="row-between wrap gap-s"><h2>🎯 Mission du jour</h2><a href="#/missions" class="link">Toutes les missions →</a></div>
+    <p class="mission-text">${mission.icon} ${esc(mission.text)}</p>
+    ${mission.phrase ? `<p class="phrase-es">${esc(mission.phrase)} ${sayBtn(mission.phrase)}</p>` : ''}
+    <button class="btn btn-success" id="mission-done" type="button">C’est fait ! +10 XP</button>
+  </section>` : ''}
+
   <section class="card">
-    <div class="row-between wrap gap-s"><h2>🗓️ Semaine ${wk + 1} · ${esc(week.title)}</h2><a href="#/plan" class="link">Tout le plan →</a></div>
+    <div class="row-between wrap gap-s"><h2>${cur.phase === 1 ? `🗓️ Semaine ${cur.i + 1}` : `☀️ Mois ${cur.i + 1} à Barcelone`} · ${esc(week.title)}</h2><a href="#/plan" class="link">Tout le plan →</a></div>
     <p class="muted">${week.goal}</p>
     ${progressBar(Plan.progress(items))}
-    <div class="todo-list">${pending.length ? pending.map(planItemRow).join('') : '<p class="center">✅ Semaine terminée, bravo ! Avance dans le plan ou révise.</p>'}</div>
+    <div class="todo-list">${pending.length ? pending.map(planItemRow).join('')
+      : `<p class="center">✅ ${cur.phase === 1 ? 'Semaine terminée' : 'Mois terminé'}, bravo ! Avance dans le plan, révise ou relève une mission.</p>`}</div>
   </section>
 
   <div class="grid-2">
@@ -191,10 +217,22 @@ Views.home = el => {
     <a class="tile" href="#/grammar"><span>📖</span>Grammaire<small>${GRAMMAR.length} leçons</small></a>
     <a class="tile" href="#/conj"><span>🔁</span>Conjugaison<small>${VERBS.length} verbes</small></a>
     <a class="tile" href="#/dialogues"><span>💬</span>Dialogues<small>${DIALOGUES.length} situations</small></a>
+    <a class="tile" href="#/lectures"><span>📰</span>Lectures<small>${READINGS.length} textes</small></a>
+    <a class="tile" href="#/missions"><span>🎯</span>Missions<small>${MISSION_LIST.length} défis</small></a>
     <a class="tile" href="#/vocab/catalan"><span>🟨</span>Catalan<small>de survie</small></a>
-    <a class="tile" href="#/plan"><span>🗓️</span>Mon plan<small>8 semaines</small></a>
+    <a class="tile" href="#/plan"><span>🗓️</span>Mon plan<small>avant & sur place</small></a>
+    <a class="tile" href="#/progress"><span>📈</span>Progrès<small>tes stats</small></a>
   </section>`;
+
+  const md = $('#mission-done', el);
+  if (md) md.onclick = () => { completeMission(mission.id); route(); };
 };
+function completeMission(id) {
+  Store.state.missions[id] = true;
+  Store.save();
+  Store.addXp(10);
+  toast('¡Misión cumplida! +10 XP', 'ok');
+}
 
 /* ================= VOCABULAIRE ================= */
 let searchIndex = null;   // [mot, texte replié espagnol + français], construit à la première recherche
@@ -299,7 +337,7 @@ Views.study = (el, mode, id, query) => {
 Views.grammar = el => {
   const done = GRAMMAR.filter(g => Store.lessonPassed(g.id)).length;
   el.innerHTML = `
-  ${pageHead('', '📖 Grammaire', `${GRAMMAR.length} leçons courtes de A1 à B1, avec exercices corrigés. ${done} validée${done > 1 ? 's' : ''}.`)}
+  ${pageHead('', '📖 Grammaire', `${GRAMMAR.length} leçons courtes de A1 à B2, avec exercices corrigés. ${done} validée${done > 1 ? 's' : ''}.`)}
   <div class="lesson-list">${GRAMMAR.map((g, i) => {
     const sc = Store.state.lessons[g.id];
     const ok = Store.lessonPassed(g.id);
@@ -527,6 +565,7 @@ function conjDrill(body) {
 Views.dialogues = el => {
   el.innerHTML = `
   ${pageHead('', '💬 Dialogues', 'Des situations réelles de ta future vie à Barcelone. Écoute, lis, puis joue un des rôles.')}
+  ${practiceCard('all', 'Entraîne-toi avec les phrases de tous les dialogues')}
   <div class="theme-grid">${DIALOGUES.map(d => {
     const done = !!Store.state.dialogues[d.id];
     return cardLink({ href: `#/dialogues/${d.id}`, icon: d.icon, title: d.title, level: d.level, done, meta: done ? '✓ terminé' : d.lines.length + ' répliques' });
@@ -552,7 +591,8 @@ Views.dialogue = (el, id) => {
   <div class="chat" id="chat"></div>
   <div id="rp"></div>
   <section class="card"><h2>🔑 Vocabulaire clé</h2><div class="word-list">${d.vocab.map(([es, fr]) => wordRow({ es, fr, lang: 'es' }, { dot: false })).join('')}</div></section>
-  <section class="card"><h2>🧠 As-tu bien compris ?</h2><div id="quiz"></div></section>`;
+  <section class="card"><h2>🧠 As-tu bien compris ?</h2><div id="quiz"></div></section>
+  ${practiceCard(d.id, 'Retravaille les phrases de ce dialogue')}`;
 
   const chat = $('#chat', el), rp = $('#rp', el);
   const markDone = () => {
@@ -623,49 +663,157 @@ Views.dialogue = (el, id) => {
     return { items: d.lines.map(l => ({ text: l.es, ...d.voice[l.s] })), nodes: $$('.bubble', chat) };
   }, { block: 'center', gap: 400 });
 
-  // Compréhension
-  const quiz = $('#quiz', el);
+  quizBlock($('#quiz', el), d.quiz, 'Réécoute le dialogue avec la traduction pour vérifier.', good => {
+    if (good >= Math.ceil(d.quiz.length / 2)) markDone();
+  });
+  renderAll();
+};
+
+/** Quiz de compréhension à choix multiples (dialogues, lectures). onDone(bonnes réponses) à la fin. */
+function quizBlock(box, quiz, retryHint, onDone) {
   let answered = 0, good = 0;
-  quiz.innerHTML = d.quiz.map((q, k) => {
+  box.innerHTML = quiz.map((q, k) => {
     const order = shuffle(q[1].map((o, j) => j));
     return `<div class="quiz-q" data-k="${k}"><p><b>${k + 1}.</b> ${esc(q[0])}</p><div class="ex-opts">${order.map(j => `<button type="button" class="ex-opt" data-j="${j}">${esc(q[1][j])}</button>`).join('')}</div></div>`;
   }).join('');
-  $$('.quiz-q', quiz).forEach(box => {
-    const q = d.quiz[+box.dataset.k];
-    const btns = $$('.ex-opt', box);
+  $$('.quiz-q', box).forEach(qb => {
+    const q = quiz[+qb.dataset.k];
+    const btns = $$('.ex-opt', qb);
     btns.forEach((b, chosen) => {
       b.onclick = () => {
         const ok = +b.dataset.j === q[2];
         revealChoice(btns, k => +btns[k].dataset.j === q[2], chosen);
         answered++;
         if (ok) { good++; Store.addXp(3); }
-        if (answered === d.quiz.length) {
-          quiz.insertAdjacentHTML('beforeend', feedbackBox(good === answered, `${good}/${answered} bonnes réponses`,
-            good < answered ? 'Réécoute le dialogue avec la traduction pour vérifier.' : ''));
-          if (good >= Math.ceil(answered / 2)) markDone();
+        if (answered === quiz.length) {
+          box.insertAdjacentHTML('beforeend', feedbackBox(good === answered, `${good}/${answered} bonnes réponses`, good < answered ? retryHint : ''));
+          onDone(good);
         }
       };
     });
   });
+}
 
-  renderAll();
+/** Encadré vers les exercices de phrases (src = id d'un dialogue, ou « all »). */
+function practiceCard(src, title) {
+  return `<section class="card card-accent"><div class="row-between wrap gap-s">
+    <div><h2>🧩 ${title}</h2><p class="muted small">Remets les mots dans l’ordre, ou écris ce que tu entends : idéal pour la grammaire et l’oreille.</p></div>
+    <div class="chip-row no-mt"><a class="chip" href="#/phrases/build/${src}">🧩 Construire des phrases</a><a class="chip" href="#/phrases/dictee/${src}">🎧 Dictée de phrases</a></div>
+  </div></section>`;
+}
+
+/* ================= PHRASES (construire, dictée) ================= */
+Views.phrases = (el, mode, src) => {
+  const d = src === 'all' ? null : DIALOGUE_BY_ID.get(src);
+  if (!['build', 'dictee'].includes(mode) || (src !== 'all' && !d)) return Views.notFound(el);
+  const fromDialogue = x => x.lines.map((l, k) => ({ id: `d:${x.id}:${k}`, es: l.es, fr: l.fr }));
+  const pool = d ? fromDialogue(d) : [
+    ...DIALOGUES.flatMap(fromDialogue),
+    ...PHRASES.map(([es, fr], k) => ({ id: `p:${k}`, es, fr })),
+    ...ALL_WORDS.filter(w => w.ex && w.exFr && w.lang === 'es').map(w => ({ id: `x:${w.id}`, es: w.ex, fr: w.exFr })),
+  ];
+  // Ni trop court (trop facile), ni trop long (fastidieux à reconstruire)
+  const max = mode === 'build' ? 12 : 16;
+  const fit = s => { const n = s.split(/\s+/).length; return n >= 3 && n <= max; };
+  const items = sample(pool.filter(p => fit(p.es)), d ? 8 : 12).map(p => ({ ...p, lang: 'es', sentence: true }));
+  runSession(el, { mode, items, back: d ? `#/dialogues/${d.id}` : '#/dialogues', pool: [] });
+};
+
+/* ================= LECTURES ================= */
+Views.lectures = el => {
+  const read = Store.state.readings;
+  const done = READINGS.filter(r => read[r.id]).length;
+  el.innerHTML = `
+  ${pageHead('', '📰 Lectures', `Des textes courts sur Barcelone et la vie en Espagne, du A2 au B2 : lecture à voix haute, traduction, vocabulaire et quiz. ${done}/${READINGS.length} lu${done > 1 ? 's' : ''}.`)}
+  <div class="theme-grid">${READINGS.map(r => cardLink({ href: `#/lectures/${r.id}`, icon: r.icon, title: r.title, level: r.level,
+    done: !!read[r.id], meta: read[r.id] ? '✓ lu' : esc(r.fr) })).join('')}</div>`;
+};
+
+Views.lecture = (el, id) => {
+  const i = READINGS.findIndex(r => r.id === id);
+  if (i < 0) return Views.notFound(el);
+  const r = READINGS[i], prev = READINGS[i - 1], nxt = READINGS[i + 1];
+  let showFr = false;
+  // Chaque phrase est cliquable (écoute) et sert d'étape à la lecture complète
+  const para = ([es, fr]) => `<div class="read-p">
+    <p class="read-es">${splitSentences(es).map(s => `<span class="read-s" data-say="${esc(s)}" title="Écouter cette phrase">${esc(s)}</span>`).join(' ')}</p>
+    <p class="read-fr" hidden>${esc(fr)}</p></div>`;
+
+  el.innerHTML = `
+  <a class="back" href="#/lectures">← Lectures</a>
+  ${pageHead(r.icon, esc(r.title), esc(r.fr), levelBadge(r.level))}
+  <div class="toolbar">
+    <button class="btn btn-primary" id="playall">▶ Écouter tout</button>
+    <button class="btn btn-ghost" id="trans">👁 Traduction</button>
+    <span class="muted small">Clique sur une phrase pour l’écouter.</span>
+  </div>
+  <article class="card reading">${r.paras.map(para).join('')}</article>
+  <section class="card"><h2>🔑 Vocabulaire du texte</h2><div class="word-list">${r.gloss.map(([es, fr]) => wordRow({ es, fr, lang: 'es' }, { dot: false })).join('')}</div></section>
+  <section class="card"><h2>🧠 As-tu bien compris ?</h2><div id="quiz"></div></section>
+  <nav class="pager">${prev ? `<a class="btn btn-ghost" href="#/lectures/${prev.id}">← ${esc(prev.title)}</a>` : '<span></span>'}${nxt ? `<a class="btn btn-ghost" href="#/lectures/${nxt.id}">${esc(nxt.title)} →</a>` : ''}</nav>`;
+
+  $('#trans', el).onclick = () => {
+    showFr = !showFr;
+    $('#trans', el).classList.toggle('on', showFr);
+    $$('.read-fr', el).forEach(x => { x.hidden = !showFr; });
+  };
+  playButton($('#playall', el), '▶ Écouter tout', () => {
+    const nodes = $$('.read-s', el);
+    return { items: nodes.map(n => ({ text: n.dataset.say })), nodes };
+  }, { block: 'center', gap: 250 });
+  quizBlock($('#quiz', el), r.quiz, 'Relis le texte avec la traduction pour vérifier.', good => {
+    if (good < Math.ceil(r.quiz.length / 2) || Store.state.readings[r.id]) return;
+    Store.state.readings[r.id] = true;
+    Store.addXp(15);
+    toast('Lecture terminée ! +15 XP', 'ok');
+  });
+};
+
+/* ================= MISSIONS ================= */
+Views.missions = el => {
+  const st = Store.state.missions;
+  const done = MISSION_LIST.filter(m => st[m.id]).length;
+  el.innerHTML = `
+  ${pageHead('', '🎯 Missions sur place', `De vrais défis à relever dans ta vie à Barcelone : c’est en parlant qu’on progresse le plus ! Coche une mission quand tu l’as réussie (+10 XP). ${done}/${MISSION_LIST.length} accomplie${done > 1 ? 's' : ''}.`)}
+  ${progressBar(done / MISSION_LIST.length, 'bar-lg')}
+  ${MISSIONS.map(g => `<section class="card">
+    <h2>${g.icon} ${esc(g.title)} <span class="muted small">${g.items.filter(([id]) => st[id]).length}/${g.items.length}</span></h2>
+    <div class="mission-list">${g.items.map(([id, icon, text, phrase]) => `<div class="mission ${st[id] ? 'done' : ''}">
+      <label><input type="checkbox" data-m="${id}" ${st[id] ? 'checked' : ''}><span class="mission-icon">${icon}</span>
+        <span class="mission-main"><span class="mission-label">${esc(text)}</span>${phrase ? `<span class="mission-phrase">${esc(phrase)}</span>` : ''}</span></label>
+      ${phrase ? sayBtn(phrase, 'es', 'say-sm') : ''}
+    </div>`).join('')}</div></section>`).join('')}`;
+
+  $$('[data-m]', el).forEach(cb => {
+    cb.onchange = () => {
+      if (cb.checked) completeMission(cb.dataset.m);
+      else { delete Store.state.missions[cb.dataset.m]; Store.save(); }
+      const y = window.scrollY;
+      route();
+      window.scrollTo(0, y);
+    };
+  });
 };
 
 /* ================= PLAN ================= */
 Views.plan = el => {
-  const cur = Plan.currentWeek(), start = Plan.start();
-  const dep = keyToIndex(Store.settings.departure);
-  el.innerHTML = `
-  ${pageHead('', '🗓️ Mon plan de 8 semaines', `Un parcours progressif jusqu’au départ, le ${formatDay(dep, { weekday: 'long', day: 'numeric', month: 'long' })}. 20 à 30 minutes par jour suffisent — avance à ton rythme, l’ordre n’est qu’une suggestion.`)}
-  ${PLAN.map((w, i) => {
-    const items = Plan.items(w), p = Plan.progress(items);
-    return `<section class="card week ${i === cur ? 'current' : ''} ${p === 1 ? 'complete' : ''}">
-      <div class="row-between wrap gap-s"><h2><span class="week-num">S${i + 1}</span> ${esc(w.title)} ${p === 1 ? '✅' : ''}</h2>
-      <span class="muted small">${i === cur ? '<b class="now">cette semaine</b> · ' : ''}${formatDay(start + i * 7)} → ${formatDay(start + i * 7 + 6)}</span></div>
+  const cur = Plan.current(), start = Plan.start(), dep = Plan.dep();
+  const block = (w, i, phase, num, from, to) => {
+    const items = Plan.items(w), p = Plan.progress(items), now = cur.phase === phase && cur.i === i;
+    return `<section class="card week ${now ? 'current' : ''} ${p === 1 ? 'complete' : ''}">
+      <div class="row-between wrap gap-s"><h2><span class="week-num">${num}</span> ${esc(w.title)} ${p === 1 ? '✅' : ''}</h2>
+      <span class="muted small">${now ? `<b class="now">${phase === 1 ? 'cette semaine' : 'ce mois-ci'}</b> · ` : ''}${formatDay(from)} → ${formatDay(to)}</span></div>
       <p class="muted">${w.goal}</p>${progressBar(p)}
       <div class="todo-list">${items.map(planItemRow).join('')}</div></section>`;
-  }).join('')}
-  <p class="muted small center">Un thème de vocabulaire est validé quand tu as vu 80 % de ses mots, une leçon à partir de ${LESSON_PASS} %, un dialogue quand tu l’as joué ou réussi son quiz. Tu peux changer la date de début dans les <a href="#/settings" class="link">réglages</a>.</p>`;
+  };
+  el.innerHTML = `
+  ${pageHead('', '🗓️ Mon plan', `Avant le départ (le ${formatDay(dep, { weekday: 'long', day: 'numeric', month: 'long' })}), 8 semaines pour poser les bases. Puis, à Barcelone, 6 mois pour passer du B1 au B2. 20 à 30 minutes par jour suffisent — avance à ton rythme, l’ordre n’est qu’une suggestion.`)}
+  <h2 class="phase-title">✈️ Avant le départ</h2>
+  ${PLAN.map((w, i) => block(w, i, 1, `S${i + 1}`, start + i * 7, start + i * 7 + 6)).join('')}
+  <h2 class="phase-title">☀️ À Barcelone</h2>
+  <p class="muted">Sur place, complète le plan avec les <a href="#/missions" class="link">missions</a> : de vrais défis à relever dans la vie de tous les jours.</p>
+  ${PLAN2.map((w, i) => block(w, i, 2, `M${i + 1}`, Plan.monthStart(i), Plan.monthStart(i + 1) - 1)).join('')}
+  <p class="muted small center">Un thème de vocabulaire est validé quand tu as vu 80 % de ses mots, une leçon à partir de ${LESSON_PASS} %, un dialogue ou une lecture quand tu as réussi son quiz. Tu peux changer les dates dans les <a href="#/settings" class="link">réglages</a>.</p>`;
 };
 
 /* ================= PROGRÈS ================= */
@@ -696,6 +844,8 @@ Views.progress = el => {
   const fTop = Math.max(1, ...forecast);
   const lessons = GRAMMAR.filter(g => Store.lessonPassed(g.id)).length;
   const dials = DIALOGUES.filter(d => s.dialogues[d.id]).length;
+  const reads = READINGS.filter(r => s.readings[r.id]).length;
+  const missions = MISSION_LIST.filter(m => s.missions[m.id]).length;
   const hard = Vocab.hard(12);
   const dayLabel = d => (d === 0 ? 'auj.' : d === 1 ? 'dem.' : formatDay(today + d, { weekday: 'short' }));
 
@@ -723,6 +873,8 @@ Views.progress = el => {
       <div class="legend muted small">${order.map(k => `<span><i class="dot dot-${k}"></i> ${STATUS_LABEL[k].toLowerCase()} : <b>${counts[k]}</b></span>`).join('')}</div>
       <div class="kv"><span>📖 Leçons validées</span><b>${lessons} / ${GRAMMAR.length}</b></div>${progressBar(lessons / GRAMMAR.length, 'bar-xs')}
       <div class="kv"><span>💬 Dialogues terminés</span><b>${dials} / ${DIALOGUES.length}</b></div>${progressBar(dials / DIALOGUES.length, 'bar-xs')}
+      <div class="kv"><span>📰 Lectures lues</span><b>${reads} / ${READINGS.length}</b></div>${progressBar(reads / READINGS.length, 'bar-xs')}
+      <div class="kv"><span>🎯 Missions accomplies</span><b>${missions} / ${MISSION_LIST.length}</b></div>${progressBar(missions / MISSION_LIST.length, 'bar-xs')}
     </section>
     <section class="card">
       <h2>🗓️ Révisions à venir</h2>
@@ -746,7 +898,9 @@ const mergeMessage = ch => {
   if (ch.cards) parts.push(`${ch.cards} mot${ch.cards > 1 ? 's' : ''}`);
   if (ch.lessons) parts.push(`${ch.lessons} leçon${ch.lessons > 1 ? 's' : ''}`);
   if (ch.dialogues) parts.push(`${ch.dialogues} dialogue${ch.dialogues > 1 ? 's' : ''}`);
-  return parts.length ? `Fusion réussie ✓ ${parts.join(', ')} mis à jour` : 'Fusion réussie ✓ tu étais déjà à jour';
+  if (ch.readings) parts.push(`${ch.readings} lecture${ch.readings > 1 ? 's' : ''}`);
+  if (ch.missions) parts.push(`${ch.missions} mission${ch.missions > 1 ? 's' : ''}`);
+  return parts.length ? `Fusion réussie ✓ Mis à jour : ${parts.join(', ')}` : 'Fusion réussie ✓ tu étais déjà à jour';
 };
 Views.settings = el => {
   const s = Store.settings;
@@ -810,7 +964,7 @@ Views.settings = el => {
       <button class="btn btn-danger-ghost" id="reset" type="button">🗑️ Tout réinitialiser</button>
     </div>
   </section>
-  <p class="muted small center">Rumbo a Barcelona · ${ALL_WORDS.length} mots · ${GRAMMAR.length} leçons · ${VERBS.length} verbes · ${DIALOGUES.length} dialogues · ${Store.totalXp()} XP au total</p>`;
+  <p class="muted small center">Rumbo a Barcelona · ${ALL_WORDS.length} mots · ${GRAMMAR.length} leçons · ${VERBS.length} verbes · ${DIALOGUES.length} dialogues · ${READINGS.length} lectures · ${Store.totalXp()} XP au total</p>`;
 
   $('[data-k="rate"]', el).addEventListener('input', e => { $('#rate-v', el).textContent = e.target.value; });
   $$('[data-k]', el).forEach(inp => {

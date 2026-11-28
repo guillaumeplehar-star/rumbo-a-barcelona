@@ -25,6 +25,8 @@ const Store = (() => {
     newSeen: {},    // 'AAAA-MM-JJ' -> nouveaux mots découverts
     lessons: {},    // id leçon -> meilleur score (%)
     dialogues: {},  // id dialogue -> true quand terminé
+    readings: {},   // id lecture -> true quand lue (quiz réussi)
+    missions: {},   // id mission sur place -> true quand accomplie
   });
 
   const DATE = /^\d{4}-\d{2}-\d{2}$/;
@@ -63,6 +65,7 @@ const Store = (() => {
         cards[id] = { ivl: c.ivl, ease: c.ease, reps: c.reps, lapses: c.lapses, due: c.due, t };
       }
     }
+    const flags = x => Object.fromEntries(entries(x).filter(([, done]) => done).map(([k]) => [k, true]));
     const numbers = (x, fix = n => n) => Object.fromEntries(entries(x).filter(([, n]) => isNum(n)).map(([k, n]) => [k, fix(n)]));
     return {
       v: 1,
@@ -72,7 +75,9 @@ const Store = (() => {
       xp: numbers(raw.xp),
       newSeen: numbers(raw.newSeen),
       lessons: numbers(raw.lessons, n => Math.max(0, Math.min(100, Math.round(n)))),
-      dialogues: Object.fromEntries(entries(raw.dialogues).filter(([, done]) => done).map(([k]) => [k, true])),
+      dialogues: flags(raw.dialogues),
+      readings: flags(raw.readings),
+      missions: flags(raw.missions),
     };
   }
 
@@ -84,7 +89,7 @@ const Store = (() => {
   /** Fusionne la progression b dans a sans rien perdre, et compte ce que b a apporté.
       Chaque mot garde sa version la plus récente (à égalité, celle de a) ; XP, nouveaux mots et scores : le maximum par jour. */
   function merge(a, b) {
-    const n = { cards: 0, lessons: 0, dialogues: 0 };
+    const n = { cards: 0, lessons: 0, dialogues: 0, readings: 0, missions: 0 };
     const cards = { ...a.cards };
     for (const [id, c] of Object.entries(b.cards)) {
       if (!cards[id] || c.t > cards[id].t) { cards[id] = c; n.cards++; }
@@ -96,8 +101,11 @@ const Store = (() => {
       }
       return out;
     };
-    const dialogues = { ...a.dialogues };
-    for (const k of Object.keys(b.dialogues)) if (!dialogues[k]) { dialogues[k] = true; n.dialogues++; }
+    const union = key => {
+      const out = { ...a[key] };
+      for (const k of Object.keys(b[key])) if (!out[k]) { out[k] = true; n[key]++; }
+      return out;
+    };
     const sa = a.settings, sb = b.settings;
     const settings = {
       ...sa,   // voix, vitesse, objectif… restent propres à chaque appareil
@@ -108,7 +116,8 @@ const Store = (() => {
     return {
       state: {
         v: 1, created: a.created < b.created ? a.created : b.created, settings, cards,
-        xp: max(a.xp, b.xp), newSeen: max(a.newSeen, b.newSeen), lessons: max(a.lessons, b.lessons, 'lessons'), dialogues,
+        xp: max(a.xp, b.xp), newSeen: max(a.newSeen, b.newSeen), lessons: max(a.lessons, b.lessons, 'lessons'),
+        dialogues: union('dialogues'), readings: union('readings'), missions: union('missions'),
       },
       changes: n,
     };
@@ -194,7 +203,7 @@ const Store = (() => {
         v: 1, created: s.created,
         settings: { name: st.name, departure: st.departure, planStart: st.planStart },
         cards: Object.fromEntries(Object.entries(s.cards).map(([id, c]) => [id, [c.ivl, +c.ease.toFixed(2), c.reps, c.lapses, c.due, c.t]])),
-        xp: s.xp, newSeen: s.newSeen, lessons: s.lessons, dialogues: s.dialogues,
+        xp: s.xp, newSeen: s.newSeen, lessons: s.lessons, dialogues: s.dialogues, readings: s.readings, missions: s.missions,
       };
       let bytes = new TextEncoder().encode(JSON.stringify(data)), kind = 'j';
       if (typeof CompressionStream === 'function') { bytes = await gzip(bytes, CompressionStream); kind = 'z'; }

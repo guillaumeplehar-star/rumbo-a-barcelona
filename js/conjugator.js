@@ -16,6 +16,8 @@ const TENSES = [
   { id: 'cond', es: 'Condicional', fr: 'Conditionnel' },
   { id: 'subj', es: 'Presente de subjuntivo', fr: 'Subjonctif présent', prefix: 'que ' },
   { id: 'imp', es: 'Imperativo', fr: 'Impératif (affirmatif)', persons: [1, 2, 3, 4, 5], labels: IMP_LABELS, sayPron: false },
+  { id: 'plus', es: 'Pretérito pluscuamperfecto', fr: 'Plus-que-parfait (j’avais fait)' },
+  { id: 'subjimp', es: 'Imperfecto de subjuntivo', fr: 'Subjonctif imparfait (si j’avais…, hypothèses)', prefix: 'si ' },
 ];
 
 /* g : irr = irrégulier, sc = diphtongue (stem change), reg = régulier
@@ -93,6 +95,8 @@ const Conj = (() => {
     subj: { ar: ['e', 'es', 'e', 'emos', 'éis', 'en'], er: ['a', 'as', 'a', 'amos', 'áis', 'an'] },
   };
   const HABER = ['he', 'has', 'ha', 'hemos', 'habéis', 'han'];
+  const HABIA = ['había', 'habías', 'había', 'habíamos', 'habíais', 'habían'];
+  const SUBJIMP = ['ra', 'ras', 'ra', 'ramos', 'rais', 'ran'];
   const STRONG = [0, 1, 2, 5];   // personnes « botte »
 
   const type = v => v.inf.slice(-2);              // ar | er | ir
@@ -155,6 +159,13 @@ const Conj = (() => {
   const cond = v => E.cond.map(e => (v.fut || v.inf) + e);
   const part = v => v.part || stem(v) + (type(v) === 'ar' ? 'ado' : 'ido');
   const perf = v => HABER.map(h => h + ' ' + part(v));
+  const plus = v => HABIA.map(h => h + ' ' + part(v));
+  /** Subjonctif imparfait : 3ᵉ personne du pluriel de l'indefinido sans « -ron » (tuvieron → tuviera, tuviéramos). */
+  function subjimp(v) {
+    const base = indef(v)[5].slice(0, -3);
+    const tonic = base.slice(0, -1) + ({ a: 'á', e: 'é' }[base.slice(-1)] || base.slice(-1));
+    return SUBJIMP.map((e, i) => (i === 3 ? tonic : base) + e);
+  }
   function subj(v) {
     if (v.subj) return v.subj;
     const t = type(v), end = E.subj[grp(v)];
@@ -180,7 +191,7 @@ const Conj = (() => {
     return (t === 'ir' && v.sc ? weak(stem(v)) : stem(v)) + 'iendo';
   }
 
-  const FN = { pres, perf, indef, imperf, fut, cond, subj, imp };
+  const FN = { pres, perf, indef, imperf, fut, cond, subj, imp, plus, subjimp };
   const forms = (v, tense) => FN[tense](v);
   /** Formes « si le verbe était régulier », pour surligner les irrégularités. */
   const regular = (v, tense) => FN[tense]({ inf: v.inf });

@@ -94,3 +94,67 @@ const PLAN = [
   { title: 'Parler comme un local', goal: 'Expressions familières, faux amis, un peu de catalan. Futur, impératif et subjonctif.',
     vocab: ['coloquial', 'conectores', 'fauxamis', 'catalan'], grammar: ['futuro', 'imperativo', 'subjuntivo'], dialogues: ['averia', 'fiesta'] },
 ];
+
+/* Plan « à Barcelone » : 6 mois à partir de la date de départ, pour continuer à progresser sur place (B1 → B2) */
+const PLAN2 = [
+  { title: 'S’installer', goal: 'Te débrouiller au quotidien, te faire tes premiers amis et raconter tes premiers jours au passé.',
+    vocab: ['relaciones', 'cocina'], grammar: ['relato', 'perifrasis2'], dialogues: ['devolucion'], readings: ['barrios', 'horarios'] },
+  { title: 'Parler de toi et des autres', goal: 'Raconter ce qui s’était passé, préciser avec les relatifs, découvrir les traditions catalanes et voyager.',
+    vocab: ['fiestas', 'escapadas'], grammar: ['pluscuamperfecto', 'relativos'], dialogues: ['calcotada', 'entrevista'], readings: ['catalan', 'castells'] },
+  { title: 'Donner ton avis', goal: 'Dire ce que tu penses, réagir, douter, comprendre les panneaux et te débrouiller au travail.',
+    vocab: ['opinion', 'oficina'], grammar: ['subjuntivo2', 'se'], dialogues: [], readings: ['gaudi'] },
+  { title: 'Imaginer et nuancer', goal: 'Les hypothèses, le subjonctif après « cuando » ou « aunque », les expressions imagées… et ta première Sant Jordi.',
+    vocab: ['expresiones'], grammar: ['subjuntivo3', 'condicional'], dialogues: ['santjordi'], readings: ['sant-jordi'] },
+  { title: 'Comprendre l’actualité', goal: 'Lire la presse, rapporter ce que disent les autres et débattre des sujets qui comptent à Barcelone.',
+    vocab: ['actualidad'], grammar: ['indirecto'], dialogues: [], readings: ['vivienda'] },
+  { title: 'Dernière ligne droite', goal: 'Profiter de chaque conversation, préparer ton départ… et réviser tout ce que tu as appris.',
+    vocab: [], grammar: [], dialogues: ['fianza', 'despedida'], readings: ['sant-joan'] },
+];
+
+/* Missions sur place : de vrais défis à relever dans la vie de tous les jours.
+   [id, icône, mission, phrase utile (facultatif)] */
+const MISSIONS = [
+  { title: 'Premiers jours', icon: '🌱', items: [
+    ['cafe', '☕', 'Commande ton café en espagnol, sans un mot de français ni d’anglais.', '¿Me pones un café con leche, por favor?'],
+    ['camino', '🧭', 'Demande ton chemin à quelqu’un dans la rue.', 'Perdona, ¿sabes dónde está la parada de metro?'],
+    ['mercado', '🍅', 'Achète des fruits au marché en demandant le prix.', '¿A cuánto está el kilo de fresas?'],
+    ['cobrar', '🧾', 'Demande l’addition au bar avec « ¿Me cobras? ».', 'Perdona, ¿me cobras?'],
+    ['vecino', '👋', 'Présente-toi à un voisin ou à un colocataire.', 'Hola, acabo de llegar al edificio. ¿Qué tal?'],
+    ['recomienda', '🍽️', 'Demande au serveur ce qu’il te conseille… et prends-le.', '¿Qué me recomiendas?'],
+    ['bondia', '🟨', 'Dis « Bon dia » et « Gràcies » dans un commerce.', ''],
+    ['cartel', '🪧', 'Lis un panneau ou une affiche en catalan et devine ce qu’il veut dire.', ''],
+    ['despacio', '🐢', 'Demande à quelqu’un de répéter plus lentement.', '¿Me lo repites más despacio, por favor?'],
+    ['telefono', '📞', 'Réponds au téléphone en espagnol.', '¿Sí? ¿Dígame?'],
+    ['linea', '🚇', 'Demande à un passant quelle ligne de métro prendre.', '¿Qué línea tengo que coger para ir a Sants?'],
+    ['tapas', '🍢', 'Commande trois tapas différentes sans regarder la traduction de la carte.', 'Ponnos unas bravas, unas croquetas y una tortilla.'],
+  ] },
+  { title: 'Je me débrouille', icon: '🚀', items: [
+    ['cita', '📅', 'Prends un rendez-vous par téléphone (coiffeur, médecin, restaurant…).', 'Quería pedir cita para el jueves, si es posible.'],
+    ['intercambio', '🗣️', 'Va à un échange linguistique et parle au moins 15 minutes en espagnol.', ''],
+    ['finde', '📖', 'Raconte ton week-end à quelqu’un, au passé.', 'El sábado fui a la playa y por la noche cenamos en Gràcia.'],
+    ['serie', '📺', 'Regarde un épisode de série en espagnol, avec les sous-titres en espagnol.', ''],
+    ['podcast', '🎧', 'Écoute un podcast ou la radio en espagnol pendant 20 minutes.', ''],
+    ['whatsapp', '💬', 'Organise une sortie par WhatsApp, entièrement en espagnol.', '¿Os apetece quedar el sábado para tomar algo?'],
+    ['devolver', '🧾', 'Échange ou rends un article dans un magasin.', 'Quería cambiar esta camiseta, me queda pequeña.'],
+    ['periodico', '📰', 'Lis un article de journal en espagnol jusqu’au bout.', ''],
+    ['visita', '🏛️', 'Fais une visite guidée en espagnol (musée, quartier, Gaudí…).', ''],
+    ['receta', '🥘', 'Demande à quelqu’un la recette d’un plat espagnol… et cuisine-le.', '¿Cómo se hace la tortilla de patatas?'],
+    ['problema', '🔧', 'Explique un problème (panne, erreur de facture…) et obtiens une solution.', 'Tengo un problema con la factura: me han cobrado dos veces.'],
+    ['llamar', '📲', 'Appelle un service client ou une administration.', 'Hola, llamo porque tengo una duda sobre mi contrato.'],
+  ] },
+  { title: 'Comme un local', icon: '🏆', items: [
+    ['charla', '⏱️', 'Tiens une conversation de 30 minutes uniquement en espagnol.', ''],
+    ['anecdota', '😂', 'Raconte une anecdote drôle et fais rire quelqu’un.', '¿Sabes lo que me pasó ayer?'],
+    ['desacuerdo', '🤝', 'Exprime poliment ton désaccord dans une discussion.', 'Entiendo lo que dices, pero yo lo veo de otra manera.'],
+    ['peli', '🎬', 'Regarde un film en espagnol sans sous-titres.', ''],
+    ['modismos', '🎭', 'Place trois expressions idiomatiques dans une conversation.', 'Estoy hecho polvo, ¡pero el examen fue pan comido!'],
+    ['explicar', '🥐', 'Explique une recette française à des amis espagnols.', 'Primero se mezcla la harina con los huevos, luego se añade la leche.'],
+    ['resena', '⭐', 'Écris un avis en espagnol sur un restaurant ou un lieu.', ''],
+    ['debate', '🗳️', 'Discute d’un sujet d’actualité (logement, tourisme…) en donnant ton avis.', 'En mi opinión, el problema de la vivienda es muy grave.'],
+    ['tradicion', '🎉', 'Participe à une fête traditionnelle : calçotada, Sant Jordi, Sant Joan…', ''],
+    ['catalan10', '🟨', 'Apprends dix mots de catalan et utilise-les dans la journée.', ''],
+    ['acento', '🎤', 'Quelqu’un te demande d’où tu viens… sans avoir remarqué d’accent !', ''],
+    ['sueno', '💤', 'Rêve en espagnol !', ''],
+  ] },
+];
+const MISSION_LIST = MISSIONS.flatMap(g => g.items.map(([id, icon, text, phrase]) => ({ id, icon, text, phrase, group: g.title })));

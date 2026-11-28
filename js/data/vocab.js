@@ -1058,6 +1058,254 @@ Bon Nadal|Joyeux Noël (esp. Feliz Navidad)
   note: "À Barcelone, panneaux, menus et annonces du métro sont souvent en catalan. Pas besoin de le parler : le reconnaître suffit, et un « Bon dia ! » fait toujours plaisir. (Prononciation catalane seulement si ton appareil a une voix catalane.)",
 }),
 
+/* ---------- Pour continuer à progresser sur place ---------- */
+
+V('opinion', '💭', 'Donner son avis & débattre', 'B1', `
+en mi opinión|à mon avis|En mi opinión, el metro es la mejor opción.|À mon avis, le métro est la meilleure option.
+desde mi punto de vista|de mon point de vue
+me parece que...|il me semble que...|Me parece que va a llover.|J'ai l'impression qu'il va pleuvoir.
+¿qué te parece?|qu'est-ce que tu en penses ?|¿Qué te parece el piso?|Qu'est-ce que tu penses de l'appartement ?
+estoy de acuerdo|je suis d'accord
+no estoy de acuerdo|je ne suis pas d'accord
+tienes razón|tu as raison
+te equivocas|tu te trompes
+depende|ça dépend
+por un lado... por otro lado|d'un côté... de l'autre
+sin embargo|cependant|Es caro; sin embargo, merece la pena.|C'est cher ; cependant, ça vaut le coup.
+en cambio|en revanche
+además|en plus / de plus
+por lo tanto|donc / par conséquent
+es decir|c'est-à-dire
+a lo mejor|peut-être|A lo mejor vengo más tarde.|Je viendrai peut-être plus tard.
+estar a favor de|être pour
+estar en contra de|être contre
+merecer la pena|valoir la peine|Merece la pena visitar Girona.|Ça vaut la peine de visiter Gérone.
+la ventaja|l'avantage
+el inconveniente|l'inconvénient
+convencer|convaincre
+discutir|discuter / se disputer|Discutimos de política toda la noche.|On a discuté politique toute la nuit.
+ni de broma|pas question / même pas en rêve
+lo siento, pero...|désolé, mais...
+en realidad|en fait|En realidad, no es tan caro.|En fait, ce n'est pas si cher.
+la verdad es que...|à vrai dire...
+o sea|enfin / bref (familier)
+`),
+
+V('fiestas', '🎆', 'Fêtes & traditions', 'A2', `
+el día festivo|le jour férié
+el puente|le pont (long week-end)|Este puente nos vamos a la montaña.|Pour ce pont, on part à la montagne.
+los Reyes Magos|les Rois mages (6 janvier, jour des cadeaux)
+la cabalgata|le défilé (des Rois mages)
+el roscón de Reyes|la galette des rois espagnole (brioche en couronne)
+el Carnaval|le carnaval
+disfrazarse|se déguiser|Nos disfrazamos de piratas.|On s'est déguisés en pirates.
+el disfraz|le déguisement
+la Semana Santa|la semaine sainte (Pâques)
+la mona de Pascua|le gâteau de Pâques catalan (offert par le parrain)
+Sant Jordi|la Saint-Georges (23 avril : roses et livres)
+la rosa|la rose
+la verbena de Sant Joan|la nuit de la Saint-Jean (23 juin)
+la hoguera|le feu de joie
+los petardos|les pétards
+los fuegos artificiales|le feu d'artifice
+la coca|la coca (galette sucrée catalane)
+los castells|les tours humaines catalanes
+la calçotada|le repas de calçots (oignons grillés)
+la sardana|la sardane (danse catalane)
+los gigantes|les géants (figures des défilés)
+el desfile|le défilé
+celebrar|fêter / célébrer|¿Cómo celebráis la Nochevieja?|Comment vous fêtez le réveillon ?
+la Nochevieja|le réveillon du Nouvel An
+las uvas|les raisins (12 grains à minuit le 31 décembre)
+brindar|trinquer|¡Brindemos por Barcelona!|Trinquons à Barcelone !
+¡felicidades!|félicitations ! / bonne fête !
+¡feliz cumpleaños!|joyeux anniversaire !
+`),
+
+V('escapadas', '🎒', 'Escapades & voyages', 'A2', `
+la escapada|l'escapade / le petit voyage|Hacemos una escapada a Girona.|On fait une escapade à Gérone.
+el tren de cercanías|le train de banlieue (Rodalies en Catalogne)
+el AVE|le TGV espagnol
+la estación de autobuses|la gare routière
+hacer la maleta|faire sa valise
+la mochila|le sac à dos
+el alojamiento|le logement (en voyage)
+el albergue|l'auberge de jeunesse
+reservar|réserver|He reservado dos noches en un hostal.|J'ai réservé deux nuits dans un hostal.
+el hostal|le petit hôtel bon marché
+la habitación doble|la chambre double
+alquilar un coche|louer une voiture
+el carné de conducir|le permis de conduire
+la autopista|l'autoroute
+el peaje|le péage
+la gasolinera|la station-service
+el pueblo|le village|Es un pueblo precioso cerca de la costa.|C'est un village magnifique près de la côte.
+la costa|la côte
+la cala|la crique
+el mirador|le point de vue (belvédère)
+la ruta|l'itinéraire / le parcours
+el casco antiguo|la vieille ville
+perder el tren|rater le train|Corre, ¡que perdemos el tren!|Cours, on va rater le train !
+la consigna|la consigne (à bagages)
+la temporada alta|la haute saison
+el bañador|le maillot de bain
+la toalla|la serviette
+la crema solar|la crème solaire
+el chiringuito|la buvette de plage
+¿a qué hora sale el próximo tren?|à quelle heure part le prochain train ?
+`),
+
+V('relaciones', '💞', 'Amitié & relations', 'B1', `
+hacer amigos|se faire des amis|Es fácil hacer amigos en un intercambio.|C'est facile de se faire des amis dans un échange linguistique.
+llevarse bien con|bien s'entendre avec|Me llevo muy bien con mis compañeros de piso.|Je m'entends très bien avec mes colocataires.
+caer bien|plaire (une personne)|Tu amiga me cae muy bien.|Ta copine, je l'aime bien.
+caer mal|ne pas plaire (une personne)
+la amistad|l'amitié
+el novio / la novia|le copain / la copine (en couple)
+la pareja|le couple / le ou la partenaire
+salir con alguien|sortir avec quelqu'un|Lleva un mes saliendo con un chico de Sevilla.|Ça fait un mois qu'elle sort avec un garçon de Séville.
+ligar|draguer (familier)
+el ligue|le flirt / la conquête
+enamorarse de|tomber amoureux de
+la cita|le rendez-vous (amoureux)
+confiar en|faire confiance à
+contar con alguien|compter sur quelqu'un|Puedes contar conmigo.|Tu peux compter sur moi.
+pelearse|se disputer
+hacer las paces|se réconcilier
+romper con|rompre avec
+el corazón roto|le cœur brisé
+dar un abrazo|serrer dans ses bras
+dar dos besos|faire la bise (deux bises en Espagne)|En España se dan dos besos.|En Espagne, on fait deux bises.
+presentar a alguien|présenter quelqu'un|Te presento a mi compañera de piso.|Je te présente ma colocataire.
+el vecino / la vecina|le voisin / la voisine
+majo / maja|sympa
+cotilla|commère / curieux
+el cotilleo|les potins
+tener celos|être jaloux
+`),
+
+V('expresiones', '🎭', 'Expressions idiomatiques', 'B2', `
+estar en las nubes|être dans la lune
+tomar el pelo|faire marcher quelqu'un|¿Me estás tomando el pelo?|Tu te moques de moi ?
+ser pan comido|être du gâteau (très facile)|El examen fue pan comido.|L'examen, c'était du gâteau.
+costar un ojo de la cara|coûter les yeux de la tête|Los pisos del centro cuestan un ojo de la cara.|Les appartements du centre coûtent les yeux de la tête.
+meter la pata|faire une gaffe|Metí la pata con su novia.|J'ai fait une gaffe avec sa copine.
+no tener pelos en la lengua|ne pas mâcher ses mots
+estar como una cabra|être complètement fou
+ponerse las pilas|s'y mettre sérieusement|Tengo que ponerme las pilas con el español.|Je dois m'y mettre sérieusement avec l'espagnol.
+dar la lata|casser les pieds
+echar una mano|donner un coup de main
+estar hecho polvo|être crevé|Después del viaje estoy hecho polvo.|Après le voyage, je suis crevé.
+tirar la casa por la ventana|jeter l'argent par les fenêtres
+ser uña y carne|être inséparables
+tener mala leche|avoir un sale caractère
+hablar por los codos|être un moulin à paroles
+quedarse de piedra|rester sans voix
+ir al grano|aller droit au but
+no pegar ojo|ne pas fermer l'œil|No he pegado ojo en toda la noche.|Je n'ai pas fermé l'œil de la nuit.
+estar hasta las narices|en avoir ras le bol
+ser la leche|être génial (familier)
+más vale tarde que nunca|mieux vaut tard que jamais
+en un abrir y cerrar de ojos|en un clin d'œil
+dar en el clavo|mettre dans le mille
+estar en el quinto pino|être au bout du monde (très loin)|Su piso está en el quinto pino.|Son appart est au bout du monde.
+llover a cántaros|pleuvoir des cordes
+ser un rollo|être barbant
+no hay mal que por bien no venga|à quelque chose malheur est bon
+`),
+
+V('actualidad', '📰', 'Actualité & société', 'B2', `
+las noticias|les informations / les nouvelles
+el periódico|le journal|Leo el periódico en el móvil.|Je lis le journal sur mon portable.
+el titular|le gros titre
+la prensa|la presse
+el gobierno|le gouvernement
+el alcalde / la alcaldesa|le maire / la maire
+las elecciones|les élections
+votar|voter
+el partido político|le parti politique
+la manifestación|la manifestation|Hay una manifestación en el centro.|Il y a une manifestation dans le centre.
+la huelga|la grève|Mañana hay huelga de metro.|Demain, il y a grève du métro.
+el paro|le chômage
+la crisis|la crise
+la vivienda|le logement
+la subida de precios|la hausse des prix
+el medio ambiente|l'environnement
+el cambio climático|le changement climatique
+la sequía|la sécheresse|Cataluña ha sufrido una gran sequía.|La Catalogne a connu une grande sécheresse.
+el turismo masivo|le tourisme de masse
+la independencia|l'indépendance
+la ley|la loi
+los impuestos|les impôts
+la encuesta|le sondage
+la igualdad|l'égalité
+el reto|le défi
+debatir|débattre
+según|selon|Según el periódico, mañana hay huelga.|D'après le journal, demain il y a grève.
+`),
+
+V('cocina', '🥘', 'Cuisine & recettes', 'A2', `
+cocinar|cuisiner
+la receta|la recette|¿Me pasas la receta de la tortilla?|Tu me donnes la recette de la tortilla ?
+los ingredientes|les ingrédients
+pelar|éplucher
+cortar|couper|Corta la cebolla en trozos pequeños.|Coupe l'oignon en petits morceaux.
+picar|hacher (et grignoter)
+freír|frire / faire revenir
+hervir|bouillir
+asar|rôtir / griller
+al horno|au four
+a la plancha|grillé (à la plancha)
+la sartén|la poêle
+la olla|la marmite
+el cazo|la casserole
+el fuego|le feu
+mezclar|mélanger
+batir|battre (des œufs)|Bate los huevos con un poco de sal.|Bats les œufs avec un peu de sel.
+añadir|ajouter
+la pimienta|le poivre
+una pizca de|une pincée de
+el sofrito|la base d'oignon, tomate et ail revenus
+la tortilla de patatas|l'omelette aux pommes de terre
+la paella|la paella
+estar en su punto|être cuit à point
+quemarse|brûler (un plat)|¡Se está quemando el arroz!|Le riz est en train de brûler !
+fregar los platos|faire la vaisselle
+¡qué rico!|que c'est bon !
+`),
+
+V('oficina', '🖥️', 'Au travail : réunions & e-mails', 'B1', `
+el correo electrónico|l'e-mail
+adjuntar|joindre (un fichier)|Te adjunto el documento.|Je te joins le document.
+el archivo|le fichier
+el plazo|le délai
+el proyecto|le projet
+la tarea|la tâche
+el orden del día|l'ordre du jour
+la propuesta|la proposition
+la videollamada|l'appel vidéo
+el contrato|le contrat
+renovar el contrato|renouveler le contrat
+la jornada completa|le temps plein
+media jornada|le mi-temps
+hacer horas extra|faire des heures sup
+la nómina|la fiche de paie
+pedir un día libre|demander un jour de congé
+estar de baja|être en arrêt maladie
+el despacho|le bureau (la pièce)
+la impresora|l'imprimante
+encargarse de|se charger de|Yo me encargo de la presentación.|Je m'occupe de la présentation.
+la presentación|la présentation
+el cliente / la clienta|le client / la cliente
+el autónomo / la autónoma|le travailleur indépendant / la travailleuse indépendante
+despedir|licencier
+dimitir|démissionner
+estimado / estimada|cher / chère (début d'e-mail formel)
+quedo a la espera de|dans l'attente de|Quedo a la espera de su respuesta.|Dans l'attente de votre réponse.
+un saludo|cordialement (fin d'e-mail)
+la pausa para el café|la pause café
+`),
+
 ];
 
 const ALL_WORDS = VOCAB.flatMap(t => t.words);

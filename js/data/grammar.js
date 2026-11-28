@@ -689,6 +689,271 @@ Radical spécial + <em>-e, -iste, -o, -imos, -isteis, -ieron</em> : <em>tener �
     ['¡Que te ___ bien! (ir)', 'vaya'],
   ] },
 
+/* ---------- Pour continuer à progresser sur place (B1 → B2) ---------- */
+
+{ id: 'relato', icon: '📚', level: 'B1', title: 'Raconter au passé : les trois temps',
+  summary: 'Perfecto, indefinido ou imperfecto ? Raconter une histoire sans hésiter.',
+  html: `
+<p>Pour raconter, l'espagnol d'Espagne utilise trois temps du passé. Le choix dépend du <b>moment</b> et du <b>rôle</b> de l'action dans l'histoire.</p>
+<table class="tbl"><tr><th>Temps</th><th>Quand l'utiliser</th><th>Exemple</th></tr>
+<tr><td>Perfecto<br><em>he comido</em></td><td>Période pas encore terminée : <em>hoy</em>, <em>esta mañana</em>, <em>esta semana</em>, <em>este año</em> · expérience : <em>alguna vez</em>, <em>nunca</em>, <em>ya</em>, <em>todavía no</em></td><td><em>Hoy he comido paella.</em></td></tr>
+<tr><td>Indefinido<br><em>comí</em></td><td>Moment terminé : <em>ayer</em>, <em>el lunes</em>, <em>la semana pasada</em>, <em>en 2020</em>, <em>hace dos días</em></td><td><em>Ayer comí paella.</em></td></tr>
+<tr><td>Imperfecto<br><em>comía</em></td><td>Décor, description, habitude</td><td><em>De niño, comía paella los domingos.</em></td></tr></table>
+<h3>Une histoire = un décor + des événements</h3>
+<p><em>Era sábado y hacía mucho calor.</em> (décor) <em>Fuimos a la playa y nos bañamos.</em> (événements) <em>Había mucha gente y el agua estaba fría.</em> (description) <em>De repente, empezó a llover.</em> (événement)</p>
+<h3>Les petits mots qui aident</h3>
+<ul>
+<li>Pour enchaîner : <em>primero</em>, <em>luego</em>, <em>después</em>, <em>al final</em>, <em>de repente</em> (tout à coup).</li>
+<li>Pour situer : <em>hace dos años</em> (il y a deux ans), <em>al día siguiente</em> (le lendemain), <em>esa noche</em> (ce soir-là).</li>
+</ul>
+<div class="tip">💡 En Espagne, ce qui s'est passé <b>aujourd'hui</b> se dit au perfecto : <em>Esta mañana me he levantado tarde.</em> En Amérique latine, on dirait plutôt <em>me levanté</em>.</div>`,
+  ex: [
+    ['Esta mañana ___ tarde. (levantarse, yo)', 'me he levantado'],
+    ['Ayer ___ al cine con Marta. (ir, yo)', 'fui'],
+    ['Cuando ___ pequeña, vivía en Lyon. (ser, yo)', 'era'],
+    ['¿___ alguna vez la paella? (probar, tú)', 'has probado'],
+    ['El año pasado ___ a Madrid. (viajar, nosotros)', 'viajamos'],
+    ['___ sol y la playa estaba llena. (hacer)', 'hacía'],
+    ['De repente, ___ a llover. (empezar)', 'empezó'],
+    ['Esta semana ___ mucho. (trabajar, yo)', 'he trabajado'],
+    ['Esa noche, mientras ___, llamó mi madre. (cenar, nosotros)', 'cenábamos'],
+    ['Todavía no ___ el NIE. (recibir, yo)', 'he recibido'],
+    ['Ayer ___ en un restaurante muy bueno.', ['he cenado', 'cené', 'cenaba'], 1],
+  ] },
+
+{ id: 'pluscuamperfecto', icon: '⏪', level: 'B1', title: 'Le plus-que-parfait',
+  summary: 'Había hecho, había visto… l’action d’avant dans un récit.',
+  html: `
+<p>Il se forme avec l'imparfait de <b>haber</b> + le participe passé, exactement comme « j'avais fait » :</p>
+<table class="tbl"><tr><th></th><th>haber</th><th>+ participe</th></tr>
+<tr><td>yo</td><td><em>había</em></td><td rowspan="6">hablado, comido, vivido…</td></tr>
+<tr><td>tú</td><td><em>habías</em></td></tr>
+<tr><td>él / usted</td><td><em>había</em></td></tr>
+<tr><td>nosotros</td><td><em>habíamos</em></td></tr>
+<tr><td>vosotros</td><td><em>habíais</em></td></tr>
+<tr><td>ellos</td><td><em>habían</em></td></tr></table>
+<p>Participes irréguliers : <em>hecho</em> (hacer), <em>dicho</em> (decir), <em>visto</em> (ver), <em>puesto</em> (poner), <em>vuelto</em> (volver), <em>escrito</em> (escribir), <em>abierto</em> (abrir), <em>roto</em> (romper), <em>muerto</em> (morir).</p>
+<h3>Quand l'utiliser</h3>
+<ul>
+<li>Une action antérieure à une autre, dans le passé : <em>Cuando llegué, la película ya había empezado.</em></li>
+<li>Une première fois : <em>Nunca había visto el mar.</em> (je n'avais jamais vu la mer)</li>
+<li>Pour rapporter des paroles : <em>Me dijo que había perdido las llaves.</em></li>
+</ul>
+<div class="tip">💡 Comme pour le passé composé, on ne sépare jamais <em>haber</em> du participe : <em>ya lo había hecho</em>, jamais « había ya hecho ».</div>`,
+  ex: [
+    ['Cuando llegué, la película ya ___. (empezar)', 'había empezado'],
+    ['Nunca ___ el mar antes de ese viaje. (ver, yo)', 'había visto'],
+    ['Me dijo que ___ las llaves. (perder, él)', 'había perdido'],
+    ['¿___ estado antes en Barcelona? (haber, tú)', 'habías'],
+    ['Cuando llamaste, ya ___ la cena. (hacer, nosotros)', 'habíamos hecho'],
+    ['No sabía que ___ a vivir a España. (volver, vosotros)', 'habíais vuelto'],
+    ['Ellos ya ___ cuando llegó el tren. (salir)', 'habían salido'],
+    ['Le participe de « escribir » est…', ['escribido', 'escrito'], 1],
+    ['Le participe de « romper » est…', ['roto', 'rompido'], 0],
+    ['Me di cuenta de que ___ la puerta abierta. (dejar, yo)', 'había dejado'],
+  ] },
+
+{ id: 'perifrasis2', icon: '🔄', level: 'B1', title: 'Durée, reprise, arrêt : llevar, seguir, volver a…',
+  summary: 'Llevo tres meses aquí, sigo buscando, vuelve a llamar…',
+  html: `
+<ul>
+<li><b>llevar + durée + gérondif</b> = ça fait … que : <em>Llevo tres meses viviendo en Barcelona.</em> · <em>¿Cuánto tiempo llevas estudiando español?</em></li>
+<li><b>seguir + gérondif</b> = continuer à, être toujours en train de : <em>Sigo buscando piso.</em> · <em>¿Sigues trabajando allí?</em></li>
+<li><b>volver a + infinitif</b> = refaire, re- : <em>Vuelve a llamar más tarde.</em> · <em>No lo volveré a hacer.</em></li>
+<li><b>dejar de + infinitif</b> = arrêter de : <em>He dejado de fumar.</em></li>
+<li><b>ponerse a + infinitif</b> = se mettre à : <em>Se puso a llover.</em></li>
+<li><b>estar a punto de + infinitif</b> = être sur le point de : <em>El tren está a punto de salir.</em></li>
+<li><b>soler + infinitif</b> = avoir l'habitude de : <em>Suelo comer a las dos.</em></li>
+<li><b>acabar de + infinitif</b> = venir de (rappel) : <em>Acabo de llegar.</em></li>
+</ul>
+<div class="tip">💡 « Ça fait deux ans que j'habite ici » : <em>Llevo dos años viviendo aquí</em> ou <em>Hace dos años que vivo aquí</em>. Les deux sont corrects et très courants.</div>`,
+  ex: [
+    ['___ tres meses viviendo en Barcelona. (llevar, yo)', 'llevo'],
+    ['¿Cuánto tiempo llevas ___ español? (estudiar)', 'estudiando'],
+    ['Sigo ___ piso. (buscar)', 'buscando'],
+    ['He dejado ___ fumar.', 'de'],
+    ['No lo ___ a hacer nunca más. (volver, yo, futur)', 'volveré'],
+    ['El tren está a punto ___ salir.', 'de'],
+    ['___ comer a las dos. (soler, yo)', 'suelo'],
+    ['De repente se puso ___ llover.', 'a'],
+    ['« Je viens d’arriver » se dit…', ['Vengo de llegar', 'Acabo de llegar', 'Llevo llegando'], 1],
+    ['« Il continue à pleuvoir » se dit…', ['Sigue lloviendo', 'Vuelve a llover', 'Deja de llover'], 0],
+  ] },
+
+{ id: 'relativos', icon: '🔗', level: 'B1', title: 'Les pronoms relatifs',
+  summary: 'que, donde, lo que, quien, el que… et comment traduire « dont ».',
+  html: `
+<ul>
+<li><b>que</b> (qui, que) : le plus courant, pour les personnes et les choses : <em>El chico que vive arriba es muy majo.</em> · <em>El piso que he visto es caro.</em></li>
+<li><b>donde</b> (où, pour un lieu) : <em>El bar donde nos conocimos.</em></li>
+<li><b>lo que</b> (ce qui, ce que) : <em>No entiendo lo que dices.</em> · <em>Lo que más me gusta es la playa.</em></li>
+<li><b>quien, quienes</b> (qui, pour des personnes, souvent après une préposition) : <em>La chica con quien hablé.</em></li>
+<li><b>el que, la que, los que, las que</b> (lequel, celui qui) : <em>El amigo con el que vivo.</em> · <em>Los que quieran venir, que vengan.</em></li>
+<li><b>cuyo, cuya</b> (dont, possession — plutôt à l'écrit) : <em>Una ciudad cuya historia es fascinante.</em></li>
+</ul>
+<h3>Attention au « dont » français</h3>
+<p>Il n'a pas d'équivalent unique : <em>el libro del que te hablé</em> (le livre dont je t'ai parlé) · <em>lo que necesito</em> (ce dont j'ai besoin) · <em>la chica de la que te hablé</em> (la fille dont je t'ai parlé).</p>`,
+  ex: [
+    ['El chico ___ vive arriba es muy majo.', 'que'],
+    ['Este es el bar ___ nos conocimos.', 'donde'],
+    ['No entiendo ___ dices.', 'lo que'],
+    ['___ más me gusta de Barcelona es el mar.', 'lo que'],
+    ['La chica con ___ hablé es de Sevilla.', 'quien|la que'],
+    ['El libro del ___ te hablé está aquí.', 'que'],
+    ['Es todo ___ necesito.', 'lo que'],
+    ['Los amigos con los ___ vivo son catalanes.', 'que'],
+    ['« ce dont j’ai besoin » se dit…', ['lo que necesito', 'el que necesito', 'cuyo necesito'], 0],
+    ['La ciudad ___ nací es pequeña.', ['donde', 'lo que', 'cuya'], 0],
+  ] },
+
+{ id: 'se', icon: '🪧', level: 'B1', title: 'Le « se » impersonnel : se alquila, se habla…',
+  summary: 'Dire « on » comme sur les panneaux espagnols.',
+  html: `
+<p>Pour dire « on », ou une action sans préciser qui la fait, l'espagnol utilise souvent <b>se + verbe à la 3ᵉ personne</b>. Tu le verras partout sur les panneaux !</p>
+<ul>
+<li><b>En général</b> : <em>Aquí se vive bien.</em> · <em>¿Cómo se dice « clé » en español?</em> · <em>Se come muy bien en este barrio.</em></li>
+<li><b>Avec une chose</b>, le verbe s'accorde avec elle : <em>Se alquila piso.</em> / <em>Se alquilan habitaciones.</em> · <em>Se vende coche.</em> · <em>Se habla inglés.</em></li>
+<li><b>Interdictions</b> : <em>No se puede fumar.</em> · <em>Se prohíbe aparcar.</em></li>
+</ul>
+<h3>Autres façons de dire « on »</h3>
+<ul>
+<li>3ᵉ personne du pluriel (on = quelqu'un) : <em>Me han robado la cartera.</em> (on m'a volé mon portefeuille) · <em>Dicen que va a llover.</em></li>
+<li><em>uno, una</em> (on = soi-même, n'importe qui) : <em>Uno nunca sabe.</em></li>
+<li>« nous » (on = nous) : <em>¿Vamos a la playa?</em></li>
+</ul>
+<div class="tip">💡 Sur les panneaux : <em>Se busca camarero</em> (cherche serveur), <em>Se traspasa</em> (bail à céder), <em>Se ruega silencio</em> (silence, s'il vous plaît).</div>`,
+  ex: [
+    ['¿Cómo ___ dice « clé » en español?', 'se'],
+    ['Se ___ habitaciones. (alquilar)', 'alquilan'],
+    ['Se ___ piso en Gràcia. (vender)', 'vende'],
+    ['Aquí no se ___ fumar. (poder)', 'puede'],
+    ['En este barrio se ___ muy bien. (comer)', 'come'],
+    ['Se ___ inglés y francés. (hablar)', 'habla'],
+    ['Se ___ camareros con experiencia. (buscar)', 'buscan'],
+    ['« On m’a volé mon portefeuille » se dit…', ['Me han robado la cartera', 'Me roban la cartera', 'He robado la cartera'], 0],
+    ['« On dit qu’il va pleuvoir » se dit…', ['Dicen que va a llover', 'Dice que va a llover', 'Se dicen que va a llover'], 0],
+    ['Sur un panneau, « Se ruega silencio » veut dire…', ['Silence, s’il vous plaît', 'On cherche le silence', 'Bruit autorisé'], 0],
+  ] },
+
+{ id: 'subjuntivo2', icon: '💭', level: 'B1', title: 'Subjonctif : émotions, doutes et opinions',
+  summary: 'Me alegra que…, dudo que…, no creo que…',
+  html: `
+<p>Rappel : le subjonctif s'emploie quand on ne présente pas quelque chose comme un fait sûr, mais comme un souhait, une émotion, un doute… (voir d'abord la leçon « Le subjonctif présent »).</p>
+<h3>Émotions et réactions + que + subjonctif</h3>
+<p><em>Me alegra que estés aquí.</em> · <em>Me molesta que lleguen tarde.</em> · <em>Me encanta que haga sol.</em> · <em>Siento que no puedas venir.</em> · <em>¡Qué pena que te vayas!</em></p>
+<h3>Doute et probabilité</h3>
+<p><em>Dudo que abran hoy.</em> · <em>Puede que llueva.</em> · <em>Es posible que llegue tarde.</em> · <em>Quizás venga mañana.</em></p>
+<h3>Opinion : affirmative = indicatif, négative = subjonctif</h3>
+<table class="tbl"><tr><th>Affirmatif (indicatif)</th><th>Négatif (subjonctif)</th></tr>
+<tr><td><em>Creo que tiene razón.</em></td><td><em>No creo que tenga razón.</em></td></tr>
+<tr><td><em>Pienso que es caro.</em></td><td><em>No pienso que sea caro.</em></td></tr>
+<tr><td><em>Es verdad que hace frío.</em></td><td><em>No es verdad que haga frío.</em></td></tr>
+<tr><td><em>Está claro que viene.</em></td><td><em>No está claro que venga.</em></td></tr></table>
+<h3>Jugements : es + adjectif + que</h3>
+<p><em>Es normal que estés cansado.</em> · <em>Es una pena que no hables catalán.</em> · <em>Es mejor que vayas en metro.</em></p>
+<div class="tip">💡 Même sujet → infinitif : <em>Me alegra estar aquí</em> (je suis content d'être ici), mais <em>Me alegra que estés aquí</em> (que tu sois ici).</div>`,
+  ex: [
+    ['Me alegra que ___ aquí. (estar, tú)', 'estés'],
+    ['Siento que no ___ venir. (poder, tú)', 'puedas'],
+    ['Dudo que ___ hoy. (abrir, ellos)', 'abran'],
+    ['Puede que ___ esta tarde. (llover)', 'llueva'],
+    ['No creo que ___ razón. (tener, él)', 'tenga'],
+    ['Creo que ___ razón. (tener, él)', 'tiene'],
+    ['Es normal que ___ cansada. (estar, tú)', 'estés'],
+    ['¡Qué pena que te ___! (ir, tú)', 'vayas'],
+    ['Me molesta que la gente ___ tan alto. (hablar)', 'hable'],
+    ['Es verdad que el metro ___ caro. (ser)', 'es'],
+    ['Me alegra ___ aquí. (estar, yo — même sujet)', 'estar'],
+  ] },
+
+{ id: 'subjuntivo3', icon: '⏱️', level: 'B2', title: 'Subjonctif : quand, pour que, même si…',
+  summary: 'Cuando tenga tiempo, para que, aunque, busco un piso que…',
+  html: `
+<h3>Un futur après « cuando » → subjonctif</h3>
+<p>Quand l'action n'a pas encore eu lieu : <em>Cuando tenga tiempo, te llamo.</em> (quand j'aurai le temps). Mais une habitude ou un fait passé reste à l'indicatif : <em>Cuando tengo tiempo, voy a la playa.</em> · <em>Cuando llegué, estaba cerrado.</em></p>
+<p>Même logique avec <em>en cuanto</em> (dès que), <em>hasta que</em> (jusqu'à ce que), <em>mientras</em> (tant que) : <em>Te espero hasta que vuelvas.</em> · <em>En cuanto sepa algo, te aviso.</em></p>
+<h3>Toujours suivis du subjonctif</h3>
+<ul>
+<li><b>para que</b> (pour que) : <em>Te lo explico para que lo entiendas.</em></li>
+<li><b>antes de que</b> (avant que) : <em>Vámonos antes de que llueva.</em></li>
+<li><b>sin que</b> (sans que) : <em>Salió sin que nadie lo viera.</em></li>
+<li><b>ojalá</b> : <em>Ojalá podamos vernos pronto.</em></li>
+</ul>
+<h3>aunque : « bien que » ou « même si »</h3>
+<p><em>Aunque llueve, salgo.</em> (il pleut, c'est un fait) · <em>Aunque llueva, saldré.</em> (même s'il pleut — on ne sait pas encore)</p>
+<h3>Ce qu'on cherche sans savoir s'il existe</h3>
+<p><em>Busco un piso que tenga terraza.</em> (s'il en existe un) · mais <em>Vivo en un piso que tiene terraza.</em> (il existe) · <em>¿Hay alguien que hable francés?</em> · <em>No conozco a nadie que viva aquí.</em></p>`,
+  ex: [
+    ['Cuando ___ tiempo, te llamo. (tener, yo)', 'tenga'],
+    ['Cuando ___ tiempo, voy a la playa. (tener, yo — habitude)', 'tengo'],
+    ['Te espero hasta que ___. (volver, tú)', 'vuelvas'],
+    ['En cuanto ___ algo, te aviso. (saber, yo)', 'sepa'],
+    ['Te lo explico para que lo ___. (entender, tú)', 'entiendas'],
+    ['Vámonos antes de que ___. (llover)', 'llueva'],
+    ['Aunque ___ mañana, iremos a la playa. (llover — on ne sait pas)', 'llueva'],
+    ['Busco un piso que ___ terraza. (tener)', 'tenga'],
+    ['¿Hay alguien que ___ francés? (hablar)', 'hable'],
+    ['Vivo en un piso que ___ mucha luz. (tener)', 'tiene'],
+    ['Cuando ___ a Barcelona, hacía frío.', ['llegue', 'llegué', 'llegaba'], 1],
+  ] },
+
+{ id: 'condicional', icon: '🤔', level: 'B2', title: 'Les hypothèses : si tuviera…, haría…',
+  summary: 'Le subjonctif imparfait et les trois types de « si ».',
+  html: `
+<h3>Trois types de « si »</h3>
+<table class="tbl"><tr><th>Hypothèse</th><th>Structure</th><th>Exemple</th></tr>
+<tr><td>Probable</td><td>si + présent → présent, futur ou impératif</td><td><em>Si llueve, nos quedamos en casa.</em></td></tr>
+<tr><td>Imaginaire</td><td>si + <b>subjonctif imparfait</b> → conditionnel</td><td><em>Si tuviera dinero, viajaría más.</em></td></tr>
+<tr><td>Passé, impossible</td><td>si + <em>hubiera</em> + participe → <em>habría</em> + participe</td><td><em>Si hubiera sabido, habría venido.</em></td></tr></table>
+<p>⚠️ Comme en français, jamais de conditionnel juste après « si » : <em>si tendría</em> ❌ → <em>si tuviera</em> ✅</p>
+<h3>Former le subjonctif imparfait</h3>
+<p>On prend la 3ᵉ personne du pluriel de l'indefinido, on enlève <b>-ron</b> et on ajoute <b>-ra, -ras, -ra, -ramos, -rais, -ran</b> :</p>
+<p><em>hablaron → hablara</em> · <em>comieron → comiera</em> · <em>tuvieron → tuviera</em> · <em>fueron → fuera</em> · <em>pudieron → pudiera</em> · <em>hicieron → hiciera</em> · <em>dijeron → dijera</em></p>
+<p>« Nosotros » prend un accent : <em>tuviéramos</em>, <em>fuéramos</em>, <em>habláramos</em>. Il existe aussi une forme en <b>-se</b> (<em>tuviese</em>, <em>hablase</em>), même sens, plus littéraire. Entraîne-toi dans Conjugaison → « Imperfecto de subjuntivo ».</p>
+<h3>Expressions utiles</h3>
+<p><em>Si yo fuera tú…</em> (si j'étais toi) · <em>Ojalá tuviera más tiempo.</em> (si seulement j'avais…) · <em>Me gustaría que vinieras.</em> (j'aimerais que tu viennes) · <em>Como si nada.</em> (comme si de rien n'était)</p>`,
+  ex: [
+    ['Si ___ dinero, viajaría más. (tener, yo)', 'tuviera|tuviese'],
+    ['Si llueve, nos ___ en casa. (quedar, nosotros)', 'quedamos|quedaremos'],
+    ['Si yo ___ tú, aceptaría el trabajo. (ser)', 'fuera|fuese'],
+    ['Si tuviera tiempo, ___ catalán. (aprender, yo)', 'aprendería'],
+    ['Si ___ más despacio, te entendería. (hablar, tú)', 'hablaras|hablases'],
+    ['Ojalá ___ más tiempo. (tener, nosotros)', 'tuviéramos|tuviésemos'],
+    ['Me gustaría que ___ a mi fiesta. (venir, tú)', 'vinieras|vinieses'],
+    ['Si ___ en Barcelona, iríamos a la playa cada día. (vivir, nosotros)', 'viviéramos|viviésemos'],
+    ['Si pudiera, ___ aquí para siempre. (quedarse, yo)', 'me quedaría'],
+    ['« Si tendría tiempo, iría. » Cette phrase est…', ['correcte', 'incorrecte : si tuviera'], 1],
+    ['Si hubiera sabido, ___ venido. (haber, yo)', 'habría|hubiera'],
+  ] },
+
+{ id: 'indirecto', icon: '🗨️', level: 'B2', title: 'Rapporter ce que quelqu’un a dit',
+  summary: 'Dice que…, me dijo que…, me pidió que… : le discours indirect.',
+  html: `
+<h3>Au présent : presque rien ne change</h3>
+<p><em>« Estoy cansada. »</em> → <em>Dice que está cansada.</em> · <em>« ¿Vienes? »</em> → <em>Pregunta si vienes.</em> · <em>« ¿Dónde vives? »</em> → <em>Pregunta dónde vives.</em></p>
+<h3>Au passé : les temps reculent (comme en français)</h3>
+<table class="tbl"><tr><th>Il a dit : « … »</th><th>Me dijo que…</th></tr>
+<tr><td>présent : <em>Tengo hambre.</em></td><td>imparfait : <em>tenía hambre</em></td></tr>
+<tr><td>passé : <em>He perdido el tren.</em></td><td>plus-que-parfait : <em>había perdido el tren</em></td></tr>
+<tr><td>futur : <em>Vendré mañana.</em></td><td>conditionnel : <em>vendría al día siguiente</em></td></tr>
+<tr><td>impératif : <em>¡Llámame!</em></td><td>subjonctif imparfait : <em>que lo llamara</em></td></tr></table>
+<h3>Ordres et demandes : que + subjonctif</h3>
+<p><em>« Cierra la puerta. »</em> → <em>Me dice que cierre la puerta.</em> (présent) · <em>Me dijo que cerrara la puerta.</em> (passé)</p>
+<h3>Les repères changent aussi</h3>
+<p><em>hoy → ese día</em> · <em>mañana → al día siguiente</em> · <em>ayer → el día anterior</em> · <em>aquí → allí</em> · <em>este → ese</em></p>`,
+  ex: [
+    ['« Estoy cansada » → Dice que ___ cansada.', 'está'],
+    ['« Tengo hambre » → Me dijo que ___ hambre.', 'tenía'],
+    ['« Vendré mañana » → Dijo que ___ al día siguiente.', 'vendría'],
+    ['« He perdido el tren » → Me contó que ___ el tren.', 'había perdido'],
+    ['« ¿Vienes? » → Me pregunta ___ vengo.', 'si'],
+    ['« Cierra la puerta » → Me dice que ___ la puerta.', 'cierre'],
+    ['« Llámame » → Me pidió que lo ___.', 'llamara|llamase'],
+    ['« ¿Dónde vives? » → Me preguntó dónde ___.', 'vivía'],
+    ['Au discours indirect passé, « mañana » devient…', ['al día siguiente', 'el día anterior', 'hoy'], 0],
+    ['« Ayúdame » → Me pidió que la ___. (ayudar)', 'ayudara|ayudase'],
+  ] },
+
 ];
 
 const GRAMMAR_BY_ID = new Map(GRAMMAR.map(g => [g.id, g]));

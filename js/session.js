@@ -147,6 +147,86 @@ function runSession(el, cfg) {
     write(w) { typed(w, false); },
     listen(w) { typed(w, true); },
 
+    /* ---------- Phrases : remettre les mots dans l'ordre ---------- */
+    build(w) {
+      const tokens = w.es.split(/\s+/).map((t, i) => ({ t, i }));
+      let bank = shuffle(tokens);
+      if (bank.every((b, k) => b.i === k)) bank.reverse();   // jamais déjà dans l'ordre
+      const placed = [];
+      let answered = false;
+      frame(`<div class="prompt">
+          <div class="prompt-label">Remets les mots dans l’ordre</div>
+          <div class="prompt-sentence">${esc(w.fr)}</div>
+        </div>
+        <div class="build-answer" id="ba" aria-live="polite"></div>
+        <div class="build-bank" id="bb"></div>`,
+        `<div class="row gap-s"><button class="btn btn-primary btn-lg grow" id="check" disabled>Vérifier <kbd>Entrée</kbd></button><button class="btn btn-ghost btn-lg" id="undo" title="Retirer le dernier mot (touche ⌫)" aria-label="Retirer le dernier mot">↩️</button></div>`);
+      const ba = $('#ba', el), bb = $('#bb', el), check = $('#check', el);
+      const chip = b => `<button type="button" class="word-chip" data-i="${b.i}">${esc(b.t)}</button>`;
+      const draw = () => {
+        ba.innerHTML = placed.map(chip).join('') || '<span class="muted small">Touche les mots dans le bon ordre…</span>';
+        bb.innerHTML = bank.map(chip).join('');
+        check.disabled = bank.length > 0;
+      };
+      const move = (from, to, i) => { const k = from.findIndex(b => b.i === i); if (k >= 0) to.push(...from.splice(k, 1)); draw(); };
+      bb.onclick = e => { const c = e.target.closest('.word-chip'); if (c && !answered) move(bank, placed, +c.dataset.i); };
+      ba.onclick = e => { const c = e.target.closest('.word-chip'); if (c && !answered) move(placed, bank, +c.dataset.i); };
+      const undo = () => { if (placed.length && !answered) { bank.push(placed.pop()); draw(); } };
+      const verify = () => {
+        if (answered || bank.length) return;
+        answered = true;
+        const ok = norm(placed.map(b => b.t).join(' ')) === norm(w.es);
+        ba.classList.add(ok ? 'correct' : 'wrong');
+        record(w, ok, 4, false);
+        Speech.speak(w.es);
+        feedback(ok, ok ? '' : `Bonne réponse : <b>${esc(w.es)}</b> ${sayBtn(w.es, 'es', 'say-sm')}`);
+      };
+      $('#undo', el).onclick = undo;
+      check.onclick = verify;
+      keyFn = e => {
+        if (e.key === 'Enter') { e.preventDefault(); verify(); }
+        else if (e.key === 'Backspace') { e.preventDefault(); undo(); }
+      };
+      draw();
+    },
+
+    /* ---------- Phrases : dictée ---------- */
+    dictee(w) {
+      frame(`<div class="prompt">
+          <div class="prompt-label">Écris la phrase que tu entends</div>
+          <div class="listen-btns"><button type="button" class="btn-round" id="play" title="Écouter">🔊</button><button type="button" class="btn-round soft" id="slow" title="Plus lentement">🐢</button></div>
+        </div>
+        <form id="af" class="answer" autocomplete="off">
+          ${answerInput('id="ans" class="sentence" placeholder="Ta phrase…"')}
+          ${accentBar()}
+          <div class="row gap-s"><button class="btn btn-primary btn-lg grow" type="submit">Vérifier</button><button class="btn btn-ghost btn-lg" type="button" id="skip">Je ne sais pas</button></div>
+        </form>`);
+      const inp = $('#ans', el);
+      const play = rate => Speech.speak(w.es, { rate });
+      $('#play', el).onclick = () => { play(); inp.focus(); };
+      $('#slow', el).onclick = () => { play(0.6); inp.focus(); };
+      later(() => inp.focus(), 60);
+      later(() => play(), 250);
+      const done = given => {
+        $('#af', el).classList.add('locked');
+        $$('#af input, #af button', el).forEach(x => { x.disabled = true; });
+        const res = checkAnswer(given, w.es), diff = wordDiff(given, w.es);
+        const ok = res.ok || diff.ok;
+        record(w, ok, 5, false);
+        Speech.speak(w.es);
+        const parts = [`${ok ? '' : `${diff.hits}/${diff.total} mots justes · `}${diff.html} ${sayBtn(w.es, 'es', 'say-sm')}`];
+        if (ok && res.kind === 'accents') parts.push(answerHint(res));
+        parts.push(`<span class="muted">${esc(w.fr)}</span>`);
+        feedback(ok, parts.join('<br>'));
+      };
+      $('#af', el).onsubmit = e => {
+        e.preventDefault();
+        if (!inp.value.trim()) { inp.focus(); return; }
+        done(inp.value);
+      };
+      $('#skip', el).onclick = () => done('');
+    },
+
     /* ---------- Prononciation (reconnaissance vocale) ---------- */
     speak(w) {
       frame(`<div class="prompt">
@@ -245,7 +325,7 @@ function runSession(el, cfg) {
         <div><b>+${xpEarned}</b><span>XP gagnés</span></div>
         <div><b>${Store.todayXp()}/${Store.settings.goal}</b><span>objectif du jour</span></div>
       </div>
-      ${ms.length ? `<div class="card word-list left"><h3>À retravailler</h3>${ms.map(w => wordRow(w)).join('')}</div>` : ''}`,
+      ${ms.length ? `<div class="card word-list left"><h3>À retravailler</h3>${ms.map(w => wordRow(w, { dot: !w.sentence })).join('')}</div>` : ''}`,
       `<button class="btn btn-primary btn-lg" id="again">Recommencer</button><a class="btn btn-ghost btn-lg" href="${back}">Retour</a>`);
     $('#again', el).onclick = () => route();
     keyFn = e => { if (e.key === 'Enter') { e.preventDefault(); route(); } };

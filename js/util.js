@@ -108,6 +108,36 @@ function speechMatches(alternatives, expected) {
   });
 }
 
+/** Découpe un texte en phrases (pour les lire une à une : les longues lectures se coupent sur certains navigateurs). */
+const splitSentences = t => (String(t).match(/[^.!?…]+(?:[.!?…]+[»"]?|$)/g) || []).map(s => s.trim()).filter(Boolean);
+
+/**
+ * Compare une phrase tapée à la phrase attendue, mot à mot (accents et ponctuation ignorés).
+ * html : la phrase attendue, mots manqués surlignés ; ok : tous les mots, et rien de plus.
+ */
+function wordDiff(input, expected) {
+  const shown = String(expected).split(/\s+/).filter(Boolean);
+  const want = [];   // [mot replié, index du mot affiché]
+  shown.forEach((w, i) => fold(w).split(' ').filter(Boolean).forEach(k => want.push([k, i])));
+  const got = fold(input).split(' ').filter(Boolean);
+  // Plus longue sous-suite commune entre les mots attendus et les mots tapés
+  const m = want.length, n = got.length;
+  const L = Array.from({ length: m + 1 }, () => new Array(n + 1).fill(0));
+  for (let i = m - 1; i >= 0; i--) {
+    for (let j = n - 1; j >= 0; j--) L[i][j] = want[i][0] === got[j] ? L[i + 1][j + 1] + 1 : Math.max(L[i + 1][j], L[i][j + 1]);
+  }
+  const found = new Set();
+  for (let i = 0, j = 0; i < m && j < n;) {
+    if (want[i][0] === got[j]) { found.add(i); i++; j++; } else if (L[i + 1][j] >= L[i][j + 1]) i++; else j++;
+  }
+  const missed = new Set(want.filter((_, k) => !found.has(k)).map(([, i]) => i));
+  return {
+    html: shown.map((w, i) => (missed.has(i) ? `<mark class="miss">${esc(w)}</mark>` : esc(w))).join(' '),
+    hits: found.size, total: m,
+    ok: found.size === m && n === m,
+  };
+}
+
 /** Deux mots de vocabulaire ont-ils un sens proche ? (même espagnol, ou un mot commun dans la traduction) */
 const glossWords = s => new Set(fold(String(s).replace(OPTIONAL, ' ')).split(/[\s/']+/).filter(t => t.length >= 4));
 function closeMeaning(a, b) {

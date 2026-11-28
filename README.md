@@ -22,13 +22,16 @@ de la barre d'adresse (ou *Réglages → Installer l'application* dans l'app).
 | Section | Contenu |
 |---|---|
 | 🏠 **Accueil** | Compte à rebours avant le départ, série de jours, objectif quotidien, révisions du jour, phrase du jour et astuce culturelle |
-| 📚 **Vocabulaire** | ~970 mots et expressions en 26 thèmes de la vie à Barcelone (logement, bar, métro, démarches NIE / empadronamiento, santé, espagnol familier, faux amis, catalan de survie…) avec recherche |
+| 📚 **Vocabulaire** | ~1 190 mots et expressions en 34 thèmes de la vie à Barcelone (logement, bar, métro, démarches NIE, santé, espagnol familier, faux amis, catalan de survie… et pour aller plus loin : donner son avis, fêtes et traditions, escapades, relations, expressions idiomatiques, actualité, cuisine, travail) avec recherche |
 | 🃏 **Cartes mémoire** | Répétition espacée : les mots reviennent juste avant que tu les oublies |
 | ✅ ✍️ 🎧 🎤 | QCM, écriture, dictée et prononciation pour chaque thème |
-| 📖 **Grammaire** | 22 leçons courtes (A1 → B1) avec exercices corrigés |
-| 🔁 **Conjugaison** | 56 verbes × 8 temps (avec *vosotros*), tableaux et entraînement ciblé |
-| 💬 **Dialogues** | 18 situations réelles (aéroport, bar, menu du jour, colocation, carte SIM, coiffeur, réservation au téléphone, soirée, mairie, banque, médecin…) à écouter, avec jeu de rôle et quiz |
-| 🗓️ **Mon plan** | Parcours de 8 semaines jusqu'au départ (~20-30 min/jour) |
+| 📖 **Grammaire** | 31 leçons courtes (A1 → B2) avec exercices corrigés : des bases jusqu'au subjonctif, aux hypothèses (*si tuviera…*) et au discours indirect |
+| 🔁 **Conjugaison** | 56 verbes × 10 temps (avec *vosotros*, plus-que-parfait et subjonctif imparfait), tableaux et entraînement ciblé |
+| 💬 **Dialogues** | 24 situations réelles (aéroport, bar, menu du jour, colocation, carte SIM, coiffeur, mairie, banque, médecin, entretien d'embauche, calçotada, Sant Jordi, état des lieux de fin de séjour, au revoir…) à écouter, avec jeu de rôle et quiz |
+| 🧩 **Phrases** | Remettre les mots d'une phrase dans l'ordre, ou l'écrire sous la dictée (phrases des dialogues et des exemples) |
+| 📰 **Lectures** | 8 textes (A2 → B2) sur Barcelone : quartiers, horaires, catalan, castells, Gaudí, Sant Jordi, logement, Sant Joan. Lecture phrase par phrase, traduction, vocabulaire et quiz |
+| 🎯 **Missions** | 36 défis à relever sur place (commander, téléphoner, débattre…), avec une mission du jour une fois arrivé |
+| 🗓️ **Mon plan** | 8 semaines avant le départ, puis 6 mois à Barcelone pour passer du B1 au B2 (~20-30 min/jour) |
 | 📈 **Progrès** | XP des 4 dernières semaines, état de tes mots, révisions à venir, et les mots qui te résistent (à retravailler en un clic) |
 
 ## Au clavier (ordinateur)
@@ -37,7 +40,7 @@ Appuie sur `?` dans l'app pour voir tous les raccourcis. Les principaux :
 
 | Touche | Action |
 |---|---|
-| `Alt` + `1` … `8` | Aller à une rubrique du menu |
+| `Alt` + `1` … `9`, `0` | Aller à une rubrique du menu |
 | `/` | Chercher un mot |
 | `Espace` / `Entrée` | Retourner la carte, valider, continuer |
 | `1` … `4` | Noter une carte, choisir une réponse (marche aussi sans Maj en AZERTY) |
