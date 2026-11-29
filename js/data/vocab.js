@@ -3,9 +3,16 @@
    Une ligne = « espagnol | français | exemple (facultatif) | traduction de l'exemple »
    « a / b » côté espagnol = deux réponses acceptées ; « (x) » = partie facultative. */
 
+/** Phrase complète (« ¿cómo te llamas? », « estoy aprendiendo español ») plutôt qu'un mot ou une courte
+    expression (« el billete », « por favor ») : 3 mots ou plus sans l'article, ou une question / exclamation. */
+function isPhrase(es) {
+  const n = norm(es.split(ALT_SEP)[0].replace(OPTIONAL, ' ')).replace(ARTICLES, '').split(' ').filter(Boolean).length;
+  return n >= 3 || (n >= 2 && /[¿?¡!]/.test(es));
+}
+
 function V(id, icon, title, level, raw, extra = {}) {
   const lang = extra.lang || 'es';
-  const words = parseRows(raw).map(([es, fr, ex, exFr]) => ({ id: `${id}::${es}`, theme: id, es, fr, ex, exFr, lang }));
+  const words = parseRows(raw).map(([es, fr, ex, exFr]) => ({ id: `${id}::${es}`, theme: id, es, fr, ex, exFr, lang, phrase: isPhrase(es) }));
   return { id, icon, title, level, words, ...extra };
 }
 

@@ -58,6 +58,8 @@ const Vocab = {
       .map(([id]) => id);
   },
   newWords(theme) { return theme.words.filter(w => SRS.isNew(w.id)); },
+  /** Les mots (part = 'mots') ou les phrases complètes (part = 'phrases') d'une liste. */
+  part(words, part) { return words.filter(w => w.phrase === (part === 'phrases')); },
   /** seen : mots appris en cartes mémoire (done : tous) ; r / p : mots dont la dernière réponse était juste
       en reconnaissance (comprendre) / en restitution (écrire, dire). */
   count(words) {

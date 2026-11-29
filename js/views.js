@@ -15,17 +15,20 @@ const Plan = {
     const dep = this.dep(), start = Math.min(keyToIndex(Store.planStart()), dep - PLAN.length);
     return Array.from({ length: PLAN.length + 1 }, (_, i) => start + Math.round(i * (dep - start) / PLAN.length));
   },
-  /** Étape en cours : avant le départ (phase 1), puis un mois sur place (phase 2). */
+  /** Étape en cours : celle du calendrier (une étape avant le départ, puis un mois sur place).
+      Quand elle est terminée, on passe à la suivante, même en avance (ahead) — jusqu'au plan sur place. */
   current() {
-    const today = dayIndex(), dep = this.dep();
+    const today = dayIndex(), dep = this.dep(), blocks = [...PLAN, ...PLAN2];
+    let k;
     if (today < dep) {
       const steps = this.steps();
-      let i = 0;
-      while (i < PLAN.length - 1 && steps[i + 1] <= today) i++;
-      return { phase: 1, i, block: PLAN[i] };
-    }
-    const i = Math.min(PLAN2.length - 1, Math.floor((today - dep) / MONTH));
-    return { phase: 2, i, block: PLAN2[i] };
+      k = 0;
+      while (k < PLAN.length - 1 && steps[k + 1] <= today) k++;
+    } else k = PLAN.length + Math.min(PLAN2.length - 1, Math.floor((today - dep) / MONTH));
+    const onDate = k;
+    while (k < blocks.length - 1 && this.items(blocks[k]).every(it => it.done)) k++;
+    const phase = k < PLAN.length ? 1 : 2;
+    return { phase, i: phase === 1 ? k : k - PLAN.length, block: blocks[k], ahead: k > onDate };
   },
   monthStart(i) { return this.dep() + Math.round(i * MONTH); },
   /** Rythme pour découvrir avant le départ tous les mots du plan d'avant le départ (null une fois parti). */
@@ -57,7 +60,7 @@ function planItemRow(it) {
   let icon, label, kind, href, extra = '';
   if (it.type === 'vocab') {
     const t = Vocab.theme(it.id), s = Vocab.stats(t);
-    [icon, label, kind, href, extra] = [t.icon, t.title, 'Vocabulaire', `#/vocab/${t.id}`, `${s.seen}/${s.total} mots`];
+    [icon, label, kind, href, extra] = [t.icon, t.title, 'Vocabulaire', `#/vocab/${t.id}`, `${s.seen}/${s.total} vus`];
   } else if (it.type === 'grammar') {
     const g = GRAMMAR_BY_ID.get(it.id), sc = Store.state.lessons[g.id];
     [icon, label, kind, href, extra] = [g.icon, g.title, 'Grammaire', `#/grammar/${g.id}`, sc != null ? `${sc} %` : ''];
@@ -95,14 +98,19 @@ function wordRow(w, { dot = true, theme = false } = {}) {
   </div>`;
 }
 /** Carte cliquable des grilles (thèmes, dialogues). */
-function cardLink({ href, icon, title, level, meta, done = false, progress = null }) {
+function cardLink({ href, icon, title, level, meta, done = false, progress = null, extra = '' }) {
   return `<a class="theme-card ${done ? 'done' : ''}" href="${href}">
     <div class="theme-icon">${icon}</div>
     <div class="theme-body">
       <div class="theme-title">${esc(title)}</div>
       <div class="theme-meta">${levelBadge(level)}<span class="muted small">${meta}</span></div>
-      ${progress != null ? progressBar(progress) : ''}
+      ${progress != null ? progressBar(progress) : ''}${extra}
     </div></a>`;
+}
+/** Barres compréhension (reconnaître, en bleu) et expression (restituer, en violet) d'un thème. */
+function skillBars(s) {
+  const row = (icon, label, n, cls) => `<span title="${label}">${icon}</span>${progressBar(n / s.total, `bar-xs ${cls}`)}<small title="${label}">${n}</small>`;
+  return `<div class="skill-bars">${row('👁️', 'Compréhension : mots reconnus', s.r, 'bar-r')}${row('🗣️', 'Expression : mots restitués', s.p, 'bar-p')}</div>`;
 }
 /* Filtre par niveau des grilles (vocabulaire, dialogues) : le choix est gardé pendant la visite */
 const levelPick = {};
@@ -241,7 +249,7 @@ Views.home = el => {
 
   <section class="card">
     <div class="row-between wrap gap-s"><h2>${cur.phase === 1 ? `🗓️ Étape ${cur.i + 1}/${PLAN.length}` : `☀️ Mois ${cur.i + 1} à Barcelone`} · ${esc(week.title)}</h2><a href="#/plan" class="link">Tout le plan →</a></div>
-    <p class="muted">${week.goal}</p>
+    <p class="muted">${cur.ahead ? '<span class="badge badge-ahead">🚀 en avance</span> ' : ''}${week.goal}</p>
     ${progressBar(Plan.progress(items))}
     <div class="todo-list">${pending.length ? pending.map(planItemRow).join('')
       : `<p class="center">✅ ${cur.phase === 1 ? 'Étape terminée' : 'Mois terminé'}, bravo ! Avance dans le plan, révise ou relève une mission.</p>`}</div>
@@ -290,10 +298,11 @@ Views.vocab = el => {
   <div class="search"><input id="q" type="search" placeholder="🔎 Chercher un mot en français ou en espagnol…" autocomplete="off"></div>
   <div id="results"></div>
   <div id="browse">${levelChips('vocab', VOCAB)}
+  <div class="legend muted small"><span><i class="bar-key"></i> vus en cartes mémoire</span><span><i class="bar-key bar-r"></i> 👁️ compréhension (reconnaître)</span><span><i class="bar-key bar-p"></i> 🗣️ expression (restituer)</span></div>
   <div class="theme-grid" id="grid">${VOCAB.map(t => {
     const s = Vocab.stats(t);
     return cardLink({ href: `#/vocab/${t.id}`, icon: t.icon, title: t.title, level: t.level, done: s.done,
-      meta: `${s.seen}/${s.total} mots${s.r || s.p ? ` · <span title="reconnus">👁️ ${s.r}</span> · <span title="restitués">🗣️ ${s.p}</span>` : ''}`, progress: s.seen / s.total });
+      meta: `${s.seen}/${s.total} vus`, progress: s.seen / s.total, extra: skillBars(s) });
   }).join('')}</div></div>`;
   const q = $('#q', el), res = $('#results', el), grid = $('#browse', el);
   bindLevelChips(el, 'vocab', VOCAB, $('#grid', el));
@@ -310,44 +319,66 @@ Views.vocab = el => {
   });
 };
 
+/* Un thème se travaille en deux parties : les mots (et courtes expressions), puis les phrases complètes.
+   Le choix est gardé pendant la visite. */
+let themePart = 'mots';
+const plural = (n, word) => `${n} ${word}${n > 1 ? 's' : ''}`;
+/** Clé du meilleur score de dictée d'un thème : ses mots, ou ses phrases. */
+const dicteeKey = (t, phrases) => (phrases ? `${t.id}:phrases` : t.id);
+
 Views.theme = (el, id) => {
   const t = Vocab.theme(id);
   if (!t) return Views.notFound(el);
   const s = Vocab.stats(t);
   const due = Vocab.dueIds(id).length;
   const lang = t.words[0].lang;
-  const dict = Store.state.dictee[t.id];
-  const mode = (m, icon, title, sub, cls = '') => `<a class="mode-card ${cls}" href="#/study/${m}/${t.id}"><span class="mode-icon">${icon}</span><span><b>${title}</b><br><span class="muted small">${sub}</span></span></a>`;
+  const nWords = Vocab.part(t.words, 'mots').length, nPhrases = t.words.length - nWords;
+  // Partie affichée : celle choisie, sauf si le thème n'en a pas (que des phrases, ou aucune)
+  const part = !nPhrases ? 'mots' : !nWords ? 'phrases' : themePart, isPh = part === 'phrases';
+  const words = Vocab.part(t.words, part), ps = Vocab.count(words);
+  const the = isPh ? 'la phrase' : 'le mot';
+  const dict = Store.state.dictee[dicteeKey(t, isPh)];
+  const mode = (m, icon, title, sub, cls = '') => `<a class="mode-card ${cls}" href="#/study/${m}/${t.id}${m !== 'flash' && isPh ? '?phrases' : ''}"><span class="mode-icon">${icon}</span><span><b>${title}</b><br><span class="muted small">${sub}</span></span></a>`;
   const newCount = Math.min(Vocab.newWords(t).length, Store.newQuota());
-  const skill = (icon, title, sub, n, modes) => `<section class="card skill-card">
-      <div class="row-between gap-s"><h2>${icon} ${title}</h2><span class="skill-count">${n}<small> / ${s.total}</small></span></div>
-      ${progressBar(n / s.total, 'bar-xs')}
+  const skill = (icon, title, sub, n, modes, cls) => `<section class="card skill-card">
+      <div class="row-between gap-s"><h2>${icon} ${title}</h2><span class="skill-count">${n}<small> / ${ps.total}</small></span></div>
+      ${progressBar(n / ps.total, `bar-xs ${cls}`)}
       <p class="muted small">${sub}</p>
       <div class="mode-grid">${modes.join('')}</div>
     </section>`;
+  const partChip = (p, icon, label, n) => `<button class="chip ${p === part ? 'on' : ''}" type="button" data-part="${p}">${icon} ${label} <small>${n}</small></button>`;
 
   el.innerHTML = `
   <a class="back" href="#/vocab">← Vocabulaire</a>
-  ${pageHead(t.icon, esc(t.title), t.note || `${s.total} mots · ${s.seen} vus · ${s.mastered} maîtrisés`, levelBadge(t.level))}
+  ${pageHead(t.icon, esc(t.title), t.note || `${[nWords && plural(nWords, 'mot'), nPhrases && plural(nPhrases, 'phrase')].filter(Boolean).join(' et ')} · ${s.seen} vus · ${s.mastered} maîtrisés`, levelBadge(t.level))}
   ${progressBar(s.seen / s.total, 'bar-lg')}
-  ${mode('flash', '🃏', 'Cartes mémoire', `${newCount} nouveau${newCount > 1 ? 'x' : ''} · ${due} à revoir — pour apprendre et réviser, dans les deux sens`, 'main')}
+  ${mode('flash', '🃏', 'Cartes mémoire', `${newCount} nouveau${newCount > 1 ? 'x' : ''} · ${due} à revoir — mots et phrases, pour apprendre et réviser dans les deux sens`, 'main')}
+  ${nWords && nPhrases ? `<div class="chip-row level-chips" id="parts">${partChip('mots', '📚', 'Mots', nWords)}${partChip('phrases', '💬', 'Phrases', nPhrases)}</div>` : ''}
   <div class="skill-grid">
-    ${skill('👁️', 'Reconnaître', 'Comprendre un mot que tu lis ou que tu entends.', s.r, [
+    ${skill('👁️', 'Reconnaître', `Comprendre ${isPh ? 'une phrase' : 'un mot'} que tu lis ou que tu entends.`, ps.r, [
       mode('qcm', '✅', 'QCM', 'Choisis la bonne traduction'),
-      mode('listen', '🎧', 'Dictée', dict != null ? `Meilleur score : <b>${dict} %</b>` : 'Écris ce que tu entends'),
-    ])}
-    ${skill('🗣️', 'Restituer', `Retrouver le mot ${langName(lang)} tout seul, à l’écrit et à l’oral.`, s.p, [
-      mode('write', '✍️', 'Écriture', `Écris le mot en ${langName(lang)}`),
-      ...(Speech.canListen ? [mode('speak', '🎤', 'Prononciation', 'Dis le mot à voix haute')] : []),
-    ])}
+      mode('listen', '🎧', 'Dictée', dict != null ? `Meilleur score : <b>${dict} %</b>` : `Écris ${the} que tu entends`),
+    ], 'bar-r')}
+    ${skill('🗣️', 'Restituer', isPh ? 'Écrire et dire la phrase en entier, à partir du français.' : `Retrouver le mot ${langName(lang)} tout seul, à l’écrit et à l’oral.`, ps.p, [
+      mode('write', '✍️', 'Écriture', `Écris ${the} en ${langName(lang)}`),
+      ...(Speech.canListen ? [mode('speak', '🎤', 'Prononciation', `Dis ${the} à voix haute`)] : []),
+    ], 'bar-p')}
   </div>
-  <p class="muted small">Un mot compte comme reconnu ou restitué quand ta dernière réponse était juste. Les cartes mémoire comptent aussi : espagnol → français pour reconnaître, français → espagnol pour restituer.</p>
-  <div class="row-between"><h2>Liste des mots</h2><button class="btn btn-ghost btn-sm" id="playall">▶ Tout écouter</button></div>
+  <p class="muted small">${isPh ? 'Une phrase' : 'Un mot'} compte comme reconnu${isPh ? 'e' : ''} ou restitué${isPh ? 'e' : ''} quand ta dernière réponse était juste. Les cartes mémoire comptent aussi : espagnol → français pour reconnaître, français → espagnol pour restituer.</p>
+  <div class="row-between"><h2>Liste des ${isPh ? 'phrases' : 'mots'}</h2><button class="btn btn-ghost btn-sm" id="playall">▶ Tout écouter</button></div>
   <div class="legend muted small"><span><i class="dot dot-new"></i> nouveau</span><span><i class="dot dot-learning"></i> en cours</span><span><i class="dot dot-due"></i> à revoir</span><span><i class="dot dot-mastered"></i> maîtrisé</span></div>
-  <div class="card word-list">${t.words.map(w => wordRow(w)).join('')}</div>`;
+  <div class="card word-list">${words.map(w => wordRow(w)).join('')}</div>`;
 
+  const chips = $('#parts', el);
+  if (chips) chips.onclick = e => {
+    const c = e.target.closest('[data-part]');
+    if (!c || c.dataset.part === part) return;
+    themePart = c.dataset.part;
+    Speech.stop();
+    Views.theme(el, id);
+  };
   playButton($('#playall', el), '▶ Tout écouter', () => ({
-    items: t.words.map(w => ({ text: w.es, lang: w.lang })),
+    items: words.map(w => ({ text: w.es, lang: w.lang })),
     nodes: $$('.word-row', el),
   }));
 };
@@ -360,7 +391,8 @@ Views.study = (el, mode, id, query) => {
   if (!special && !theme) return Views.notFound(el);
   const back = { review: '#/', hard: '#/progress' }[id] || `#/vocab/${id}`;
   const moreHref = theme && `#/study/flash/${theme.id}?more`;   // nouveaux mots au-delà de la limite du jour
-  let items;
+  const isPh = query.has('phrases');
+  let items, pool = theme ? theme.words : ALL_WORDS;
 
   if (id === 'hard') {
     items = shuffle(Vocab.hard(15));
@@ -387,11 +419,13 @@ Views.study = (el, mode, id, query) => {
     const seen = ALL_WORDS.filter(w => !SRS.isNew(w.id));
     items = sample(seen.length >= 4 ? seen : Vocab.theme('bases').words, 15);
   } else {
-    // QCM, écrire, écouter, dire : d'abord les mots déjà appris (au QCM, un mot jamais vu se devine au hasard)
-    const seen = theme.words.filter(w => !SRS.isNew(w.id));
-    items = [...shuffle(seen), ...shuffle(Vocab.newWords(theme))].slice(0, 12);
+    // QCM, écrire, écouter, dire : les mots ou les phrases du thème (« ?phrases »),
+    // d'abord ceux déjà appris (au QCM, un mot jamais vu se devine au hasard)
+    const part = Vocab.part(theme.words, isPh ? 'phrases' : 'mots');
+    pool = part.length ? part : theme.words;
+    items = [...shuffle(pool.filter(w => !SRS.isNew(w.id))), ...shuffle(pool.filter(w => SRS.isNew(w.id)))].slice(0, 12);
   }
-  runSession(el, { mode, items, back, theme, moreHref, pool: theme ? theme.words : ALL_WORDS });
+  runSession(el, { mode, items, back, theme, moreHref, pool, scoreKey: theme && dicteeKey(theme, isPh) });
 };
 
 /* ================= GRAMMAIRE ================= */
@@ -894,7 +928,7 @@ Views.plan = el => {
     const dates = to > from ? `${formatDay(from)} → ${formatDay(to)}` : formatDay(from);
     return `<section class="card week ${now ? 'current' : ''} ${p === 1 ? 'complete' : ''}">
       <div class="row-between wrap gap-s"><h2><span class="week-num">${num}</span> ${esc(w.title)} ${p === 1 ? '✅' : ''}</h2>
-      <span class="muted small">${now ? `<b class="now">${phase === 1 ? 'en cours' : 'ce mois-ci'}</b> · ` : ''}${dates}${phase === 1 ? ` (${spanLabel(to - from + 1)})` : ''}</span></div>
+      <span class="muted small">${now ? `<b class="now">${cur.ahead ? 'en avance 🚀' : phase === 1 ? 'en cours' : 'ce mois-ci'}</b> · ` : ''}${dates}${phase === 1 ? ` (${spanLabel(to - from + 1)})` : ''}</span></div>
       <p class="muted">${w.goal}</p>${progressBar(p)}
       <div class="todo-list">${items.map(planItemRow).join('')}</div></section>`;
   };
@@ -947,10 +981,14 @@ Views.progress = el => {
   const missions = MISSION_LIST.filter(m => s.missions[m.id]).length;
   const hard = Vocab.hard(12);
   const dayLabel = d => (d === 0 ? 'auj.' : d === 1 ? 'dem.' : formatDay(today + d, { weekday: 'short' }));
-  const sum = Vocab.summary(), N = sum.total;
-  // Meilleurs scores de dictée : thèmes de vocabulaire, puis phrases de tous les dialogues, puis de chaque dialogue
+  // Reconnaître / restituer, pour les mots et pour les phrases
+  const kinds = [['📚 Mots', 'mots'], ['💬 Phrases', 'phrases']].map(([label, p]) => [label, Vocab.count(Vocab.part(ALL_WORDS, p))]);
+  // Meilleurs scores de dictée : mots et phrases de chaque thème, puis phrases de tous les dialogues, puis de chaque dialogue
   const dictRows = [
-    ...VOCAB.map(t => [`${t.icon} ${esc(t.title)}`, s.dictee[t.id], `#/vocab/${t.id}`]),
+    ...VOCAB.flatMap(t => [
+      [`${t.icon} ${esc(t.title)}`, s.dictee[dicteeKey(t, false)], `#/vocab/${t.id}`],
+      [`${t.icon} ${esc(t.title)} · phrases`, s.dictee[dicteeKey(t, true)], `#/vocab/${t.id}`],
+    ]),
     ['🧩 Phrases de tous les dialogues', s.dictee[phraseKey('all')], '#/dialogues'],
     ...DIALOGUES.map(d => [`${d.icon} Phrases · ${esc(d.title)}`, s.dictee[phraseKey(d.id)], `#/dialogues/${d.id}`]),
   ].filter(r => r[1] != null);
@@ -978,8 +1016,9 @@ Views.progress = el => {
       <h2>📚 Tes ${ALL_WORDS.length} mots</h2>
       <div class="stack" role="img" aria-label="Répartition des mots par état">${order.map(k => (counts[k] ? `<span class="dot-${k}" style="flex:${counts[k]}" title="${STATUS_LABEL[k]} : ${counts[k]}"></span>` : '')).join('')}</div>
       <div class="legend muted small">${order.map(k => `<span><i class="dot dot-${k}"></i> ${STATUS_LABEL[k].toLowerCase()} : <b>${counts[k]}</b></span>`).join('')}</div>
-      <div class="kv"><span>👁️ Mots reconnus <small class="muted">(lire, entendre)</small></span><b>${sum.r} / ${N}</b></div>${progressBar(sum.r / N, 'bar-xs')}
-      <div class="kv"><span>🗣️ Mots restitués <small class="muted">(écrire, dire)</small></span><b>${sum.p} / ${N}</b></div>${progressBar(sum.p / N, 'bar-xs')}
+      <table class="tbl skill-tbl"><thead><tr><th></th><th>👁️ Reconnus</th><th>🗣️ Restitués</th></tr></thead>
+        <tbody>${kinds.map(([label, c]) => `<tr><td>${label}</td><td><b>${c.r}</b> / ${c.total}</td><td><b>${c.p}</b> / ${c.total}</td></tr>`).join('')}</tbody></table>
+      <p class="muted small">Reconnaître : lire et entendre (QCM, dictée). Restituer : écrire et dire (écriture, prononciation).</p>
       <div class="kv"><span>📖 Leçons validées</span><b>${lessons} / ${GRAMMAR.length}</b></div>${progressBar(lessons / GRAMMAR.length, 'bar-xs')}
       <div class="kv"><span>💬 Dialogues terminés</span><b>${dials} / ${DIALOGUES.length}</b></div>${progressBar(dials / DIALOGUES.length, 'bar-xs')}
       <div class="kv"><span>📰 Lectures lues</span><b>${reads} / ${READINGS.length}</b></div>${progressBar(reads / READINGS.length, 'bar-xs')}

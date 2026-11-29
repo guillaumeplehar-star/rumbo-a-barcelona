@@ -267,14 +267,15 @@ function runSession(el, cfg) {
 
   /* ---------- Écriture & dictée ---------- */
   function typed(w, listen) {
+    // Une phrase complète s'écrit dans un champ large et se corrige mot à mot (voir done)
     frame(`<div class="prompt">
         ${listen
-          ? `<div class="prompt-label">Écris ce que tu entends</div>
+          ? `<div class="prompt-label">Écris ${w.phrase ? 'la phrase' : 'ce'} que tu entends</div>
              <div class="listen-btns"><button type="button" class="btn-round" id="play" title="Écouter">🔊</button><button type="button" class="btn-round soft" id="slow" title="Plus lentement">🐢</button></div>`
-          : `<div class="prompt-label">Traduis en ${langName(w.lang)}</div><div class="prompt-word fr">${esc(w.fr)}</div>`}
+          : `<div class="prompt-label">Traduis en ${langName(w.lang)}</div><div class="prompt-${w.phrase ? 'sentence' : 'word fr'}">${esc(w.fr)}</div>`}
       </div>
       <form id="af" class="answer" autocomplete="off">
-        ${answerInput('id="ans" placeholder="Ta réponse…"', w.lang)}
+        ${answerInput(w.phrase ? 'id="ans" class="sentence" placeholder="Ta phrase…"' : 'id="ans" placeholder="Ta réponse…"', w.lang)}
         ${accentBar(w.lang)}
         <div class="row gap-s"><button class="btn btn-primary btn-lg grow" type="submit">Vérifier</button><button class="btn btn-ghost btn-lg" type="button" id="skip">Je ne sais pas</button></div>
       </form>`);
@@ -292,24 +293,29 @@ function runSession(el, cfg) {
       $('#af', el).classList.add('locked');
       $$('#af input, #af button', el).forEach(x => { x.disabled = true; });
       const card = SRS.get(w.id), before = card && { ...card };
-      record(w, res.ok, 4);
+      // Phrase : mots oubliés surlignés, et une part des points (score de dictée) si elle est en partie juste
+      const diff = w.phrase && given ? wordDiff(given, w.es.split(ALT_SEP)[0].replace(/[()]/g, '')) : null;
+      const ok = res.ok || !!(diff && diff.ok);
+      const share = !ok && diff ? diff.score : 0;
+      partial += share;
+      record(w, ok, 4);
       const hint = answerHint(res);
       const parts = [];
-      if (res.ok && hint) parts.push(`${hint} : <b>${esc(w.es)}</b>`);
-      if (!res.ok) {
-        parts.push(`Réponse : <b>${esc(w.es)}</b>`);
+      if (ok && hint) parts.push(`${hint} : <b>${esc(w.es)}</b>`);
+      if (!ok) {
+        parts.push(diff ? `${diff.hits}/${diff.total} mots justes · ${diff.html}` : `Réponse : <b>${esc(w.es)}</b>`);
         if (given) parts.push(`<span class="muted">Ta réponse : ${esc(given)}</span>${hint ? ` — ${hint}` : ''}`);
       }
       if (listen) parts.push(`<span class="muted">${esc(w.es)} = ${esc(w.fr)}</span>`);
       Speech.speak(w.es, { lang: w.lang });
-      const override = !res.ok && given ? `<button class="btn btn-ghost btn-sm" id="override">J’avais bon</button>` : '';
-      feedback(res.ok, parts.join('<br>'), override);
+      const override = !ok && given ? `<button class="btn btn-ghost btn-sm" id="override">J’avais bon</button>` : '';
+      feedback(ok, parts.join('<br>'), override);
       if (override) {
         $('#override', el).onclick = () => {
           // Annule l'erreur comptée par record(), puis compte la réponse comme juste
           if (card) { Object.assign(card, before, { t: Date.now() }); Store.save(); }
           Store.markSkill(w.id, SKILL, true);
-          correct++; gain(4); mistakes.delete(w.id); next();
+          correct++; partial -= share; gain(4); mistakes.delete(w.id); next();
         };
       }
     };
@@ -329,11 +335,10 @@ function runSession(el, cfg) {
     const ms = [...mistakes.values()];
     let scoreTile = '';
     if (isDictee) {
-      // On garde le meilleur score du thème, ou des phrases (pas des révisions mélangées)
-      const key = cfg.scoreKey || (cfg.theme && cfg.theme.id);
+      // On garde le meilleur score des mots ou des phrases d'un thème, ou d'un dialogue (pas des révisions mélangées)
       let note = 'score de dictée';
-      if (key) {
-        const prev = Store.saveBest('dictee', key, pct);
+      if (cfg.scoreKey) {
+        const prev = Store.saveBest('dictee', cfg.scoreKey, pct);
         if (prev == null) note = 'premier score';
         else note = pct > prev ? `record ! (avant : ${prev} %)` : `meilleur : ${prev} %`;
       }
