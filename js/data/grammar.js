@@ -116,6 +116,41 @@ const GRAMMAR = [
     ['Ellas ___ música. (escuchar)', 'escuchan'],
   ] },
 
+{ id: 'usted', icon: '🤝', level: 'A1', title: 'Tu ou vous ? tú, usted, vosotros, ustedes',
+  summary: 'Qui tutoyer, qui vouvoyer, et comment conjuguer « usted ».',
+  html: `
+<p>L'espagnol a <b>quatre façons</b> de dire « tu » ou « vous » :</p>
+<table class="tbl"><tr><th></th><th>Familier</th><th>Poli</th></tr>
+<tr><td>une personne</td><td><em>tú</em></td><td><em>usted</em></td></tr>
+<tr><td>plusieurs personnes</td><td><em>vosotros, vosotras</em></td><td><em>ustedes</em></td></tr></table>
+<h3>Usted se conjugue comme « él / ella »</h3>
+<p><b>Usted</b> vient de « vuestra merced » (votre grâce) : on parle à la personne comme à une 3ᵉ personne. Et <b>ustedes</b> se conjugue comme « ellos ».</p>
+<ul>
+<li><em>¿Cómo estás?</em> (tú) → <em>¿Cómo está usted?</em></li>
+<li><em>¿Tienes hora?</em> → <em>¿Tiene hora?</em></li>
+<li><em>¿Sois de aquí?</em> (vosotros) → <em>¿Son de aquí?</em> (ustedes)</li>
+</ul>
+<p>Les possessifs et les pronoms suivent : <em>su pasaporte</em> (votre passeport), <em>le</em> (vous, COI) : <em>¿Le puedo ayudar?</em> · <em>¿Le importa esperar un momento?</em></p>
+<h3>Qui vouvoyer en Espagne ?</h3>
+<ul>
+<li>Le <b>tú</b> est la norme : collègues, serveurs, vendeurs, voisins de ton âge, et souvent même ton chef.</li>
+<li>Le <b>usted</b> se garde pour les personnes âgées, l'administration, parfois le médecin, et les situations très formelles.</li>
+<li>Dans le doute, commence par <em>usted</em> : on te dira vite <em>¡Tutéame, por favor!</em> (tutoie-moi).</li>
+</ul>
+<div class="tip">💡 En Amérique latine, <em>ustedes</em> remplace <em>vosotros</em>, même entre amis. En Espagne, à des amis, on dit <em>vosotros</em> : <em>¿Venís esta noche?</em></div>`,
+  ex: [
+    ['¿Cómo ___ usted? (estar)', 'está'],
+    ['¿___ hora? (usted, tener)', 'Tiene'],
+    ['Perdone, ¿___ inglés? (usted, hablar)', 'habla'],
+    ['¿De dónde ___ ustedes? (ser)', 'son'],
+    ['¿___ esta noche? (vosotros, venir)', 'Venís'],
+    ['¿Me deja ___ pasaporte, por favor? (votre)', 'su'],
+    ['¿___ puedo ayudar? (vous, usted)', 'Le|La'],
+    ['À tes amis, en Espagne, tu dis « vous » avec…', ['vosotros', 'ustedes', 'usted'], 0],
+    ['À une dame âgée que tu ne connais pas, tu dis plutôt…', ['usted', 'tú', 'vosotros'], 0],
+    ['« ¡Tutéame! » veut dire…', ['Tutoie-moi !', 'Vouvoie-moi !', 'Tais-toi !'], 0],
+  ] },
+
 { id: 'serestar', icon: '⚖️', level: 'A1', title: 'Ser ou estar ?',
   summary: 'Les deux verbes « être » : identité vs état.',
   html: `
@@ -390,6 +425,73 @@ const GRAMMAR = [
     ['Este libro es ___. (à moi)', 'mío'],
   ] },
 
+{ id: 'indefinidos', icon: '🔍', level: 'A2', title: 'Quelqu’un, personne, quelque chose, rien',
+  summary: 'algo, nada, alguien, nadie, algún, ningún… et la double négation.',
+  html: `
+<table class="tbl"><tr><th>Positif</th><th>Négatif</th></tr>
+<tr><td><em>algo</em> (quelque chose)</td><td><em>nada</em> (rien)</td></tr>
+<tr><td><em>alguien</em> (quelqu'un)</td><td><em>nadie</em> (personne)</td></tr>
+<tr><td><em>alguno, alguna, algunos, algunas</em> (un, quelques)</td><td><em>ninguno, ninguna</em> (aucun, aucune)</td></tr>
+<tr><td><em>siempre</em> (toujours)</td><td><em>nunca</em> (jamais)</td></tr>
+<tr><td><em>también</em> (aussi)</td><td><em>tampoco</em> (non plus)</td></tr></table>
+<h3>La double négation</h3>
+<p>Si le mot négatif est <b>après</b> le verbe, il faut <b>no</b> devant : <em>No hay nadie.</em> · <em>No quiero nada.</em> · <em>No voy nunca a la playa.</em><br>S'il est <b>devant</b> le verbe, pas de « no » : <em>Nadie lo sabe.</em> · <em>Nunca voy a la playa.</em></p>
+<h3>algún, ningún</h3>
+<ul>
+<li>Devant un nom masculin singulier, <em>alguno</em> devient <b>algún</b> et <em>ninguno</em> devient <b>ningún</b> : <em>¿Hay algún bar por aquí?</em> · <em>No tengo ningún problema.</em></li>
+<li><em>Ninguno</em> s'emploie presque toujours au singulier : <em>No tengo ninguna duda.</em> (je n'ai aucun doute)</li>
+<li>Seul, sans nom : <em>¿Tienes alguna pregunta? — No, ninguna.</em></li>
+</ul>
+<h3>Réagir : también, tampoco</h3>
+<p><em>Me gusta el vermut. — A mí también.</em> · <em>No me gusta el fútbol. — A mí tampoco.</em> · <em>No hablo catalán. — Yo tampoco.</em></p>
+<div class="tip">💡 <em>Algo</em> veut aussi dire « un peu » devant un adjectif : <em>Estoy algo cansado.</em> Et dans les magasins, <em>¿Algo más?</em> = « Autre chose ? ».</div>`,
+  ex: [
+    ['No hay ___ en casa. (personne)', 'nadie'],
+    ['¿Quieres ___ de beber? (quelque chose)', 'algo'],
+    ['No quiero ___, gracias. (rien)', 'nada'],
+    ['¿Hay ___ farmacia por aquí? (une)', 'alguna'],
+    ['¿Hay ___ bar abierto? (un)', 'algún'],
+    ['No tengo ___ problema. (aucun)', 'ningún'],
+    ['___ lo sabe. (personne)', 'Nadie'],
+    ['— No me gusta el fútbol. — A mí ___.', 'tampoco'],
+    ['— Me encanta la playa. — A mí ___.', 'también'],
+    ['« Je ne vais jamais au cinéma » se dit…', ['No voy nunca al cine', 'Voy nunca al cine', 'No voy jamás nada al cine'], 0],
+  ] },
+
+{ id: 'preposiciones', icon: '📌', level: 'A2', title: 'Les prépositions a, en, de, con…',
+  summary: 'voy a, estoy en, en tren, a pie, de… a… et la « a » devant les personnes.',
+  html: `
+<h3>a, en, de : les trois pièges</h3>
+<ul>
+<li><b>a</b> = direction (aller à) : <em>Voy a Barcelona.</em> · <em>Vamos a la playa.</em> · et l'heure : <em>a las ocho</em>.</li>
+<li><b>en</b> = sans mouvement (être à, dans) : <em>Vivo en Barcelona.</em> · <em>Estoy en casa.</em> · et les mois, les saisons : <em>en enero</em>, <em>en verano</em>.</li>
+<li><b>de</b> = origine, matière, appartenance : <em>Soy de Lyon.</em> · <em>una camiseta de algodón</em> · <em>el piso de Laura</em>.</li>
+</ul>
+<h3>Les transports</h3>
+<p><b>en</b> + moyen de transport : <em>en metro</em>, <em>en bici</em>, <em>en coche</em>, <em>en avión</em>… mais <b>a pie</b> (à pied).</p>
+<h3>Le temps et l'espace</h3>
+<ul>
+<li><em>de… a…</em> ou <em>desde… hasta…</em> (de… à…) : <em>Trabajo de nueve a cinco.</em> · <em>Fuimos andando desde la playa hasta Gràcia.</em></li>
+<li><em>por la mañana, por la tarde, por la noche</em> (le matin, l'après-midi, le soir), mais <em>a las diez de la mañana</em>.</li>
+<li><em>los lunes</em> (le lundi, chaque lundi) : pas de préposition ! <em>El sábado voy al mercado.</em></li>
+</ul>
+<h3>La « a » devant les personnes ⚠️</h3>
+<p>Quand le complément direct est une <b>personne</b> (ou un animal qu'on aime), on ajoute <b>a</b> : <em>Veo a Marta.</em> · <em>Conozco a tu hermano.</em> · <em>Busco a mi perro.</em><br>Mais pas pour les choses : <em>Veo la playa.</em> · <em>Busco piso.</em></p>
+<h3>con</h3>
+<p><em>con</em> (avec) : <em>café con leche</em>. Avec les pronoms : <b>conmigo</b> (avec moi), <b>contigo</b> (avec toi) : <em>¿Vienes conmigo?</em></p>`,
+  ex: [
+    ['Mañana voy ___ Girona.', 'a'],
+    ['Vivo ___ Barcelona desde enero.', 'en'],
+    ['Soy ___ Francia.', 'de'],
+    ['Voy al trabajo ___ metro.', 'en'],
+    ['Hoy voy ___ pie.', 'a'],
+    ['Conozco ___ tu hermana.', 'a'],
+    ['La tienda abre ___ las nueve.', 'a'],
+    ['¿Vienes ___ al cine? (avec moi)', 'conmigo'],
+    ['« Je cherche un appartement » se dit…', ['Busco piso', 'Busco a piso', 'Busco de piso'], 0],
+    ['« Le lundi, j’ai cours » se dit…', ['Los lunes tengo clase', 'En los lunes tengo clase', 'A los lunes tengo clase'], 0],
+  ] },
+
 { id: 'porpara', icon: '🎯', level: 'A2', title: 'Por ou para ?',
   summary: 'Deux façons de dire « pour »… et « par ».',
   html: `
@@ -451,6 +553,68 @@ Absolu avec <b>-ísimo</b> : <em>buenísimo</em>, <em>carísimo</em>, <em>muchí
     ['Este café es ___ que el de ayer. (pire)', 'peor'],
   ] },
 
+{ id: 'exclamaciones', icon: '😮', level: 'A2', title: 'S’exclamer : ¡qué…!, ¡cuánto…!',
+  summary: '¡Qué bonito!, ¡qué de gente!, ¡cuánto tiempo!… pour réagir comme un Espagnol.',
+  html: `
+<p>Les Espagnols réagissent beaucoup, et avec enthousiasme ! N'oublie pas le <b>¡</b> au début et l'<b>accent</b> sur <em>qué, cuánto, cómo</em>.</p>
+<ul>
+<li><b>¡Qué + adjectif ou adverbe!</b> (que c'est…, comme…) : <em>¡Qué bonito!</em> · <em>¡Qué rico!</em> · <em>¡Qué bien!</em> · <em>¡Qué tarde es!</em></li>
+<li><b>¡Qué + nom!</b> (quel… !) : <em>¡Qué calor!</em> · <em>¡Qué suerte!</em> · <em>¡Qué pena!</em> · <em>¡Qué rollo!</em></li>
+<li><b>¡Qué + nom + tan / más + adjectif!</b> : <em>¡Qué piso tan bonito!</em> · <em>¡Qué día más bueno!</em></li>
+<li><b>¡Qué de + nom!</b> (que de… !, familier) : <em>¡Qué de gente!</em></li>
+<li><b>¡Cuánto, cuánta, cuántos, cuántas + nom!</b> (que de… !) : <em>¡Cuánto tiempo!</em> (ça fait longtemps !) · <em>¡Cuánta gente!</em> · <em>¡Cuántos turistas!</em></li>
+<li><b>¡Cómo + verbe!</b> (comme… !) : <em>¡Cómo llueve!</em> · <em>¡Cómo me gusta este barrio!</em></li>
+<li><b>¡Qué + adverbe + verbe!</b> : <em>¡Qué bien cocinas!</em></li>
+</ul>
+<h3>Les petits mots de réaction</h3>
+<p><em>¡Vaya!</em> (eh bien ! mince !) · <em>¡Anda!</em> (tiens !) · <em>¡No me digas!</em> (sans blague !) · <em>¡Qué fuerte!</em> (c'est dingue !) · <em>¡Menos mal!</em> (heureusement !) · <em>¡Ojalá!</em> (pourvu que oui !)</p>
+<div class="tip">💡 <em>¡Qué guay!</em> est très espagnol (trop bien !), mais à éviter dans un mail formel.</div>`,
+  ex: [
+    ['¡___ bonito es tu barrio!', 'Qué'],
+    ['¡___ tiempo sin verte! (ça fait longtemps)', 'Cuánto'],
+    ['¡___ gente hay en la playa! (que de)', 'Cuánta'],
+    ['¡___ llueve hoy! (comme)', 'Cómo'],
+    ['¡Qué piso ___ bonito!', 'tan|más'],
+    ['¡Qué ___ gente! (que de monde, familier)', 'de'],
+    ['« Quelle chance ! » se dit…', ['¡Qué suerte!', '¡Cuánta suerte es!', '¡Cómo suerte!'], 0],
+    ['Quelqu’un t’annonce une nouvelle incroyable. Tu réponds…', ['¡No me digas!', '¡Menos mal!', '¡Que aproveche!'], 0],
+    ['Tu avais peur de rater le train, mais il a du retard. Tu dis…', ['¡Menos mal!', '¡Qué pena!', '¡Qué rollo!'], 0],
+    ['« ¡Cuántos turistas! » veut dire…', ['Que de touristes !', 'Combien de touristes ?', 'Quels touristes ?'], 0],
+  ] },
+
+{ id: 'diminutivos', icon: '🐣', level: 'A2', title: 'Les diminutifs : un momentito, un poquito',
+  summary: '-ito, -cito, -illo : rendre les mots plus petits, plus tendres… ou plus polis.',
+  html: `
+<p>Les Espagnols adorent les diminutifs. Ils servent à dire que c'est petit, mais surtout à <b>adoucir</b> une phrase et à montrer de l'<b>affection</b>.</p>
+<h3>Formation</h3>
+<ul>
+<li>Mot en <b>-o / -a</b> → on remplace par <b>-ito / -ita</b> : <em>momento → momentito</em>, <em>casa → casita</em>, <em>poco → poquito</em> (c → qu), <em>amiga → amiguita</em> (g → gu).</li>
+<li>Mot en <b>-e, -n, -r</b> → <b>-cito / -cita</b> : <em>café → cafecito</em>, <em>joven → jovencito</em>, <em>amor → amorcito</em>.</li>
+<li>Mot en <b>autre consonne</b> → <b>-ito</b> : <em>árbol → arbolito</em>, <em>papel → papelito</em>.</li>
+<li>Les adverbes aussi : <em>cerca → cerquita</em>, <em>despacio → despacito</em>, <em>ahora → ahorita</em> (plutôt en Amérique latine).</li>
+</ul>
+<h3>Pourquoi on les utilise</h3>
+<ul>
+<li><b>Adoucir une demande</b> : <em>Un momentito, por favor.</em> · <em>¿Me das un poquito de agua?</em></li>
+<li><b>Montrer de l'affection</b> : <em>abuelita</em>, <em>Juanito</em>, <em>mi niña → mi niñita</em>.</li>
+<li><b>Minimiser</b> : <em>Es un problemilla.</em> (un petit souci) · <em>Espera un ratito.</em></li>
+</ul>
+<h3>-illo, -ín</h3>
+<p>On entend aussi <em>-illo</em> (surtout dans le sud) : <em>un ratillo</em>, <em>un poquillo</em> ; et <em>-ín</em> : <em>pequeñín</em>. Certains sont devenus des mots à part entière : <em>la bombilla</em> (l'ampoule), <em>el bocadillo</em> (le sandwich), <em>la mantequilla</em> (le beurre).</p>
+<div class="tip">💡 Entre collègues, <em>¿Nos tomamos un cafelito?</em> sonne très chaleureux.</div>`,
+  ex: [
+    ['Un ___, por favor. (momento)', 'momentito'],
+    ['¿Me pones un ___ de agua? (poco)', 'poquito'],
+    ['Vivimos en una ___ cerca de la playa. (casa)', 'casita'],
+    ['¿Tomamos un ___? (café)', 'cafecito|cafelito'],
+    ['Habla más ___, por favor. (despacio)', 'despacito'],
+    ['La farmacia está muy ___. (cerca)', 'cerquita'],
+    ['Mi ___ tiene noventa años. (abuela)', 'abuelita'],
+    ['« Un problemilla », c’est…', ['un petit souci', 'un gros problème', 'un problème de maths'], 0],
+    ['« El bocadillo » veut dire…', ['le sandwich', 'la petite bouche', 'le petit bocal'], 0],
+    ['Pourquoi dit-on « Un momentito, por favor » ?', ['Pour être plus gentil et poli', 'Parce que ça dure moins d’une seconde', 'Parce que c’est du catalan'], 0],
+  ] },
+
 { id: 'perfecto', icon: '✅', level: 'A2', title: 'Le passé composé (pretérito perfecto)',
   summary: 'he comido, has visto… pour aujourd’hui et les expériences.',
   html: `
@@ -510,6 +674,39 @@ Radical spécial + <em>-e, -iste, -o, -imos, -isteis, -ieron</em> : <em>tener �
     ['Yo ___ las llaves por todas partes. (buscar)', 'busqué'],
     ['___ he visto a Marta.', ['Hoy', 'Ayer'], 0],
     ['___ vi a Marta.', ['Esta mañana', 'Ayer'], 1],
+  ] },
+
+{ id: 'duracion', icon: '⏳', level: 'A2', title: 'Dire quand : hace, desde, dentro de, durante',
+  summary: 'il y a, depuis, dans, pendant… sans se tromper.',
+  html: `
+<table class="tbl"><tr><th>Français</th><th>Espagnol</th><th>Exemple</th></tr>
+<tr><td>il y a (passé)</td><td><b>hace</b> + durée</td><td><em>Llegué hace dos semanas.</em></td></tr>
+<tr><td>depuis + date</td><td><b>desde</b></td><td><em>Vivo aquí desde enero.</em></td></tr>
+<tr><td>depuis + durée</td><td><b>desde hace</b></td><td><em>Vivo aquí desde hace tres meses.</em></td></tr>
+<tr><td>ça fait… que</td><td><b>hace</b> + durée + <b>que</b></td><td><em>Hace tres meses que vivo aquí.</em></td></tr>
+<tr><td>dans (futur)</td><td><b>dentro de</b></td><td><em>Vuelvo dentro de una hora.</em></td></tr>
+<tr><td>en (temps mis)</td><td><b>en</b></td><td><em>Lo hice en diez minutos.</em></td></tr>
+<tr><td>pendant</td><td><b>durante</b></td><td><em>Viví en Madrid durante un año.</em></td></tr>
+<tr><td>au bout de</td><td><b>al cabo de</b>, <b>a los…</b></td><td><em>A los dos días, me llamó.</em></td></tr>
+<tr><td>jusqu'à</td><td><b>hasta</b></td><td><em>Me quedo hasta junio.</em></td></tr></table>
+<h3>Les pièges</h3>
+<ul>
+<li>« Dans une heure » se dit en principe <em>dentro de una hora</em>, alors que <em>en una hora</em> = le temps mis : <em>Llego en una hora</em> (je mets une heure à arriver). À l'oral, beaucoup d'Espagnols disent quand même <em>en una hora</em> pour « dans une heure ».</li>
+<li>Comme en français, « depuis » se construit avec le <b>présent</b> : <em>Estudio español desde hace un año.</em></li>
+<li>On dit aussi <em>Llevo tres meses aquí</em> (voir la leçon « Durée, reprise, arrêt »).</li>
+<li>Pour poser la question : <em>¿Desde cuándo vives aquí?</em> · <em>¿Cuánto tiempo hace que estudias español?</em> · <em>¿Hace cuánto llegaste?</em></li>
+</ul>`,
+  ex: [
+    ['Llegué a Barcelona ___ dos semanas. (il y a)', 'hace'],
+    ['Vivo aquí ___ enero.', 'desde'],
+    ['Estudio español desde ___ un año.', 'hace'],
+    ['___ tres meses que vivo aquí.', 'Hace'],
+    ['Vuelvo ___ de una hora. (dans)', 'dentro'],
+    ['Viví en Madrid ___ un año. (pendant)', 'durante'],
+    ['Me quedo ___ junio. (jusqu’à)', 'hasta'],
+    ['¿Desde ___ vives en Gràcia?', 'cuándo'],
+    ['« J’ai fait le trajet en vingt minutes » se dit…', ['Hice el trayecto en veinte minutos', 'Hice el trayecto dentro de veinte minutos', 'Hice el trayecto desde veinte minutos'], 0],
+    ['« J’apprends l’espagnol depuis six mois » se dit…', ['Aprendo español desde hace seis meses', 'Aprendo español hace seis meses', 'Aprendí español desde seis meses'], 0],
   ] },
 
 { id: 'imperfecto', icon: '🎞️', level: 'B1', title: 'L’imparfait (pretérito imperfecto)',
@@ -780,6 +977,33 @@ Radical spécial + <em>-e, -iste, -o, -imos, -isteis, -ieron</em> : <em>tener �
     ['« Il continue à pleuvoir » se dit…', ['Sigue lloviendo', 'Vuelve a llover', 'Deja de llover'], 0],
   ] },
 
+{ id: 'devenir', icon: '🦋', level: 'B1', title: 'Devenir : ponerse, volverse, hacerse, quedarse',
+  summary: 'Il n’y a pas un seul verbe pour « devenir » : tout dépend du changement.',
+  html: `
+<p>Le français dit « devenir » à tout bout de champ. L'espagnol choisit le verbe selon le <b>type de changement</b> :</p>
+<table class="tbl"><tr><th>Verbe</th><th>Changement</th><th>Exemples</th></tr>
+<tr><td><b>ponerse</b> + adjectif</td><td>rapide, passager (humeur, santé, couleur)</td><td><em>Me pongo nervioso.</em> · <em>Se puso rojo.</em> · <em>Se ha puesto enfermo.</em></td></tr>
+<tr><td><b>volverse</b> + adjectif</td><td>profond, durable, souvent négatif (caractère)</td><td><em>Se ha vuelto muy egoísta.</em> · <em>¿Te has vuelto loco?</em></td></tr>
+<tr><td><b>hacerse</b> + nom ou adjectif</td><td>par effort, par choix (métier, idées, argent)</td><td><em>Se hizo médica.</em> · <em>Me he hecho vegetariano.</em> · <em>Se hicieron ricos.</em> · <em>Se hace tarde.</em></td></tr>
+<tr><td><b>quedarse</b> + adjectif</td><td>état qui résulte d'un événement (souvent subi)</td><td><em>Se quedó sorprendida.</em> · <em>Me quedé sin batería.</em> · <em>Se quedó embarazada.</em></td></tr>
+<tr><td><b>convertirse en</b> + nom</td><td>transformation complète</td><td><em>El barrio se ha convertido en una zona de moda.</em></td></tr>
+<tr><td><b>llegar a ser</b></td><td>au bout d'un long parcours</td><td><em>Llegó a ser alcaldesa de Barcelona.</em></td></tr></table>
+<h3>Souvent, un seul verbe suffit</h3>
+<p>Beaucoup d'adjectifs ont leur propre verbe : <em>enfadarse</em> (se fâcher), <em>cansarse</em> (se fatiguer), <em>aburrirse</em> (s'ennuyer), <em>enamorarse</em> (tomber amoureux), <em>envejecer</em> (vieillir), <em>adelgazar</em> (maigrir), <em>engordar</em> (grossir).</p>
+<div class="tip">💡 « Qu'est-ce que tu deviens ? » se dit <em>¿Qué es de tu vida?</em></div>`,
+  ex: [
+    ['Cuando hablo en público, me ___ nervioso. (ponerse, présent)', 'pongo'],
+    ['Con el dinero, se ha ___ muy arrogante. (volverse)', 'vuelto'],
+    ['Mi hermana se ___ abogada en 2020. (hacerse, indefinido)', 'hizo'],
+    ['Me ___ sin batería en el metro. (quedarse, indefinido)', 'quedé'],
+    ['Poblenou se ha convertido ___ un barrio tecnológico.', 'en'],
+    ['Vámonos, que se ___ tarde. (hacerse, présent)', 'hace'],
+    ['« Il est devenu tout rouge » se dit…', ['Se puso muy rojo', 'Se hizo muy rojo', 'Se convirtió en rojo'], 0],
+    ['« Je suis devenu végétarien » (par choix) se dit…', ['Me he hecho vegetariano', 'Me he puesto vegetariano', 'Me he quedado vegetariano'], 0],
+    ['« Elle est restée bouche bée » se dit…', ['Se quedó con la boca abierta', 'Se puso con la boca abierta', 'Se volvió con la boca abierta'], 0],
+    ['« Qu’est-ce que tu deviens ? » se dit…', ['¿Qué es de tu vida?', '¿En qué te conviertes?', '¿Qué te vuelves?'], 0],
+  ] },
+
 { id: 'relativos', icon: '🔗', level: 'B1', title: 'Les pronoms relatifs',
   summary: 'que, donde, lo que, quien, el que… et comment traduire « dont ».',
   html: `
@@ -804,6 +1028,38 @@ Radical spécial + <em>-e, -iste, -o, -imos, -isteis, -ieron</em> : <em>tener �
     ['Los amigos con los ___ vivo son catalanes.', 'que'],
     ['« ce dont j’ai besoin » se dit…', ['lo que necesito', 'el que necesito', 'cuyo necesito'], 0],
     ['La ciudad ___ nací es pequeña.', ['donde', 'lo que', 'cuya'], 0],
+  ] },
+
+{ id: 'discurso', icon: '🧱', level: 'B1', title: 'Structurer ce qu’on dit : les connecteurs',
+  summary: 'además, sin embargo, por eso, así que, ya que… pour parler et écrire plus naturellement.',
+  html: `
+<table class="tbl"><tr><th>Pour…</th><th>Connecteurs</th></tr>
+<tr><td>ordonner</td><td><em>primero, luego, después, al final, por último</em></td></tr>
+<tr><td>ajouter</td><td><em>además</em> (en plus), <em>también</em>, <em>incluso</em> (même), <em>encima</em> (en plus, familier, souvent pour un reproche)</td></tr>
+<tr><td>opposer</td><td><em>pero</em>, <em>sin embargo</em> (cependant), <em>en cambio</em> (en revanche), <em>aunque</em> (bien que, même si)</td></tr>
+<tr><td>donner la cause</td><td><em>porque</em>, <em>como</em> (comme, en début de phrase), <em>ya que</em>, <em>puesto que</em> (puisque)</td></tr>
+<tr><td>donner la conséquence</td><td><em>así que</em> (donc), <em>por eso</em> (c'est pour ça que), <em>por lo tanto</em> (par conséquent), <em>entonces</em></td></tr>
+<tr><td>reformuler, illustrer</td><td><em>es decir</em>, <em>o sea</em> (c'est-à-dire), <em>por ejemplo</em></td></tr>
+<tr><td>conclure</td><td><em>en resumen</em>, <em>en definitiva</em>, <em>total, que…</em> (bref, familier)</td></tr></table>
+<h3>Les pièges</h3>
+<ul>
+<li><b>como</b> (cause) se met <b>en début de phrase</b> : <em>Como llovía, nos quedamos en casa.</em> Au milieu de la phrase, on dit <em>porque</em>.</li>
+<li><b>aunque</b> + indicatif = un fait (bien que) : <em>Aunque hace frío, voy a la playa.</em> · + subjonctif = une hypothèse (même si) : <em>Aunque llueva, iré.</em></li>
+<li><b>pero / sino</b> : après une négation qu'on corrige, on dit <em>sino</em> : <em>No es catalán, sino valenciano.</em></li>
+<li><b>encima</b> ajoute souvent un reproche : <em>Llegó tarde y, encima, no pidió perdón.</em></li>
+</ul>
+<div class="tip">💡 À l'oral, <em>pues</em>, <em>bueno</em>, <em>a ver</em> et <em>o sea</em> te donnent le temps de réfléchir sans silence gênant.</div>`,
+  ex: [
+    ['___ llovía, nos quedamos en casa. (comme)', 'Como'],
+    ['El piso es bonito; sin ___, es muy caro. (cependant)', 'embargo'],
+    ['No tengo dinero, así ___ no salgo esta noche. (donc)', 'que'],
+    ['No es catalán, ___ valenciano.', 'sino'],
+    ['Es simpático y, ___, muy divertido. (en plus)', 'además'],
+    ['Yo prefiero la montaña; mi novia, en ___, prefiere la playa.', 'cambio'],
+    ['___ hace frío, voy a la playa. (bien que)', 'Aunque'],
+    ['« Même s’il pleut, j’irai » se dit…', ['Aunque llueva, iré', 'Aunque llueve, iré', 'Sino llueve, iré'], 0],
+    ['« Puisque tu es là, aide-moi » se dit…', ['Ya que estás aquí, ayúdame', 'Sino estás aquí, ayúdame', 'Aunque estés aquí, ayúdame'], 0],
+    ['« Bref… » (familier, pour conclure une histoire) se dit…', ['Total, que…', 'Encima…', 'Es decir…'], 0],
   ] },
 
 { id: 'se', icon: '🪧', level: 'B1', title: 'Le « se » impersonnel : se alquila, se habla…',
@@ -897,6 +1153,41 @@ Radical spécial + <em>-e, -iste, -o, -imos, -isteis, -ieron</em> : <em>tener �
     ['Cuando ___ a Barcelona, hacía frío.', ['llegue', 'llegué', 'llegaba'], 1],
   ] },
 
+{ id: 'subjperfecto', icon: '🕰️', level: 'B2', title: 'Le subjonctif passé : espero que hayas…',
+  summary: 'haya + participe : souhaits, doutes et réactions sur ce qui s’est déjà passé.',
+  html: `
+<p>Il se forme avec <b>haber au subjonctif présent</b> + <b>participe passé</b>. C'est le « passé composé » du subjonctif.</p>
+<table class="tbl"><tr><th></th><th>haber</th><th>+ participe</th></tr>
+<tr><td>yo</td><td><em>haya</em></td><td rowspan="6"><em>hablado, comido, vivido, hecho, visto, dicho…</em></td></tr>
+<tr><td>tú</td><td><em>hayas</em></td></tr>
+<tr><td>él / ella / usted</td><td><em>haya</em></td></tr>
+<tr><td>nosotros</td><td><em>hayamos</em></td></tr>
+<tr><td>vosotros</td><td><em>hayáis</em></td></tr>
+<tr><td>ellos / ustedes</td><td><em>hayan</em></td></tr></table>
+<h3>Quand l'utiliser</h3>
+<p>Dans les mêmes cas que le subjonctif présent, mais pour une action <b>passée</b> ou <b>déjà terminée</b> :</p>
+<ul>
+<li>Souhait : <em>Espero que hayas dormido bien.</em> · <em>Ojalá haya aprobado.</em> (pourvu qu'il ait réussi)</li>
+<li>Réaction : <em>Me alegro de que hayáis venido.</em> · <em>Siento que no te haya gustado.</em></li>
+<li>Doute : <em>No creo que haya llegado todavía.</em> · <em>Es posible que se hayan perdido.</em></li>
+<li>Futur antérieur après <em>cuando</em>, <em>hasta que</em> : <em>Cuando hayas terminado, llámame.</em> (quand tu auras fini)</li>
+</ul>
+<h3>Comparer</h3>
+<p><em>Espero que llegues bien.</em> (que tu arrives bien : tu n'es pas encore parti) · <em>Espero que hayas llegado bien.</em> (que tu sois bien arrivé : c'est déjà fait)</p>
+<div class="tip">💡 Participes irréguliers à connaître : <em>hecho, dicho, visto, puesto, vuelto, escrito, abierto, roto, muerto</em>.</div>`,
+  ex: [
+    ['Espero que ___ dormido bien. (tú)', 'hayas'],
+    ['Me alegro de que ___ venido. (vosotros)', 'hayáis'],
+    ['No creo que ___ llegado todavía. (él)', 'haya'],
+    ['Es posible que se ___ perdido. (ellos)', 'hayan'],
+    ['Ojalá haya ___ el examen. (aprobar)', 'aprobado'],
+    ['Siento que no te haya ___ la película. (gustar)', 'gustado'],
+    ['Cuando hayas ___ los deberes, puedes salir. (hacer)', 'hecho'],
+    ['No creo que lo haya ___ ella. (decir)', 'dicho'],
+    ['« J’espère que tu es bien arrivé » se dit…', ['Espero que hayas llegado bien', 'Espero que llegues bien', 'Espero que has llegado bien'], 0],
+    ['« Quand tu auras fini, appelle-moi » se dit…', ['Cuando hayas terminado, llámame', 'Cuando habrás terminado, llámame', 'Cuando has terminado, llámame'], 0],
+  ] },
+
 { id: 'condicional', icon: '🤔', level: 'B2', title: 'Les hypothèses : si tuviera…, haría…',
   summary: 'Le subjonctif imparfait et les trois types de « si ».',
   html: `
@@ -926,6 +1217,37 @@ Radical spécial + <em>-e, -iste, -o, -imos, -isteis, -ieron</em> : <em>tener �
     ['Si hubiera sabido, ___ venido. (haber, yo)', 'habría|hubiera'],
   ] },
 
+{ id: 'probabilidad', icon: '🎲', level: 'B2', title: 'Faire des suppositions : estará, habrá salido…',
+  summary: 'Le futur et le conditionnel pour deviner, et tous les « peut-être ».',
+  html: `
+<p>En espagnol, on utilise le <b>futur</b> et le <b>conditionnel</b> pour dire ce qu'on <b>suppose</b>, sans en être sûr. Là où le français dit « il doit… » ou « sûrement ».</p>
+<table class="tbl"><tr><th>Supposition sur…</th><th>Temps</th><th>Exemple</th></tr>
+<tr><td>le présent</td><td>futur</td><td><em>¿Dónde está Pau? — Estará en el gimnasio.</em> (il doit être à la salle)</td></tr>
+<tr><td>un passé récent</td><td>futur antérieur (<em>habrá</em> + participe)</td><td><em>No contesta. Se habrá quedado sin batería.</em> (il a dû…)</td></tr>
+<tr><td>le passé</td><td>conditionnel</td><td><em>Cuando se fue, tendría unos veinte años.</em> (il devait avoir…) · <em>Serían las tres.</em></td></tr></table>
+<h3>Le futur antérieur</h3>
+<p><em>habré, habrás, habrá, habremos, habréis, habrán</em> + participe : <em>Ya habrán llegado.</em> (ils doivent être arrivés)</p>
+<h3>Tous les « peut-être »</h3>
+<ul>
+<li><b>a lo mejor</b> + indicatif (très courant à l'oral) : <em>A lo mejor viene mañana.</em></li>
+<li><b>quizás, tal vez</b> + subjonctif (plus de doute) ou indicatif : <em>Quizás venga.</em> · <em>Tal vez tengas razón.</em></li>
+<li><b>puede que</b> + subjonctif : <em>Puede que llueva.</em></li>
+<li><b>deber de</b> + infinitif : <em>Debe de ser muy caro.</em> (ça doit être très cher). Sans « de », <em>deber</em> exprime plutôt l'obligation.</li>
+<li><b>seguramente, probablemente</b> : <em>Seguramente está en casa.</em></li>
+</ul>`,
+  ex: [
+    ['¿Qué hora es? — No sé, ___ las diez. (ser, supposition)', 'serán'],
+    ['Marta no viene... ___ enferma. (estar, supposition)', 'estará'],
+    ['No contesta, se ___ dormido. (il a dû s’endormir)', 'habrá'],
+    ['Cuando lo conocí, ___ unos treinta años. (tener, supposition passée)', 'tendría'],
+    ['A lo mejor ___ mañana. (venir, él)', 'viene'],
+    ['Puede que ___ esta tarde. (llover)', 'llueva'],
+    ['Ese piso debe ___ ser carísimo.', 'de'],
+    ['« Il doit être à la maison » se dit…', ['Estará en casa', 'Estaría en casa', 'Estuvo en casa'], 0],
+    ['« Ils ont dû se perdre » se dit…', ['Se habrán perdido', 'Se perderán', 'Se perdían'], 0],
+    ['« Il devait être trois heures » se dit…', ['Serían las tres', 'Serán las tres', 'Fueron las tres'], 0],
+  ] },
+
 { id: 'indirecto', icon: '🗨️', level: 'B2', title: 'Rapporter ce que quelqu’un a dit',
   summary: 'Dice que…, me dijo que…, me pidió que… : le discours indirect.',
   html: `
@@ -952,6 +1274,39 @@ Radical spécial + <em>-e, -iste, -o, -imos, -isteis, -ieron</em> : <em>tener �
     ['« ¿Dónde vives? » → Me preguntó dónde ___.', 'vivía'],
     ['Au discours indirect passé, « mañana » devient…', ['al día siguiente', 'el día anterior', 'hoy'], 0],
     ['« Ayúdame » → Me pidió que la ___. (ayudar)', 'ayudara|ayudase'],
+  ] },
+
+{ id: 'pasiva', icon: '📰', level: 'B2', title: 'La voix passive et les titres de presse',
+  summary: 'fue construida, ha sido detenido, se aprobó… pour lire le journal.',
+  html: `
+<p>La voix passive avec <b>ser + participe</b> existe comme en français, mais elle s'emploie surtout à l'<b>écrit</b> : presse, histoire, textes officiels. Le participe s'accorde avec le sujet.</p>
+<ul>
+<li><em>La Sagrada Família fue diseñada por Gaudí.</em> (a été conçue par…)</li>
+<li><em>El sospechoso ha sido detenido.</em> (a été arrêté)</li>
+<li><em>Las obras serán terminadas en 2026.</em></li>
+<li><em>El Eixample fue construido en el siglo XIX.</em></li>
+</ul>
+<h3>À l'oral : plutôt « se » ou « ils »</h3>
+<ul>
+<li><em>Se aprobó la ley.</em> (la loi a été adoptée) · <em>Se venden pisos.</em></li>
+<li><em>Han detenido al ladrón.</em> (on a arrêté le voleur)</li>
+<li>Ou on remet la phrase à l'actif : <em>Gaudí diseñó la Sagrada Família.</em></li>
+</ul>
+<h3>ser ou estar + participe ?</h3>
+<p><b>ser</b> = l'action : <em>La tienda fue cerrada por la policía.</em> (a été fermée par la police)<br><b>estar</b> = le résultat : <em>La tienda está cerrada.</em> (est fermée)</p>
+<h3>Le style des titres</h3>
+<p>Les journaux espagnols aiment le <b>présent</b>, les phrases sans verbe et le participe seul : <em>Detenido un carterista en el metro</em> (un pickpocket arrêté dans le métro) · <em>Aprobada la nueva ley de vivienda</em> · <em>Barcelona bate su récord de turistas</em>.</p>`,
+  ex: [
+    ['La Sagrada Família ___ diseñada por Gaudí. (ser, indefinido)', 'fue'],
+    ['El ladrón ha sido ___. (detener)', 'detenido'],
+    ['Las casas fueron ___ en 1900. (construir)', 'construidas'],
+    ['La exposición será ___ por la alcaldesa. (inaugurar)', 'inaugurada'],
+    ['___ aprobó la ley ayer. (passif avec « se »)', 'Se'],
+    ['La farmacia ya ___ cerrada. (résultat : elle est fermée)', 'está'],
+    ['Las novelas fueron ___ en catalán. (escribir)', 'escritas'],
+    ['« Detenido un carterista en el metro » veut dire…', ['Un pickpocket arrêté dans le métro', 'Un pickpocket s’arrête dans le métro', 'Arrêtez le pickpocket du métro'], 0],
+    ['À l’oral, « Le voleur a été arrêté » se dit plutôt…', ['Han detenido al ladrón', 'El ladrón fue detenido por la policía', 'El ladrón está detenido por la policía'], 0],
+    ['« La porte est ouverte » (état) se dit…', ['La puerta está abierta', 'La puerta es abierta', 'La puerta fue abierta'], 0],
   ] },
 
 ];

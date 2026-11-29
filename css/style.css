@@ -357,6 +357,7 @@ a.stat:hover { border-color: var(--primary); }
 .tbl th, .tbl td { padding: 8px 10px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
 .tbl th { background: var(--bg); font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
 .tbl tr:last-child td { border-bottom: 0; }
+@media (max-width: 480px) { .tbl th, .tbl td { padding: 7px 6px; } }
 
 .exercises { padding-left: 22px; margin: 10px 0 16px; display: flex; flex-direction: column; gap: 10px; }
 .ex { padding: 10px 12px; border-radius: 12px; background: var(--bg); border: 1px solid transparent; }

@@ -75,38 +75,38 @@ const TIPS = [
   'Les panneaux sont souvent en catalan : <b>carrer</b> = rue, <b>sortida</b> = sortie, <b>platja</b> = plage, <b>tancat</b> = fermé.',
 ];
 
-/* Plan de 8 semaines : vocabulaire, grammaire et dialogues de chaque semaine */
+/* Plan de 8 semaines : vocabulaire, grammaire, dialogues et lectures de chaque semaine */
 const PLAN = [
   { title: 'Les bases', goal: 'Saluer, te présenter, compter et lire l’heure. Prendre de bonnes habitudes de prononciation.',
     vocab: ['bases', 'presentarse', 'numeros'], grammar: ['pronunciacion', 'articulos', 'presente'], dialogues: ['aeropuerto'] },
   { title: 'Le quotidien', goal: 'Parler des gens, des jours et des moments, décrire. Maîtriser ser / estar.',
     vocab: ['calendario', 'gente', 'adjetivos'], grammar: ['serestar', 'hayestar', 'muymucho'], dialogues: ['intercambio', 'peluqueria'] },
   { title: 'Manger & boire', goal: 'Commander au bar, faire ses courses au marché, dire ce que tu aimes.',
-    vocab: ['comida', 'bar', 'verbos'], grammar: ['irregulares', 'gustar'], dialogues: ['bar', 'mercado', 'menu'] },
+    vocab: ['comida', 'bar', 'verbos'], grammar: ['irregulares', 'gustar'], dialogues: ['bar', 'mercado', 'menu'], readings: ['cafe', 'mercados'] },
   { title: 'Se déplacer', goal: 'Prendre le métro, demander ton chemin, parler de la météo.',
-    vocab: ['ciudad', 'transporte', 'clima'], grammar: ['preguntas', 'perifrasis'], dialogues: ['metro', 'taxi'] },
+    vocab: ['ciudad', 'transporte', 'clima'], grammar: ['preguntas', 'perifrasis', 'preposiciones'], dialogues: ['metro', 'taxi'], readings: ['moverse'] },
   { title: 'Se loger', goal: 'Chercher une colocation, visiter, parler de la maison et organiser des sorties.',
-    vocab: ['piso', 'casa', 'ocio', 'tecnologia'], grammar: ['reflexivos', 'posesivos', 'comparativos'], dialogues: ['piso', 'quedar', 'sim', 'reserva'] },
+    vocab: ['piso', 'casa', 'ocio', 'tecnologia'], grammar: ['reflexivos', 'posesivos', 'indefinidos', 'comparativos'], dialogues: ['piso', 'quedar', 'sim', 'reserva'] },
   { title: 'Démarches & argent', goal: 'NIE, mairie, banque, shopping : survivre à la paperasse. Raconter ta journée.',
-    vocab: ['administracion', 'compras', 'ropa', 'trabajo'], grammar: ['perfecto', 'porpara', 'pronombres'], dialogues: ['padron', 'banco', 'tienda', 'correos'] },
+    vocab: ['administracion', 'compras', 'ropa', 'trabajo'], grammar: ['usted', 'perfecto', 'porpara', 'pronombres'], dialogues: ['padron', 'banco', 'tienda', 'correos'] },
   { title: 'Santé & imprévus', goal: 'Pharmacie, médecin, urgences, émotions. Raconter au passé.',
-    vocab: ['salud', 'cuerpo', 'emergencias', 'emociones'], grammar: ['indefinido', 'imperfecto', 'gerundio'], dialogues: ['farmacia', 'medico', 'denuncia'] },
+    vocab: ['salud', 'cuerpo', 'emergencias', 'emociones'], grammar: ['indefinido', 'duracion', 'imperfecto', 'gerundio'], dialogues: ['farmacia', 'medico', 'denuncia'] },
   { title: 'Parler comme un local', goal: 'Expressions familières, faux amis, un peu de catalan. Futur, impératif et subjonctif.',
-    vocab: ['coloquial', 'conectores', 'fauxamis', 'catalan'], grammar: ['futuro', 'imperativo', 'subjuntivo'], dialogues: ['averia', 'fiesta'] },
+    vocab: ['coloquial', 'conectores', 'fauxamis', 'catalan'], grammar: ['exclamaciones', 'diminutivos', 'futuro', 'imperativo', 'subjuntivo'], dialogues: ['averia', 'fiesta'], readings: ['navidad'] },
 ];
 
 /* Plan « à Barcelone » : 6 mois à partir de la date de départ, pour continuer à progresser sur place (B1 → B2) */
 const PLAN2 = [
   { title: 'S’installer', goal: 'Te débrouiller au quotidien, te faire tes premiers amis et raconter tes premiers jours au passé.',
-    vocab: ['barrio', 'hogar', 'verbos2', 'relaciones', 'cocina'], grammar: ['relato', 'perifrasis2'], dialogues: ['devolucion', 'limpieza', 'gimnasio'], readings: ['barrios', 'horarios'] },
+    vocab: ['barrio', 'hogar', 'verbos2', 'relaciones', 'cocina'], grammar: ['relato', 'perifrasis2'], dialogues: ['devolucion', 'limpieza', 'gimnasio'], readings: ['barrios', 'horarios', 'tapas'] },
   { title: 'Parler de toi et des autres', goal: 'Raconter ce qui s’était passé, préciser avec les relatifs, découvrir les traditions catalanes et voyager.',
-    vocab: ['tiempo', 'fiestas', 'escapadas', 'deporte'], grammar: ['pluscuamperfecto', 'relativos'], dialogues: ['calcotada', 'entrevista', 'tren', 'albergue'], readings: ['catalan', 'castells'] },
+    vocab: ['tiempo', 'fiestas', 'escapadas', 'deporte'], grammar: ['pluscuamperfecto', 'relativos', 'devenir'], dialogues: ['calcotada', 'entrevista', 'tren', 'albergue'], readings: ['catalan', 'castells', 'barca'] },
   { title: 'Donner ton avis', goal: 'Dire ce que tu penses, réagir, douter, comprendre les panneaux et te débrouiller au travail.',
-    vocab: ['opinion', 'oficina', 'cultura', 'universidad'], grammar: ['subjuntivo2', 'se'], dialogues: ['series', 'vecino'], readings: ['gaudi'] },
+    vocab: ['opinion', 'oficina', 'cultura', 'universidad'], grammar: ['subjuntivo2', 'se', 'discurso'], dialogues: ['series', 'vecino'], readings: ['gaudi', 'mar'] },
   { title: 'Imaginer et nuancer', goal: 'Les hypothèses, le subjonctif après « cuando » ou « aunque », les expressions imagées… et ta première Sant Jordi.',
-    vocab: ['expresiones', 'naturaleza'], grammar: ['subjuntivo3', 'condicional'], dialogues: ['santjordi', 'bici'], readings: ['sant-jordi'] },
+    vocab: ['expresiones', 'naturaleza'], grammar: ['subjuntivo3', 'subjperfecto', 'condicional', 'probabilidad'], dialogues: ['santjordi', 'bici'], readings: ['sant-jordi'] },
   { title: 'Comprendre l’actualité', goal: 'Lire la presse, rapporter ce que disent les autres et débattre des sujets qui comptent à Barcelone.',
-    vocab: ['actualidad', 'medioambiente'], grammar: ['indirecto'], dialogues: ['futbol'], readings: ['vivienda'] },
+    vocab: ['actualidad', 'medioambiente'], grammar: ['indirecto', 'pasiva'], dialogues: ['futbol'], readings: ['vivienda', 'turismo'] },
   { title: 'Dernière ligne droite', goal: 'Profiter de chaque conversation, préparer ton départ… et réviser tout ce que tu as appris.',
     vocab: ['playa'], grammar: [], dialogues: ['playa', 'fianza', 'despedida'], readings: ['sant-joan'] },
 ];

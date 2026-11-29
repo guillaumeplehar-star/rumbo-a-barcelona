@@ -109,7 +109,18 @@ function speechMatches(alternatives, expected) {
 }
 
 /** Découpe un texte en phrases (pour les lire une à une : les longues lectures se coupent sur certains navigateurs). */
-const splitSentences = t => (String(t).match(/[^.!?…]+(?:[.!?…]+[»"]?|$)/g) || []).map(s => s.trim()).filter(Boolean);
+/** Découpe un texte en phrases. Un morceau qui commence par une minuscule continue la phrase
+ *  précédente : « ¿Quién es el último?» o «¿Quién da la vez?» reste une seule phrase. */
+function splitSentences(t) {
+  // Le point après un guillemet fermant (« … ?». ) reste avec la phrase
+  const parts = (String(t).match(/[^.!?…]+(?:[.!?…]+(?:[»"”][.!?…]*)?|$)/g) || []).map(s => s.trim()).filter(Boolean);
+  const out = [];
+  for (const p of parts) {
+    if (out.length && /^[«"“(]?[a-zà-ÿ]/.test(p)) out[out.length - 1] += ' ' + p;
+    else out.push(p);
+  }
+  return out;
+}
 
 /**
  * Compare une phrase tapée à la phrase attendue, mot à mot (accents et ponctuation ignorés).
