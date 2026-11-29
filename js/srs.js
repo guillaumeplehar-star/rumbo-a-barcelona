@@ -58,15 +58,17 @@ const Vocab = {
       .map(([id]) => id);
   },
   newWords(theme) { return theme.words.filter(w => SRS.isNew(w.id)); },
+  /** seen : mots appris en cartes mémoire (done : tous) ; r / p : mots dont la dernière réponse était juste
+      en reconnaissance (comprendre) / en restitution (écrire, dire). */
   count(words) {
-    let seen = 0, mastered = 0;
+    const { cards, skills } = Store.state;
+    let seen = 0, mastered = 0, r = 0, p = 0;
     for (const w of words) {
-      const c = Store.state.cards[w.id];
-      if (!c) continue;
-      seen++;
-      if (c.ivl >= MASTERED_IVL) mastered++;
+      const c = cards[w.id], s = skills[w.id];
+      if (c) { seen++; if (c.ivl >= MASTERED_IVL) mastered++; }
+      if (s) { r += s.r; p += s.p; }
     }
-    return { total: words.length, seen, mastered };
+    return { total: words.length, seen, mastered, r, p, done: seen === words.length };
   },
   stats(theme) { return this.count(theme.words); },
   summary() { return this.count(ALL_WORDS); },

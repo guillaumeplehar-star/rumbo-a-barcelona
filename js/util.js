@@ -29,6 +29,7 @@ const dailyPick = (arr, salt = 0) => arr[((dayIndex() * 7 + salt) % arr.length +
 /* ----- Seuils partagés ----- */
 const MASTERED_IVL = 21;   // jours d'intervalle à partir desquels un mot est « maîtrisé »
 const LESSON_PASS = 70;    // % à atteindre pour valider une leçon
+const NEW_BATCH = 10;      // nouveaux mots en plus quand on dépasse sa limite du jour
 
 /* ----- Données texte : une ligne = des champs séparés par « | » ----- */
 const parseRows = raw => raw.trim().split('\n').map(l => l.trim()).filter(Boolean).map(l => l.split('|').map(s => s.trim()));
@@ -146,6 +147,8 @@ function wordDiff(input, expected) {
     html: shown.map((w, i) => (missed.has(i) ? `<mark class="miss">${esc(w)}</mark>` : esc(w))).join(' '),
     hits: found.size, total: m,
     ok: found.size === m && n === m,
+    // Part juste de la phrase : les mots en trop comptent aussi comme des erreurs
+    score: Math.max(m, n) ? found.size / Math.max(m, n) : 0,
   };
 }
 

@@ -21,6 +21,8 @@ const Store = (() => {
       conjGroup: 'all',
     },
     cards: {},      // id du mot -> état de répétition espacée
+    skills: {},     // id du mot -> { r: reconnaissance, p: restitution (1 = dernière réponse juste), t : date (ms) }
+    dictee: {},     // id du thème (ou « ph:… » pour les phrases) -> meilleur score de dictée (%)
     xp: {},         // 'AAAA-MM-JJ' -> XP gagnés ce jour-là
     newSeen: {},    // 'AAAA-MM-JJ' -> nouveaux mots découverts
     lessons: {},    // id leçon -> meilleur score (%)
@@ -31,6 +33,9 @@ const Store = (() => {
 
   const DATE = /^\d{4}-\d{2}-\d{2}$/;
   const CARD_FIELDS = ['ivl', 'ease', 'reps', 'lapses', 'due', 't'];
+  // Codes de transfert : score d'un mot = [r + 2 × p, minutes depuis le 1ᵉʳ janvier 2026] (plus court que des ms)
+  const SKILL_EPOCH = Date.UTC(2026, 0, 1);
+  const skillToCode = k => [k.r + 2 * k.p, Math.floor((k.t - SKILL_EPOCH) / 6e4)];
   const isObj = x => !!x && typeof x === 'object' && !Array.isArray(x);
   const isNum = x => typeof x === 'number' && Number.isFinite(x);
   const entries = x => Object.entries(isObj(x) ? x : {});
@@ -65,16 +70,31 @@ const Store = (() => {
         cards[id] = { ivl: c.ivl, ease: c.ease, reps: c.reps, lapses: c.lapses, due: c.due, t };
       }
     }
+    // Reconnaissance (r) et restitution (p) : 1 si la dernière réponse était juste ; t = date de la dernière réponse
+    const skills = {};
+    const addSkill = (id, r, p, t) => { if ([r, p, t].every(isNum)) skills[id] = { r: r ? 1 : 0, p: p ? 1 : 0, t }; };
+    const fromCode = (id, rp, min) => { if (isNum(rp) && isNum(min)) addSkill(id, rp & 1, rp & 2, SKILL_EPOCH + min * 6e4); };
+    for (const [id, s] of entries(raw.skills)) if (isObj(s)) addSkill(id, s.r, s.p, s.t);
+    // Code de transfert : le score suit la carte du mot, ou se trouve dans « sk » pour un mot sans carte
+    for (const [id, rc] of entries(raw.cards)) if (Array.isArray(rc)) fromCode(id, rc[6], rc[7]);
+    for (const [id, a] of entries(raw.sk)) if (Array.isArray(a)) fromCode(id, a[0], a[1]);
+    if (raw.skills === undefined && raw.sk === undefined) {
+      // Sauvegarde d'avant la séparation : un mot réussi en cartes mémoire compte comme reconnu
+      for (const [id, c] of Object.entries(cards)) if (c.reps > 0) skills[id] = { r: 1, p: 0, t: c.t };
+    }
     const flags = x => Object.fromEntries(entries(x).filter(([, done]) => done).map(([k]) => [k, true]));
     const numbers = (x, fix = n => n) => Object.fromEntries(entries(x).filter(([, n]) => isNum(n)).map(([k, n]) => [k, fix(n)]));
+    const percent = n => Math.max(0, Math.min(100, Math.round(n)));
     return {
       v: 1,
       created: DATE.test(raw.created) ? raw.created : d.created,
       settings,
       cards,
+      skills,
+      dictee: numbers(raw.dictee, percent),
       xp: numbers(raw.xp),
       newSeen: numbers(raw.newSeen),
-      lessons: numbers(raw.lessons, n => Math.max(0, Math.min(100, Math.round(n)))),
+      lessons: numbers(raw.lessons, percent),
       dialogues: flags(raw.dialogues),
       readings: flags(raw.readings),
       missions: flags(raw.missions),
@@ -89,11 +109,21 @@ const Store = (() => {
   /** Fusionne la progression b dans a sans rien perdre, et compte ce que b a apporté.
       Chaque mot garde sa version la plus récente (à égalité, celle de a) ; XP, nouveaux mots et scores : le maximum par jour. */
   function merge(a, b) {
-    const n = { cards: 0, lessons: 0, dialogues: 0, readings: 0, missions: 0 };
+    const n = { cards: 0, lessons: 0, dialogues: 0, readings: 0, missions: 0, dictee: 0 };
+    const words = new Set();   // mots mis à jour (révision ou score)
     const cards = { ...a.cards };
     for (const [id, c] of Object.entries(b.cards)) {
-      if (!cards[id] || c.t > cards[id].t) { cards[id] = c; n.cards++; }
+      if (!cards[id] || c.t > cards[id].t) { cards[id] = c; words.add(id); }
     }
+    // Reconnaissance et restitution : la réponse la plus récente l'emporte
+    const skills = { ...a.skills };
+    for (const [id, s] of Object.entries(b.skills)) {
+      const o = skills[id];
+      if (o && s.t <= o.t) continue;
+      skills[id] = s;
+      if (!o || s.r !== o.r || s.p !== o.p) words.add(id);
+    }
+    n.cards = words.size;
     const max = (x, y, count) => {
       const out = { ...x };
       for (const [k, v] of Object.entries(y)) {
@@ -115,7 +145,8 @@ const Store = (() => {
     };
     return {
       state: {
-        v: 1, created: a.created < b.created ? a.created : b.created, settings, cards,
+        v: 1, created: a.created < b.created ? a.created : b.created, settings, cards, skills,
+        dictee: max(a.dictee, b.dictee, 'dictee'),
         xp: max(a.xp, b.xp), newSeen: max(a.newSeen, b.newSeen), lessons: max(a.lessons, b.lessons, 'lessons'),
         dialogues: union('dialogues'), readings: union('readings'), missions: union('missions'),
       },
@@ -182,6 +213,20 @@ const Store = (() => {
     /** Nouveaux mots qu'on peut encore découvrir aujourd'hui. */
     newQuota() { return Math.max(0, api.state.settings.newPerDay - api.newSeenToday()); },
     lessonPassed(id) { return (api.state.lessons[id] ?? 0) >= LESSON_PASS; },
+    /** Réponse à un exercice de vocabulaire. kind : 'r' (reconnaître : QCM, dictée, carte espagnol → français)
+        ou 'p' (restituer : écriture, prononciation, carte français → espagnol). */
+    markSkill(id, kind, ok) {
+      const s = api.state.skills[id] ||= { r: 0, p: 0, t: 0 };
+      s[kind] = ok ? 1 : 0;
+      s.t = Date.now();
+      api.save();
+    },
+    /** Garde le meilleur score (%) d'une leçon (store = 'lessons') ou d'une dictée ('dictee') ; renvoie l'ancien. */
+    saveBest(store, key, pct) {
+      const prev = api.state[store][key];
+      if (prev == null || pct > prev) { api.state[store][key] = pct; api.save(); }
+      return prev;
+    },
     planStart() { return api.state.settings.planStart || api.state.created; },
 
     exportJson() { return JSON.stringify(api.state, null, 2); },
@@ -202,7 +247,13 @@ const Store = (() => {
       const data = {
         v: 1, created: s.created,
         settings: { name: st.name, departure: st.departure, planStart: st.planStart },
-        cards: Object.fromEntries(Object.entries(s.cards).map(([id, c]) => [id, [c.ivl, +c.ease.toFixed(2), c.reps, c.lapses, c.due, c.t]])),
+        // Le score d'un mot suit sa carte : ne pas répéter les ~1 500 identifiants garde le code assez court pour une messagerie
+        cards: Object.fromEntries(Object.entries(s.cards).map(([id, c]) => {
+          const k = s.skills[id];
+          return [id, [c.ivl, +c.ease.toFixed(2), c.reps, c.lapses, c.due, c.t, ...(k ? skillToCode(k) : [])]];
+        })),
+        sk: Object.fromEntries(Object.entries(s.skills).filter(([id]) => !s.cards[id]).map(([id, k]) => [id, skillToCode(k)])),
+        dictee: s.dictee,
         xp: s.xp, newSeen: s.newSeen, lessons: s.lessons, dialogues: s.dialogues, readings: s.readings, missions: s.missions,
       };
       let bytes = new TextEncoder().encode(JSON.stringify(data)), kind = 'j';
@@ -231,8 +282,10 @@ const Store = (() => {
     if (!e.newValue) api.state = load();
     else {
       try {
-        const other = sanitize(JSON.parse(e.newValue));
+        const raw = JSON.parse(e.newValue), other = sanitize(raw);
         api.state = { ...merge(api.state, other).state, settings: other.settings };
+        // L'autre fenêtre a encore l'ancienne version : elle a réécrit la sauvegarde sans les scores, on les remet
+        if (raw && raw.skills === undefined) api.save();
       } catch (err) { console.warn(err); }
     }
     document.dispatchEvent(new CustomEvent('store-sync'));

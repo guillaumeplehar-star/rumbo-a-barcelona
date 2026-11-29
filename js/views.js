@@ -4,20 +4,37 @@
 const Views = {};
 const daysToDeparture = () => keyToIndex(Store.settings.departure) - dayIndex();
 
-/* ---------- Plan : 8 semaines avant le départ, puis 6 mois à Barcelone ---------- */
+/* ---------- Plan : 8 étapes réparties jusqu'au départ, puis 6 mois à Barcelone ---------- */
 const MONTH = 30.44;   // jours
+const NEW_PER_DAY = [5, 10, 15, 20, 30];   // choix du réglage « nouveaux mots par jour »
 const Plan = {
-  start() { return keyToIndex(Store.planStart()); },
   dep() { return keyToIndex(Store.settings.departure); },
-  currentWeek() { return Math.max(0, Math.min(PLAN.length - 1, Math.floor((dayIndex() - this.start()) / 7))); },
-  /** Étape en cours : une semaine avant le départ (phase 1), un mois sur place ensuite (phase 2). */
+  /** Premier jour de chacune des 8 étapes, puis le jour du départ. Les étapes se partagent le temps entre le début
+      de la préparation et le départ : plus il est proche, plus elles sont courtes (au moins un jour chacune). */
+  steps() {
+    const dep = this.dep(), start = Math.min(keyToIndex(Store.planStart()), dep - PLAN.length);
+    return Array.from({ length: PLAN.length + 1 }, (_, i) => start + Math.round(i * (dep - start) / PLAN.length));
+  },
+  /** Étape en cours : avant le départ (phase 1), puis un mois sur place (phase 2). */
   current() {
     const today = dayIndex(), dep = this.dep();
-    if (today < dep) { const i = this.currentWeek(); return { phase: 1, i, block: PLAN[i] }; }
+    if (today < dep) {
+      const steps = this.steps();
+      let i = 0;
+      while (i < PLAN.length - 1 && steps[i + 1] <= today) i++;
+      return { phase: 1, i, block: PLAN[i] };
+    }
     const i = Math.min(PLAN2.length - 1, Math.floor((today - dep) / MONTH));
     return { phase: 2, i, block: PLAN2[i] };
   },
   monthStart(i) { return this.dep() + Math.round(i * MONTH); },
+  /** Rythme pour découvrir avant le départ tous les mots du plan d'avant le départ (null une fois parti). */
+  pace() {
+    const days = daysToDeparture();
+    if (days <= 0) return null;
+    const left = PLAN.flatMap(w => w.vocab).reduce((n, id) => { const s = Vocab.stats(Vocab.theme(id)); return n + s.total - s.seen; }, 0);
+    return { days, left, perDay: Math.ceil(left / days) };
+  },
   /** Éléments d'une étape, avec leur état « terminé » calculé une seule fois. */
   items(w) {
     return [
@@ -28,7 +45,7 @@ const Plan = {
     ].map(it => ({ ...it, done: this.isDone(it) }));
   },
   isDone(it) {
-    if (it.type === 'vocab') { const s = Vocab.stats(Vocab.theme(it.id)); return s.seen / s.total >= 0.8; }
+    if (it.type === 'vocab') return Vocab.stats(Vocab.theme(it.id)).done;
     if (it.type === 'grammar') return Store.lessonPassed(it.id);
     if (it.type === 'reading') return !!Store.state.readings[it.id];
     return !!Store.state.dialogues[it.id];
@@ -53,7 +70,7 @@ function planItemRow(it) {
   }
   return `<a class="todo ${it.done ? 'done' : ''}" href="${href}">
     <span class="todo-check">${it.done ? '✓' : ''}</span><span class="todo-icon">${icon}</span>
-    <span class="todo-main"><span class="todo-kind">${kind}</span><span>${esc(label)}</span></span>
+    <span class="todo-main"><span class="todo-kind">${it.late ? 'À finir · ' : ''}${kind}</span><span>${esc(label)}</span></span>
     <span class="muted small nowrap">${extra}</span></a>`;
 }
 
@@ -166,18 +183,23 @@ Views.home = el => {
   const streak = Store.streak();
   const cur = Plan.current(), week = cur.block;
   const items = Plan.items(week);
-  const pending = items.filter(i => !i.done).slice(0, 4);
+  // Ce qui reste des étapes précédentes passe en premier (un thème laissé à 30/37, par exemple)
+  // (au plus 2 s'il y a de quoi faire dans l'étape en cours, pour qu'elle reste visible)
+  const now = items.filter(i => !i.done);
+  const late = (cur.phase === 1 ? PLAN : PLAN2).slice(0, cur.i)
+    .flatMap(w => Plan.items(w)).filter(i => !i.done).map(i => ({ ...i, late: true }));
+  const pending = [...late.slice(0, Math.max(2, 4 - now.length)), ...now].slice(0, 4);
   const [pEs, pFr] = dailyPick(PHRASES);
   const tip = dailyPick(TIPS, 3);
   const h = new Date().getHours();
   const hello = h < 13 ? '¡Buenos días' : h < 21 ? '¡Buenas tardes' : '¡Buenas noches';
-  const nextTheme = [...PLAN, ...PLAN2].flatMap(w => w.vocab).find(id => { const st = Vocab.stats(Vocab.theme(id)); return st.seen < st.total; }) || 'bases';
+  const nextTheme = [...PLAN, ...PLAN2].flatMap(w => w.vocab).find(id => !Vocab.stats(Vocab.theme(id)).done) || 'bases';
   // Sur place : une mission par jour, tirée parmi celles qui restent
   const todo = MISSION_LIST.filter(m => !Store.state.missions[m.id]);
   const mission = days <= 0 && todo.length ? dailyPick(todo, 5) : null;
 
   let title, sub;
-  if (days > 1) { title = `J-${days} avant Barcelone`; sub = days > 14 ? `Encore ${Math.round(days / 7)} semaines pour te préparer. ¡Vamos!` : 'Dernière ligne droite, tu vas y arriver !'; }
+  if (days > 1) { title = `J-${days} avant Barcelone`; sub = days > 14 ? `Encore ${spanLabel(days)} pour te préparer. ¡Vamos!` : 'Dernière ligne droite, tu vas y arriver !'; }
   else if (days === 1) { title = 'Départ demain ! 🎒'; sub = 'Une dernière révision avant de faire ta valise ?'; }
   else if (days === 0) { title = '¡Hoy es el gran día! ✈️'; sub = 'Bon voyage, et profite de chaque instant.'; }
   else { title = `Día ${1 - days} en Barcelona ☀️`; sub = 'Continue à pratiquer : chaque jour sur place compte double !'; }
@@ -218,11 +240,11 @@ Views.home = el => {
   </section>` : ''}
 
   <section class="card">
-    <div class="row-between wrap gap-s"><h2>${cur.phase === 1 ? `🗓️ Semaine ${cur.i + 1}` : `☀️ Mois ${cur.i + 1} à Barcelone`} · ${esc(week.title)}</h2><a href="#/plan" class="link">Tout le plan →</a></div>
+    <div class="row-between wrap gap-s"><h2>${cur.phase === 1 ? `🗓️ Étape ${cur.i + 1}/${PLAN.length}` : `☀️ Mois ${cur.i + 1} à Barcelone`} · ${esc(week.title)}</h2><a href="#/plan" class="link">Tout le plan →</a></div>
     <p class="muted">${week.goal}</p>
     ${progressBar(Plan.progress(items))}
     <div class="todo-list">${pending.length ? pending.map(planItemRow).join('')
-      : `<p class="center">✅ ${cur.phase === 1 ? 'Semaine terminée' : 'Mois terminé'}, bravo ! Avance dans le plan, révise ou relève une mission.</p>`}</div>
+      : `<p class="center">✅ ${cur.phase === 1 ? 'Étape terminée' : 'Mois terminé'}, bravo ! Avance dans le plan, révise ou relève une mission.</p>`}</div>
   </section>
 
   <div class="grid-2">
@@ -270,8 +292,8 @@ Views.vocab = el => {
   <div id="browse">${levelChips('vocab', VOCAB)}
   <div class="theme-grid" id="grid">${VOCAB.map(t => {
     const s = Vocab.stats(t);
-    return cardLink({ href: `#/vocab/${t.id}`, icon: t.icon, title: t.title, level: t.level, done: s.seen === s.total,
-      meta: `${s.seen}/${s.total} mots${s.mastered ? ` · ${s.mastered} 🏆` : ''}`, progress: s.seen / s.total });
+    return cardLink({ href: `#/vocab/${t.id}`, icon: t.icon, title: t.title, level: t.level, done: s.done,
+      meta: `${s.seen}/${s.total} mots${s.r || s.p ? ` · <span title="reconnus">👁️ ${s.r}</span> · <span title="restitués">🗣️ ${s.p}</span>` : ''}`, progress: s.seen / s.total });
   }).join('')}</div></div>`;
   const q = $('#q', el), res = $('#results', el), grid = $('#browse', el);
   bindLevelChips(el, 'vocab', VOCAB, $('#grid', el));
@@ -294,19 +316,32 @@ Views.theme = (el, id) => {
   const s = Vocab.stats(t);
   const due = Vocab.dueIds(id).length;
   const lang = t.words[0].lang;
-  const modes = [
-    { m: 'flash', icon: '🃏', title: 'Cartes mémoire', sub: `${Math.min(Vocab.newWords(t).length, Store.newQuota())} nouveaux · ${due} à revoir` },
-    { m: 'qcm', icon: '✅', title: 'QCM', sub: 'Choisis la bonne traduction' },
-    { m: 'write', icon: '✍️', title: 'Écriture', sub: `Écris le mot en ${langName(lang)}` },
-    { m: 'listen', icon: '🎧', title: 'Dictée', sub: 'Écris ce que tu entends' },
-  ];
-  if (Speech.canListen) modes.push({ m: 'speak', icon: '🎤', title: 'Prononciation', sub: 'Dis le mot à voix haute' });
+  const dict = Store.state.dictee[t.id];
+  const mode = (m, icon, title, sub, cls = '') => `<a class="mode-card ${cls}" href="#/study/${m}/${t.id}"><span class="mode-icon">${icon}</span><span><b>${title}</b><br><span class="muted small">${sub}</span></span></a>`;
+  const newCount = Math.min(Vocab.newWords(t).length, Store.newQuota());
+  const skill = (icon, title, sub, n, modes) => `<section class="card skill-card">
+      <div class="row-between gap-s"><h2>${icon} ${title}</h2><span class="skill-count">${n}<small> / ${s.total}</small></span></div>
+      ${progressBar(n / s.total, 'bar-xs')}
+      <p class="muted small">${sub}</p>
+      <div class="mode-grid">${modes.join('')}</div>
+    </section>`;
 
   el.innerHTML = `
   <a class="back" href="#/vocab">← Vocabulaire</a>
   ${pageHead(t.icon, esc(t.title), t.note || `${s.total} mots · ${s.seen} vus · ${s.mastered} maîtrisés`, levelBadge(t.level))}
   ${progressBar(s.seen / s.total, 'bar-lg')}
-  <div class="mode-grid">${modes.map(m => `<a class="mode-card" href="#/study/${m.m}/${t.id}"><span class="mode-icon">${m.icon}</span><span><b>${m.title}</b><br><span class="muted small">${m.sub}</span></span></a>`).join('')}</div>
+  ${mode('flash', '🃏', 'Cartes mémoire', `${newCount} nouveau${newCount > 1 ? 'x' : ''} · ${due} à revoir — pour apprendre et réviser, dans les deux sens`, 'main')}
+  <div class="skill-grid">
+    ${skill('👁️', 'Reconnaître', 'Comprendre un mot que tu lis ou que tu entends.', s.r, [
+      mode('qcm', '✅', 'QCM', 'Choisis la bonne traduction'),
+      mode('listen', '🎧', 'Dictée', dict != null ? `Meilleur score : <b>${dict} %</b>` : 'Écris ce que tu entends'),
+    ])}
+    ${skill('🗣️', 'Restituer', `Retrouver le mot ${langName(lang)} tout seul, à l’écrit et à l’oral.`, s.p, [
+      mode('write', '✍️', 'Écriture', `Écris le mot en ${langName(lang)}`),
+      ...(Speech.canListen ? [mode('speak', '🎤', 'Prononciation', 'Dis le mot à voix haute')] : []),
+    ])}
+  </div>
+  <p class="muted small">Un mot compte comme reconnu ou restitué quand ta dernière réponse était juste. Les cartes mémoire comptent aussi : espagnol → français pour reconnaître, français → espagnol pour restituer.</p>
   <div class="row-between"><h2>Liste des mots</h2><button class="btn btn-ghost btn-sm" id="playall">▶ Tout écouter</button></div>
   <div class="legend muted small"><span><i class="dot dot-new"></i> nouveau</span><span><i class="dot dot-learning"></i> en cours</span><span><i class="dot dot-due"></i> à revoir</span><span><i class="dot dot-mastered"></i> maîtrisé</span></div>
   <div class="card word-list">${t.words.map(w => wordRow(w)).join('')}</div>`;
@@ -324,6 +359,7 @@ Views.study = (el, mode, id, query) => {
   const theme = special ? null : Vocab.theme(id);
   if (!special && !theme) return Views.notFound(el);
   const back = { review: '#/', hard: '#/progress' }[id] || `#/vocab/${id}`;
+  const moreHref = theme && `#/study/flash/${theme.id}?more`;   // nouveaux mots au-delà de la limite du jour
   let items;
 
   if (id === 'hard') {
@@ -336,13 +372,13 @@ Views.study = (el, mode, id, query) => {
   } else if (mode === 'flash') {
     const due = shuffle(Vocab.dueIds(theme && theme.id).map(i => WORD_BY_ID.get(i))).slice(0, 150);
     const newWords = theme ? Vocab.newWords(theme) : [];
-    items = [...due, ...newWords.slice(0, query.has('more') ? 10 : Store.newQuota())];
+    items = [...due, ...newWords.slice(0, query.has('more') ? NEW_BATCH : Store.newQuota())];
     if (!items.length) {
       const msg = !theme ? 'Aucune carte à réviser pour le moment. Reviens demain, ou apprends de nouveaux mots.'
         : newWords.length ? `Tu as atteint ta limite de ${Store.settings.newPerDay} nouveaux mots pour aujourd’hui. Tu peux continuer si tu as la forme !`
         : 'Tu as vu tous les mots de ce thème et aucune révision n’est due.';
       el.innerHTML = endScreen('🎉', 'Tout est à jour !', `<p class="muted">${msg}</p>`,
-        `${theme && newWords.length ? `<a class="btn btn-primary btn-lg" href="#/study/flash/${theme.id}?more">Apprendre 10 mots de plus</a>` : ''}
+        `${theme && newWords.length ? `<a class="btn btn-primary btn-lg" href="${moreHref}">Apprendre ${Math.min(NEW_BATCH, newWords.length)} mot${newWords.length > 1 ? 's' : ''} de plus</a>` : ''}
         ${theme ? `<a class="btn btn-ghost btn-lg" href="#/study/qcm/${theme.id}">Faire un QCM</a>` : `<a class="btn btn-primary btn-lg" href="#/vocab">Choisir un thème</a>`}
         <a class="btn btn-ghost btn-lg" href="${back}">Retour</a>`);
       return;
@@ -350,14 +386,12 @@ Views.study = (el, mode, id, query) => {
   } else if (!theme) {
     const seen = ALL_WORDS.filter(w => !SRS.isNew(w.id));
     items = sample(seen.length >= 4 ? seen : Vocab.theme('bases').words, 15);
-  } else if (mode === 'qcm') {
-    items = sample(theme.words, 12);
   } else {
-    // Écrire / écouter / dire : d'abord les mots déjà vus
+    // QCM, écrire, écouter, dire : d'abord les mots déjà appris (au QCM, un mot jamais vu se devine au hasard)
     const seen = theme.words.filter(w => !SRS.isNew(w.id));
     items = [...shuffle(seen), ...shuffle(Vocab.newWords(theme))].slice(0, 12);
   }
-  runSession(el, { mode, items, back, pool: theme ? theme.words : ALL_WORDS });
+  runSession(el, { mode, items, back, theme, moreHref, pool: theme ? theme.words : ALL_WORDS });
 };
 
 /* ================= GRAMMAIRE ================= */
@@ -452,8 +486,7 @@ Views.lesson = (el, id) => {
     });
     const pct = Math.round(ok / exs.length * 100);
     const wasPassed = Store.lessonPassed(g.id);
-    Store.state.lessons[g.id] = Math.max(Store.state.lessons[g.id] ?? 0, pct);
-    Store.save();
+    Store.saveBest('lessons', g.id, pct);
     const passed = pct >= LESSON_PASS;
     const xp = ok * 2 + (passed && !wasPassed ? 20 : 0);
     Store.addXp(xp);
@@ -723,11 +756,14 @@ function quizBlock(box, quiz, retryHint, onDone) {
   });
 }
 
+/** Clé du meilleur score de dictée de phrases (src = id d'un dialogue, ou « all »). */
+const phraseKey = src => `ph:${src}`;
 /** Encadré vers les exercices de phrases (src = id d'un dialogue, ou « all »). */
 function practiceCard(src, title) {
+  const best = Store.state.dictee[phraseKey(src)];
   return `<section class="card card-accent"><div class="row-between wrap gap-s">
     <div><h2>🧩 ${title}</h2><p class="muted small">Remets les mots dans l’ordre, ou écris ce que tu entends : idéal pour la grammaire et l’oreille.</p></div>
-    <div class="chip-row no-mt"><a class="chip" href="#/phrases/build/${src}">🧩 Construire des phrases</a><a class="chip" href="#/phrases/dictee/${src}">🎧 Dictée de phrases</a></div>
+    <div class="chip-row no-mt"><a class="chip" href="#/phrases/build/${src}">🧩 Construire des phrases</a><a class="chip" href="#/phrases/dictee/${src}">🎧 Dictée de phrases${best != null ? ` <small>· ${best} %</small>` : ''}</a></div>
   </div></section>`;
 }
 
@@ -745,7 +781,7 @@ Views.phrases = (el, mode, src) => {
   const max = mode === 'build' ? 12 : 16;
   const fit = s => { const n = s.split(/\s+/).length; return n >= 3 && n <= max; };
   const items = sample(pool.filter(p => fit(p.es)), d ? 8 : 12).map(p => ({ ...p, lang: 'es', sentence: true }));
-  runSession(el, { mode, items, back: d ? `#/dialogues/${d.id}` : '#/dialogues', pool: [] });
+  runSession(el, { mode, items, back: d ? `#/dialogues/${d.id}` : '#/dialogues', scoreKey: phraseKey(src), pool: [] });
 };
 
 /* ================= LECTURES ================= */
@@ -825,24 +861,58 @@ Views.missions = el => {
 };
 
 /* ================= PLAN ================= */
+/** « 5 jours », « 3 semaines »… */
+function spanLabel(days) {
+  return days < 14 ? `${days} jour${days > 1 ? 's' : ''}` : `${Math.round(days / 7)} semaines`;
+}
+/** Encadré « ton rythme » : combien de nouveaux mots par jour pour tout voir avant le départ. */
+function paceCard() {
+  const pace = Plan.pace();
+  if (!pace || !pace.left) return '';
+  const cur = Store.settings.newPerDay, top = NEW_PER_DAY.at(-1);
+  const fit = NEW_PER_DAY.find(n => n >= pace.perDay) || top;
+  const later = 'garde les derniers thèmes pour tes premières semaines sur place.';
+  let advice, btn = '';
+  if (pace.perDay <= cur) advice = `Avec ton réglage actuel (<b>${cur} par jour</b>), tu les auras tous vus à temps 👍`;
+  else {
+    advice = `Ton réglage actuel est de ${cur} par jour.`;
+    if (pace.perDay > top) advice += ` Tu n’auras pas le temps de tout voir : ${fit > cur ? `passe à ${fit} par jour, et ` : ''}${later}`;
+    else if (pace.perDay > 20) advice += ` C’est un rythme soutenu : si c’est trop, ${later}`;
+    if (fit > cur) btn = `<button class="btn btn-primary" id="pace-set" data-n="${fit}" type="button">Passer à ${fit} nouveaux mots par jour</button>`;
+  }
+  return `<section class="card card-accent">
+    <h2>⏱️ Ton rythme</h2>
+    <p>Il reste <b>${pace.left} mots</b> à découvrir dans les thèmes d’avant le départ, et <b>${spanLabel(pace.days)}</b> : compte environ <b>${pace.perDay} nouveaux mots par jour</b>. ${advice}</p>
+    ${btn}
+  </section>`;
+}
+
 Views.plan = el => {
-  const cur = Plan.current(), start = Plan.start(), dep = Plan.dep();
+  const cur = Plan.current(), steps = Plan.steps(), start = steps[0], dep = Plan.dep();
   const block = (w, i, phase, num, from, to) => {
     const items = Plan.items(w), p = Plan.progress(items), now = cur.phase === phase && cur.i === i;
+    const dates = to > from ? `${formatDay(from)} → ${formatDay(to)}` : formatDay(from);
     return `<section class="card week ${now ? 'current' : ''} ${p === 1 ? 'complete' : ''}">
       <div class="row-between wrap gap-s"><h2><span class="week-num">${num}</span> ${esc(w.title)} ${p === 1 ? '✅' : ''}</h2>
-      <span class="muted small">${now ? `<b class="now">${phase === 1 ? 'cette semaine' : 'ce mois-ci'}</b> · ` : ''}${formatDay(from)} → ${formatDay(to)}</span></div>
+      <span class="muted small">${now ? `<b class="now">${phase === 1 ? 'en cours' : 'ce mois-ci'}</b> · ` : ''}${dates}${phase === 1 ? ` (${spanLabel(to - from + 1)})` : ''}</span></div>
       <p class="muted">${w.goal}</p>${progressBar(p)}
       <div class="todo-list">${items.map(planItemRow).join('')}</div></section>`;
   };
   el.innerHTML = `
-  ${pageHead('', '🗓️ Mon plan', `Avant le départ (le ${formatDay(dep, { weekday: 'long', day: 'numeric', month: 'long' })}), 8 semaines pour poser les bases. Puis, à Barcelone, 6 mois pour passer du B1 au B2. 20 à 30 minutes par jour suffisent — avance à ton rythme, l’ordre n’est qu’une suggestion.`)}
+  ${pageHead('', '🗓️ Mon plan', `Avant le départ (le ${formatDay(dep, { weekday: 'long', day: 'numeric', month: 'long' })}), ${PLAN.length} étapes pour poser les bases, réparties sur les ${spanLabel(dep - start)} entre le ${formatDay(start)} et ton départ (environ ${spanLabel(steps[1] - start)} chacune). Puis, à Barcelone, 6 mois pour passer du B1 au B2. Avance à ton rythme : l’ordre n’est qu’une suggestion.`)}
+  ${paceCard()}
   <h2 class="phase-title">✈️ Avant le départ</h2>
-  ${PLAN.map((w, i) => block(w, i, 1, `S${i + 1}`, start + i * 7, start + i * 7 + 6)).join('')}
+  ${PLAN.map((w, i) => block(w, i, 1, `Étape ${i + 1}`, steps[i], steps[i + 1] - 1)).join('')}
   <h2 class="phase-title">☀️ À Barcelone</h2>
   <p class="muted">Sur place, complète le plan avec les <a href="#/missions" class="link">missions</a> : de vrais défis à relever dans la vie de tous les jours.</p>
-  ${PLAN2.map((w, i) => block(w, i, 2, `M${i + 1}`, Plan.monthStart(i), Plan.monthStart(i + 1) - 1)).join('')}
-  <p class="muted small center">Un thème de vocabulaire est validé quand tu as vu 80 % de ses mots, une leçon à partir de ${LESSON_PASS} %, un dialogue ou une lecture quand tu as réussi son quiz. Tu peux changer les dates dans les <a href="#/settings" class="link">réglages</a>.</p>`;
+  ${PLAN2.map((w, i) => block(w, i, 2, `Mois ${i + 1}`, Plan.monthStart(i), Plan.monthStart(i + 1) - 1)).join('')}
+  <p class="muted small center">Un thème de vocabulaire est validé quand tu as appris tous ses mots en cartes mémoire, une leçon à partir de ${LESSON_PASS} %, un dialogue ou une lecture quand tu as réussi son quiz. Les étapes s’adaptent à ta date de départ : tu peux la changer dans les <a href="#/settings" class="link">réglages</a>.</p>`;
+  const ps = $('#pace-set', el);
+  if (ps) ps.onclick = () => {
+    Store.set('newPerDay', +ps.dataset.n);
+    toast(`C’est noté : ${ps.dataset.n} nouveaux mots par jour`, 'ok');
+    route();
+  };
 };
 
 /* ================= PROGRÈS ================= */
@@ -877,6 +947,14 @@ Views.progress = el => {
   const missions = MISSION_LIST.filter(m => s.missions[m.id]).length;
   const hard = Vocab.hard(12);
   const dayLabel = d => (d === 0 ? 'auj.' : d === 1 ? 'dem.' : formatDay(today + d, { weekday: 'short' }));
+  const sum = Vocab.summary(), N = sum.total;
+  // Meilleurs scores de dictée : thèmes de vocabulaire, puis phrases de tous les dialogues, puis de chaque dialogue
+  const dictRows = [
+    ...VOCAB.map(t => [`${t.icon} ${esc(t.title)}`, s.dictee[t.id], `#/vocab/${t.id}`]),
+    ['🧩 Phrases de tous les dialogues', s.dictee[phraseKey('all')], '#/dialogues'],
+    ...DIALOGUES.map(d => [`${d.icon} Phrases · ${esc(d.title)}`, s.dictee[phraseKey(d.id)], `#/dialogues/${d.id}`]),
+  ].filter(r => r[1] != null);
+  const dictAvg = dictRows.length ? Math.round(dictRows.reduce((a, r) => a + r[1], 0) / dictRows.length) : 0;
 
   el.innerHTML = `
   ${pageHead('', '📈 Mes progrès', 'Ton travail jour après jour, les révisions qui t’attendent et les mots qui te résistent.')}
@@ -900,6 +978,8 @@ Views.progress = el => {
       <h2>📚 Tes ${ALL_WORDS.length} mots</h2>
       <div class="stack" role="img" aria-label="Répartition des mots par état">${order.map(k => (counts[k] ? `<span class="dot-${k}" style="flex:${counts[k]}" title="${STATUS_LABEL[k]} : ${counts[k]}"></span>` : '')).join('')}</div>
       <div class="legend muted small">${order.map(k => `<span><i class="dot dot-${k}"></i> ${STATUS_LABEL[k].toLowerCase()} : <b>${counts[k]}</b></span>`).join('')}</div>
+      <div class="kv"><span>👁️ Mots reconnus <small class="muted">(lire, entendre)</small></span><b>${sum.r} / ${N}</b></div>${progressBar(sum.r / N, 'bar-xs')}
+      <div class="kv"><span>🗣️ Mots restitués <small class="muted">(écrire, dire)</small></span><b>${sum.p} / ${N}</b></div>${progressBar(sum.p / N, 'bar-xs')}
       <div class="kv"><span>📖 Leçons validées</span><b>${lessons} / ${GRAMMAR.length}</b></div>${progressBar(lessons / GRAMMAR.length, 'bar-xs')}
       <div class="kv"><span>💬 Dialogues terminés</span><b>${dials} / ${DIALOGUES.length}</b></div>${progressBar(dials / DIALOGUES.length, 'bar-xs')}
       <div class="kv"><span>📰 Lectures lues</span><b>${reads} / ${READINGS.length}</b></div>${progressBar(reads / READINGS.length, 'bar-xs')}
@@ -918,6 +998,13 @@ Views.progress = el => {
       ${hard.length ? `<div class="chip-row no-mt"><a class="chip" href="#/study/write/hard">✍️ Les écrire</a><a class="chip" href="#/study/qcm/hard">✅ QCM</a><a class="chip" href="#/study/listen/hard">🎧 Dictée</a></div>` : ''}</div>
     ${hard.length ? `<div class="word-list flush">${hard.map(w => wordRow(w, { theme: true })).join('')}</div>`
       : '<p class="muted">Aucun pour l’instant 👏 Les mots où tu te trompes apparaîtront ici.</p>'}
+  </section>
+
+  <section class="card">
+    <div class="row-between wrap gap-s"><h2>🎧 Tes dictées</h2>${dictRows.length ? `<span class="muted small">moyenne : <b>${dictAvg} %</b></span>` : ''}</div>
+    ${dictRows.length ? `<p class="muted small">Ton meilleur score dans chaque dictée (mots d’un thème, ou phrases des dialogues).</p>
+      <div class="dict-list">${dictRows.map(([label, pct, href]) => `<a class="dict-row" href="${href}"><span>${label}</span><b>${pct} %</b>${progressBar(pct / 100, 'bar-xs')}</a>`).join('')}</div>`
+      : '<p class="muted">Fais une dictée dans un thème de vocabulaire (🎧) ou avec les phrases des dialogues : ton score apparaîtra ici.</p>'}
   </section>`;
 };
 
@@ -929,6 +1016,7 @@ const mergeMessage = ch => {
   if (ch.dialogues) parts.push(`${ch.dialogues} dialogue${ch.dialogues > 1 ? 's' : ''}`);
   if (ch.readings) parts.push(`${ch.readings} lecture${ch.readings > 1 ? 's' : ''}`);
   if (ch.missions) parts.push(`${ch.missions} mission${ch.missions > 1 ? 's' : ''}`);
+  if (ch.dictee) parts.push(`${ch.dictee} score${ch.dictee > 1 ? 's' : ''} de dictée`);
   return parts.length ? `Fusion réussie ✓ Mis à jour : ${parts.join(', ')}` : 'Fusion réussie ✓ tu étais déjà à jour';
 };
 Views.settings = el => {
@@ -941,12 +1029,13 @@ Views.settings = el => {
     <h2>Toi & ton voyage</h2>
     <label>Ton prénom <input type="text" data-k="name" value="${esc(s.name)}" placeholder="(facultatif)" maxlength="30"></label>
     <label>Date de départ pour Barcelone <input type="date" data-k="departure" value="${s.departure}"></label>
-    <label>Début du plan de 8 semaines <input type="date" data-k="planStart" value="${Store.planStart()}"></label>
+    <label>Début de ta préparation <input type="date" data-k="planStart" value="${Store.planStart()}"></label>
+    <p class="muted small">Les ${PLAN.length} étapes de <a href="#/plan" class="link">Mon plan</a> d’avant le départ se répartissent entre ces deux dates : si tu avances ou repousses ton départ, elles s’adaptent.</p>
   </section>
   <section class="card form">
     <h2>Apprentissage</h2>
     <label>Objectif quotidien <select data-k="goal" data-num>${opt(20, '20 XP · tranquille', s.goal)}${opt(50, '50 XP · régulier', s.goal)}${opt(100, '100 XP · motivé', s.goal)}${opt(150, '150 XP · intensif', s.goal)}</select></label>
-    <label>Nouveaux mots par jour <select data-k="newPerDay" data-num>${[5, 10, 15, 20, 30].map(n => opt(n, n + ' mots', s.newPerDay)).join('')}</select></label>
+    <label>Nouveaux mots par jour <select data-k="newPerDay" data-num>${NEW_PER_DAY.map(n => opt(n, n + ' mots', s.newPerDay)).join('')}</select></label>
     <label>Sens des cartes mémoire <select data-k="direction">${opt('mix', 'Mélangé (recommandé)', s.direction)}${opt('es-fr', 'Espagnol → Français', s.direction)}${opt('fr-es', 'Français → Espagnol', s.direction)}</select></label>
     <label class="check"><input type="checkbox" data-k="autoplay" ${s.autoplay ? 'checked' : ''}> Lire automatiquement les mots à voix haute</label>
   </section>

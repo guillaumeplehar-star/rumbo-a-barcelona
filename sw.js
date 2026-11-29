@@ -1,6 +1,6 @@
 /* Service worker : l'app s'ouvre instantanément depuis le cache, même sans réseau,
    et se met à jour en arrière-plan pour la prochaine ouverture. */
-const CACHE = 'rumbo-bcn-v7';
+const CACHE = 'rumbo-bcn-v8';
 const ASSETS = [
   './', 'index.html', 'css/style.css', 'manifest.webmanifest', 'icon.svg',
   'js/util.js', 'js/store.js', 'js/data/vocab.js', 'js/data/grammar.js', 'js/data/dialogues.js', 'js/data/daily.js', 'js/data/readings.js',

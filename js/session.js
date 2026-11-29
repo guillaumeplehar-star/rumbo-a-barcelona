@@ -8,7 +8,7 @@ function runSession(el, cfg) {
   const { mode, back } = cfg;
   const queue = cfg.items.slice();
   const total = queue.length;
-  let completed = 0, correct = 0, xpEarned = 0;
+  let completed = 0, correct = 0, partial = 0, xpEarned = 0;   // partial : part juste des phrases de dictée ratées
   let step = 0, alive = true;   // step change à chaque question ; alive passe à false quand on quitte la page
   const mistakes = new Map();
   let keyFn = null;
@@ -32,11 +32,15 @@ function runSession(el, cfg) {
   /** Lance fn plus tard, seulement si on est toujours sur la même question. */
   const later = (fn, ms) => { const s = step; setTimeout(() => { if (alive && s === step) fn(); }, ms); };
   const gain = n => { xpEarned += n; Store.addXp(n); };
+  // Ce que l'exercice entraîne : reconnaître (r) ou restituer (p). Les phrases (build, dictee) ne comptent pas ;
+  // les cartes mémoire dépendent du sens de chaque carte.
+  const SKILL = { qcm: 'r', listen: 'r', write: 'p', speak: 'p' }[mode];
   /** Enregistre le résultat d'une question (hors cartes mémoire). */
   const record = (w, ok, xp, lapse = true) => {
     completed++;
     if (ok) { correct++; gain(xp); }
     else { mistakes.set(w.id, w); if (lapse) SRS.lapse(w.id); }
+    if (SKILL) Store.markSkill(w.id, SKILL, ok);
   };
   const autoplay = (text, lang) => { if (Store.settings.autoplay) Speech.speak(text, { lang }); };
 
@@ -86,6 +90,9 @@ function runSession(el, cfg) {
       const grade = g => {
         if (isNew) Store.markNewSeen();
         SRS.review(w.id, g);
+        // Espagnol → français = reconnaître ; français → espagnol = restituer. Sauf à la découverte du mot,
+        // ou quand il revient après un « À revoir » : la réponse vient d'être montrée.
+        if (!isNew && !mistakes.has(w.id)) Store.markSkill(w.id, front === 'es' ? 'r' : 'p', g > 0);
         if (g === 0) { mistakes.set(w.id, w); queue.splice(Math.min(3, queue.length), 0, w); gain(1); }
         else { completed++; gain(2); }
         next();
@@ -212,6 +219,7 @@ function runSession(el, cfg) {
         $$('#af input, #af button', el).forEach(x => { x.disabled = true; });
         const res = checkAnswer(given, w.es), diff = wordDiff(given, w.es);
         const ok = res.ok || diff.ok;
+        if (!ok) partial += diff.score;   // score de dictée : une phrase en partie juste rapporte sa part juste
         record(w, ok, 5, false);
         Speech.speak(w.es);
         const parts = [`${ok ? '' : `${diff.hits}/${diff.total} mots justes · `}${diff.html} ${sayBtn(w.es, 'es', 'say-sm')}`];
@@ -298,7 +306,9 @@ function runSession(el, cfg) {
       feedback(res.ok, parts.join('<br>'), override);
       if (override) {
         $('#override', el).onclick = () => {
-          if (card) { Object.assign(card, before, { t: Date.now() }); Store.save(); }   // annule l'erreur comptée par record()
+          // Annule l'erreur comptée par record(), puis compte la réponse comme juste
+          if (card) { Object.assign(card, before, { t: Date.now() }); Store.save(); }
+          Store.markSkill(w.id, SKILL, true);
           correct++; gain(4); mistakes.delete(w.id); next();
         };
       }
@@ -314,21 +324,41 @@ function runSession(el, cfg) {
 
   /* ---------- Fin de séance ---------- */
   function finish() {
-    const isFlash = mode === 'flash';
-    const pct = total ? Math.round(correct / total * 100) : 0;
+    const isFlash = mode === 'flash', isDictee = mode === 'listen' || mode === 'dictee';
+    const pct = total ? Math.round((correct + partial) / total * 100) : 0;
     const ms = [...mistakes.values()];
+    let scoreTile = '';
+    if (isDictee) {
+      // On garde le meilleur score du thème, ou des phrases (pas des révisions mélangées)
+      const key = cfg.scoreKey || (cfg.theme && cfg.theme.id);
+      let note = 'score de dictée';
+      if (key) {
+        const prev = Store.saveBest('dictee', key, pct);
+        if (prev == null) note = 'premier score';
+        else note = pct > prev ? `record ! (avant : ${prev} %)` : `meilleur : ${prev} %`;
+      }
+      scoreTile = `<div><b>${pct} %</b><span>${note}</span></div>`;
+    }
+    // Cartes mémoire : s'il reste des mots nouveaux dans le thème, on propose de continuer
+    const more = isFlash && cfg.moreHref ? Vocab.newWords(cfg.theme).length : 0;
     el.innerHTML = endScreen(
       isFlash || pct >= 80 ? '🎉' : pct >= 50 ? '💪' : '📚',
       isFlash ? '¡Sesión terminada!' : pct >= 80 ? '¡Excelente!' : pct >= 50 ? '¡Bien hecho!' : '¡Ánimo!',
       `<div class="end-stats">
-        ${isFlash ? `<div><b>${total}</b><span>cartes</span></div>` : `<div><b>${correct}/${total}</b><span>bonnes réponses</span></div>`}
+        ${scoreTile}
+        ${isFlash ? `<div><b>${total}</b><span>cartes</span></div>` : `<div><b>${correct}/${total}</b><span>${mode === 'dictee' ? 'phrases parfaites' : 'bonnes réponses'}</span></div>`}
         <div><b>+${xpEarned}</b><span>XP gagnés</span></div>
         <div><b>${Store.todayXp()}/${Store.settings.goal}</b><span>objectif du jour</span></div>
       </div>
+      ${more ? `<p class="muted">Il reste ${more} mot${more > 1 ? 's' : ''} à découvrir dans ce thème.</p>` : ''}
       ${ms.length ? `<div class="card word-list left"><h3>À retravailler</h3>${ms.map(w => wordRow(w, { dot: !w.sentence })).join('')}</div>` : ''}`,
-      `<button class="btn btn-primary btn-lg" id="again">Recommencer</button><a class="btn btn-ghost btn-lg" href="${back}">Retour</a>`);
+      `${more ? `<button class="btn btn-primary btn-lg" id="more">Apprendre ${Math.min(NEW_BATCH, more)} mot${more > 1 ? 's' : ''} de plus</button>` : ''}
+      <button class="btn ${more ? 'btn-ghost' : 'btn-primary'} btn-lg" id="again">Recommencer</button><a class="btn btn-ghost btn-lg" href="${back}">Retour</a>`);
+    // Même adresse qu'avant (déjà « ?more ») : pas de changement d'adresse, on relance la page
+    const go = hash => { if (location.hash === hash) route(); else location.hash = hash; };
+    if (more) $('#more', el).onclick = () => go(cfg.moreHref);
     $('#again', el).onclick = () => route();
-    keyFn = e => { if (e.key === 'Enter') { e.preventDefault(); route(); } };
+    keyFn = e => { if (e.key === 'Enter') { e.preventDefault(); more ? go(cfg.moreHref) : route(); } };
   }
 
   next();
