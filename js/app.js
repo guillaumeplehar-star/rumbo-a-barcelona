@@ -7,17 +7,19 @@ function setCleanup(fn) {
   currentCleanup = prev ? () => { prev(); fn(); } : fn;
 }
 
+// alt : chiffre du raccourci Alt + chiffre (0 = 10)
 const NAV = [
-  { href: '#/', icon: '🏠', label: 'Accueil', key: '' },
-  { href: '#/vocab', icon: '📚', label: 'Vocabulaire', key: 'vocab' },
-  { href: '#/grammar', icon: '📖', label: 'Grammaire', key: 'grammar' },
-  { href: '#/conj', icon: '🔁', label: 'Conjugaison', key: 'conj' },
-  { href: '#/dialogues', icon: '💬', label: 'Dialogues', key: 'dialogues' },
-  { href: '#/lectures', icon: '📰', label: 'Lectures', key: 'lectures', sideOnly: true },
-  { href: '#/missions', icon: '🎯', label: 'Missions', key: 'missions', sideOnly: true },
-  { href: '#/plan', icon: '🗓️', label: 'Mon plan', key: 'plan', sideOnly: true },
-  { href: '#/progress', icon: '📈', label: 'Progrès', key: 'progress', sideOnly: true },
-  { href: '#/settings', icon: '⚙️', label: 'Réglages', key: 'settings', sideOnly: true },
+  { href: '#/', icon: '🏠', label: 'Accueil', key: '', alt: 1 },
+  { href: '#/vocab', icon: '📚', label: 'Vocabulaire', key: 'vocab', alt: 2 },
+  { href: '#/grammar', icon: '📖', label: 'Grammaire', key: 'grammar', alt: 3 },
+  { href: '#/conj', icon: '🔁', label: 'Conjugaison', key: 'conj', alt: 4 },
+  { href: '#/dialogues', icon: '💬', label: 'Dialogues', key: 'dialogues', alt: 5 },
+  { href: '#/lectures', icon: '📰', label: 'Lectures', key: 'lectures', alt: 6, sideOnly: true },
+  { href: '#/culture', icon: '🎭', label: 'Culture & sorties', key: 'culture', sideOnly: true },
+  { href: '#/missions', icon: '🎯', label: 'Missions', key: 'missions', alt: 7, sideOnly: true },
+  { href: '#/plan', icon: '🗓️', label: 'Mon plan', key: 'plan', alt: 8, sideOnly: true },
+  { href: '#/progress', icon: '📈', label: 'Progrès', key: 'progress', alt: 9, sideOnly: true },
+  { href: '#/settings', icon: '⚙️', label: 'Réglages', key: 'settings', alt: 10, sideOnly: true },
 ];
 
 const ROUTES = [
@@ -33,6 +35,8 @@ const ROUTES = [
   [/^phrases\/(\w+)\/([\w-]+)$/, (el, m) => Views.phrases(el, m[1], m[2]), 'dialogues'],
   [/^lectures$/, el => Views.lectures(el), 'lectures'],
   [/^lectures\/([\w-]+)$/, (el, m) => Views.lecture(el, m[1]), 'lectures'],
+  [/^culture$/, el => Views.culture(el), 'culture'],
+  [/^culture\/barcelone$/, el => Views.barcelone(el), 'culture'],
   [/^missions$/, el => Views.missions(el), 'missions'],
   [/^plan$/, el => Views.plan(el), 'plan'],
   [/^progress$/, el => Views.progress(el), 'progress'],
@@ -41,8 +45,8 @@ const ROUTES = [
 
 /** Construit les deux barres de navigation une seule fois ; route() ne fait que changer l'onglet actif. */
 function renderNav() {
-  const link = (n, i) => `<a href="${n.href}" data-key="${n.key}"${i != null ? ` title="${n.label} (Alt+${(i + 1) % 10})"` : ''}><span class="ni">${n.icon}</span><span>${n.label}</span></a>`;
-  $('#nav').innerHTML = NAV.map((n, i) => link(n, i)).join('');
+  const link = (n, hint) => `<a href="${n.href}" data-key="${n.key}"${hint && n.alt ? ` title="${n.label} (Alt+${n.alt % 10})"` : ''}><span class="ni">${n.icon}</span><span>${n.label}</span></a>`;
+  $('#nav').innerHTML = NAV.map(n => link(n, true)).join('');
   $('#bottom-nav').innerHTML = NAV.filter(n => !n.sideOnly).map(n => link(n)).join('');
 }
 function setActiveNav(section) {
@@ -131,7 +135,8 @@ document.addEventListener('keydown', e => {
   // Alt + chiffre (Alt Gr = Ctrl + Alt : ignoré)
   if (e.altKey && !e.ctrlKey && !e.metaKey) {
     const n = /^(Digit|Numpad)0$/.test(e.code) ? 10 : digitKey(e);
-    if (n && NAV[n - 1]) { e.preventDefault(); closeHelp(); location.hash = NAV[n - 1].href; }
+    const target = n && NAV.find(x => x.alt === n);
+    if (target) { e.preventDefault(); closeHelp(); location.hash = target.href; }
     return;
   }
   if (e.ctrlKey || e.metaKey || (e.target instanceof Element && e.target.matches('input, textarea, select, [contenteditable]'))) return;

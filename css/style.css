@@ -212,7 +212,8 @@ a.stat:hover { border-color: var(--primary); }
 .phrase-es { font-size: 1.15rem; font-weight: 650; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 
 .tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
-@media (min-width: 1200px) { .tiles { grid-template-columns: repeat(9, 1fr); } }
+@media (min-width: 1200px) { .tiles { grid-template-columns: repeat(6, 1fr); } }
+.tile:last-child { grid-column: span 2; }   /* 11 tuiles : la dernière complète la rangée (3 ou 6 colonnes) */
 .tile { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 14px 6px; font-weight: 700; font-size: .9rem; text-align: center; }
 .tile span { font-size: 1.7rem; }
 .tile small { color: var(--muted); font-weight: 500; font-size: .75rem; }
@@ -554,3 +555,40 @@ mark.miss { background: var(--red-soft); color: var(--red); font-weight: 750; bo
 /* Genre des noms espagnols (masc. / fém.) */
 .gender { display: inline-block; padding: 1px 7px; border-radius: 99px; background: var(--bg2); color: var(--muted); font-size: .72rem; font-weight: 650; font-style: normal; line-height: 1.4; vertical-align: middle; white-space: nowrap; }
 .fc-gender { margin: -2px 0 8px; }
+
+/* ---------- Culture & sorties ---------- */
+.fiche-grid, .place-grid { display: grid; gap: 12px; align-items: start; }
+@media (min-width: 900px) { .fiche-grid, .place-grid { grid-template-columns: 1fr 1fr; } }
+.fiche, .place { margin: 0; min-width: 0; }
+.fiche summary, .agenda summary { cursor: pointer; list-style: none; }
+.fiche summary::-webkit-details-marker, .agenda summary::-webkit-details-marker { display: none; }
+.fiche summary { display: flex; align-items: center; gap: 12px; }
+.fiche summary::after, .agenda summary::after { content: '▾'; margin-left: auto; color: var(--muted); transition: transform .15s; }
+.fiche[open] summary::after, .agenda[open] summary::after { transform: rotate(180deg); }
+.fiche-icon { font-size: 1.6rem; }
+.fiche-title { display: flex; flex-direction: column; min-width: 0; }
+.fiche-body { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); }
+.fiche-body p { margin: 0 0 10px; }
+.fiche-body h3 { margin: 14px 0 2px; font-size: 1rem; }
+.fiche-body .btn { margin-top: 12px; }
+.quiz-card { margin-top: 28px; }
+.agenda { border-top: 1px solid var(--line); }
+.agenda summary { display: flex; align-items: center; gap: 8px; padding: 10px 0; font-weight: 700; }
+.agenda-list, .budget { list-style: none; margin: 0; padding: 0; }
+.agenda-list { padding-bottom: 8px; }
+.agenda-list li { display: grid; grid-template-columns: 92px 1fr; gap: 10px; padding: 6px 0; }
+.agenda-date { color: var(--primary); font-size: .88rem; }
+.budget li { padding: 6px 0; }
+.place { display: flex; flex-direction: column; gap: 8px; }
+.place[hidden] { display: none; }
+.place p { margin: 0; }
+.place-head { display: flex; align-items: center; gap: 10px; cursor: pointer; }
+.place-head input { width: 20px; height: 20px; margin: 0; flex: none; accent-color: var(--green); }
+.place-icon { font-size: 1.4rem; }
+.place-phrase { color: color-mix(in srgb, var(--sea) 60%, var(--text)); font-style: italic; }
+.place-phrase .muted { display: block; font-style: normal; }
+.place.done { background: linear-gradient(135deg, var(--card) 65%, var(--green-soft)); }
+.place.done .place-name { color: var(--muted); text-decoration: line-through; }
+.price-free { background: var(--green-soft); color: var(--green); }
+.price-mix { background: var(--sun-soft); color: var(--sun-d); }
+.price-paid { background: var(--bg2); color: var(--muted); }

@@ -262,7 +262,7 @@ Views.home = el => {
       <p class="muted">${esc(pFr)}</p>
     </section>
     <section class="card">
-      <h3>☀️ Le savais-tu ?</h3>
+      <div class="row-between gap-s"><h3>☀️ Le savais-tu ?</h3><a href="#/culture" class="link">Culture →</a></div>
       <p>${tip}</p>
     </section>
   </div>
@@ -273,6 +273,8 @@ Views.home = el => {
     <a class="tile" href="#/conj"><span>🔁</span>Conjugaison<small>${VERBS.length} verbes</small></a>
     <a class="tile" href="#/dialogues"><span>💬</span>Dialogues<small>${DIALOGUES.length} situations</small></a>
     <a class="tile" href="#/lectures"><span>📰</span>Lectures<small>${READINGS.length} textes</small></a>
+    <a class="tile" href="#/culture"><span>🎭</span>Culture<small>espagnole</small></a>
+    <a class="tile" href="#/culture/barcelone"><span>🏙️</span>Sorties<small>à Barcelone</small></a>
     <a class="tile" href="#/missions"><span>🎯</span>Missions<small>${MISSION_LIST.length} défis</small></a>
     <a class="tile" href="#/vocab/catalan"><span>🟨</span>Catalan<small>de survie</small></a>
     <a class="tile" href="#/plan"><span>🗓️</span>Mon plan<small>avant & sur place</small></a>
@@ -868,6 +870,83 @@ Views.lecture = (el, id) => {
   });
 };
 
+/* ================= CULTURE & SORTIES ================= */
+const cultureTabs = cur => `<div class="chip-row level-chips">${[['culture', '🎭 Culture espagnole', '#/culture'], ['barcelone', '🏙️ Que faire à Barcelone', '#/culture/barcelone']]
+  .map(([k, label, href]) => `<a class="chip ${k === cur ? 'on' : ''}" href="${href}"${k === cur ? ' aria-current="page"' : ''}>${label}</a>`).join('')}</div>`;
+
+Views.culture = el => {
+  const fiche = f => `<details class="card fiche">
+    <summary><span class="fiche-icon">${f.icon}</span><span class="fiche-title"><b>${esc(f.title)}</b><span class="muted small" lang="es">${esc(f.es)}</span></span></summary>
+    <div class="fiche-body">${f.paras.map(p => `<p>${p}</p>`).join('')}
+      <h3>🔑 Mots utiles</h3>
+      <div class="word-list flush">${f.words.map(([es, fr]) => wordRow({ es, fr, lang: 'es' }, { dot: false })).join('')}</div>
+      ${f.link ? `<a class="btn btn-ghost btn-sm" href="${f.link[0]}">${esc(f.link[1])} →</a>` : ''}
+    </div></details>`;
+  el.innerHTML = `
+  ${pageHead('', '🎭 Culture espagnole', 'Comprendre le pays avant d’y vivre : habitudes, fêtes, arts et histoire, avec les mots pour en parler. Touche une fiche pour l’ouvrir.')}
+  ${cultureTabs('culture')}
+  ${CULTURE.map(g => `<h2 class="phase-title">${g.icon} ${esc(g.title)}</h2><div class="fiche-grid">${g.items.map(fiche).join('')}</div>`).join('')}
+  <section class="card quiz-card"><h2>🧠 Petit quiz culture</h2><div id="quiz"></div></section>`;
+  quizBlock($('#quiz', el), CULTURE_QUIZ, 'Relis les fiches pour vérifier.', () => {});
+};
+
+const PRICE_LABEL = { free: 'Gratuit', mix: 'En partie gratuit', paid: 'Payant' };
+let placeFilter = '';   // catégorie, « free » (gratuit) ou « todo » (pas encore fait) ; gardé pendant la visite
+
+Views.barcelone = el => {
+  const now = new Date(), year = now.getFullYear();
+  const month = year === AGENDA_YEAR ? now.getMonth() + 1 : 0;
+  // Mois ouvert : le mois en cours ; avant le séjour, janvier
+  const open = month || (year < AGENDA_YEAR ? 1 : 0);
+  const isDone = id => !!Store.state.places[id];
+  const place = (p, cat) => `<article class="card place" data-id="${p.id}" data-cat="${cat}" data-price="${p.price}">
+    <label class="place-head"><input type="checkbox" data-p="${p.id}" ${isDone(p.id) ? 'checked' : ''}><span class="place-icon">${p.icon}</span><b class="place-name">${esc(p.name)}</b></label>
+    <p>${esc(p.text)}</p>
+    ${p.phrase ? `<p class="place-phrase"><span lang="es">${esc(p.phrase)}</span> ${sayBtn(p.phrase, 'es', 'say-sm')}<span class="muted small">${esc(p.fr)}</span></p>` : ''}
+    <div class="row-between gap-s"><span class="badge price-${p.price}">${PRICE_LABEL[p.price]}</span>
+      <a class="link small" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(p.map)}" target="_blank" rel="noopener noreferrer">📍 Carte</a></div>
+  </article>`;
+  const chip = (k, label, n) => `<button class="chip" type="button" data-f="${k}">${label}${n != null ? ` <small>${n}</small>` : ''}</button>`;
+
+  el.innerHTML = `
+  ${pageHead('', '🏙️ Que faire à Barcelone', `${PLACE_LIST.length} idées de sorties, des grands monuments aux escapades. Coche ce que tu as fait : <b id="pl-count"></b>.`)}
+  ${cultureTabs('barcelone')}
+  <div id="pl-bar"></div>
+  <section class="card"><h2>📅 Agenda de ton séjour (${AGENDA_YEAR})</h2>
+    ${AGENDA.map(m => `<details class="agenda" ${m.month === open ? 'open' : ''}><summary>${m.title}${m.month === month ? ' <span class="badge badge-ahead">ce mois-ci</span>' : ''}</summary>
+      <ul class="agenda-list">${m.items.map(([d, t]) => `<li><b class="agenda-date">${d}</b><span>${t}</span></li>`).join('')}</ul></details>`).join('')}
+  </section>
+  <section class="card"><h2>💶 Petits budgets</h2><ul class="budget">${BUDGET_TIPS.map(t => `<li>${t}</li>`).join('')}</ul></section>
+  <div class="chip-row level-chips" id="pl-filter">${chip('', 'Tout', PLACE_LIST.length)}${PLACES.map(g => chip(g.id, `${g.icon} ${g.title}`, g.items.length)).join('')}${chip('free', '🆓 Gratuit ou en partie')}${chip('todo', '⬜ Pas encore fait')}</div>
+  ${PLACES.map(g => `<section class="place-group"><h2 class="phase-title">${g.icon} ${esc(g.title)}</h2><div class="place-grid">${g.items.map(p => place(p, g.id)).join('')}</div></section>`).join('')}
+  <p class="muted center" id="pl-none" hidden>Rien ici : tu as tout fait, bravo ! 🎉</p>
+  <p class="muted small center">Horaires, prix et dates changent : vérifie toujours sur le site officiel avant d’y aller. Pour pratiquer sur place, relève aussi les <a href="#/missions" class="link">missions</a>.</p>`;
+
+  const shown = c => !placeFilter || (placeFilter === 'free' ? c.dataset.price !== 'paid' : placeFilter === 'todo' ? !isDone(c.dataset.id) : c.dataset.cat === placeFilter);
+  const refresh = () => {
+    const done = PLACE_LIST.filter(p => isDone(p.id)).length;
+    $('#pl-count', el).textContent = `${done}/${PLACE_LIST.length}`;
+    $('#pl-bar', el).innerHTML = progressBar(done / PLACE_LIST.length, 'bar-lg');
+    $$('#pl-filter .chip', el).forEach(c => c.classList.toggle('on', c.dataset.f === placeFilter));
+    $$('.place', el).forEach(c => { c.hidden = !shown(c); c.classList.toggle('done', isDone(c.dataset.id)); });
+    $$('.place-group', el).forEach(g => { g.hidden = !$('.place:not([hidden])', g); });
+    $('#pl-none', el).hidden = !!$('.place:not([hidden])', el);
+  };
+  $('#pl-filter', el).onclick = e => {
+    const c = e.target.closest('[data-f]');
+    if (c) { placeFilter = c.dataset.f; refresh(); }
+  };
+  $$('[data-p]', el).forEach(cb => {
+    cb.onchange = () => {
+      if (cb.checked) Store.state.places[cb.dataset.p] = true;
+      else delete Store.state.places[cb.dataset.p];
+      Store.save();
+      refresh();
+    };
+  });
+  refresh();
+};
+
 /* ================= MISSIONS ================= */
 Views.missions = el => {
   const st = Store.state.missions;
@@ -1055,6 +1134,7 @@ const mergeMessage = ch => {
   if (ch.dialogues) parts.push(`${ch.dialogues} dialogue${ch.dialogues > 1 ? 's' : ''}`);
   if (ch.readings) parts.push(`${ch.readings} lecture${ch.readings > 1 ? 's' : ''}`);
   if (ch.missions) parts.push(`${ch.missions} mission${ch.missions > 1 ? 's' : ''}`);
+  if (ch.places) parts.push(`${ch.places} sortie${ch.places > 1 ? 's' : ''}`);
   if (ch.dictee) parts.push(`${ch.dictee} score${ch.dictee > 1 ? 's' : ''} de dictée`);
   return parts.length ? `Fusion réussie ✓ Mis à jour : ${parts.join(', ')}` : 'Fusion réussie ✓ tu étais déjà à jour';
 };

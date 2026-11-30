@@ -29,6 +29,7 @@ const Store = (() => {
     dialogues: {},  // id dialogue -> true quand terminé
     readings: {},   // id lecture -> true quand lue (quiz réussi)
     missions: {},   // id mission sur place -> true quand accomplie
+    places: {},     // id sortie à Barcelone -> true quand faite
   });
 
   const DATE = /^\d{4}-\d{2}-\d{2}$/;
@@ -98,6 +99,7 @@ const Store = (() => {
       dialogues: flags(raw.dialogues),
       readings: flags(raw.readings),
       missions: flags(raw.missions),
+      places: flags(raw.places),
     };
   }
 
@@ -109,7 +111,7 @@ const Store = (() => {
   /** Fusionne la progression b dans a sans rien perdre, et compte ce que b a apporté.
       Chaque mot garde sa version la plus récente (à égalité, celle de a) ; XP, nouveaux mots et scores : le maximum par jour. */
   function merge(a, b) {
-    const n = { cards: 0, lessons: 0, dialogues: 0, readings: 0, missions: 0, dictee: 0 };
+    const n = { cards: 0, lessons: 0, dialogues: 0, readings: 0, missions: 0, places: 0, dictee: 0 };
     const words = new Set();   // mots mis à jour (révision ou score)
     const cards = { ...a.cards };
     for (const [id, c] of Object.entries(b.cards)) {
@@ -148,7 +150,7 @@ const Store = (() => {
         v: 1, created: a.created < b.created ? a.created : b.created, settings, cards, skills,
         dictee: max(a.dictee, b.dictee, 'dictee'),
         xp: max(a.xp, b.xp), newSeen: max(a.newSeen, b.newSeen), lessons: max(a.lessons, b.lessons, 'lessons'),
-        dialogues: union('dialogues'), readings: union('readings'), missions: union('missions'),
+        dialogues: union('dialogues'), readings: union('readings'), missions: union('missions'), places: union('places'),
       },
       changes: n,
     };
@@ -254,7 +256,7 @@ const Store = (() => {
         })),
         sk: Object.fromEntries(Object.entries(s.skills).filter(([id]) => !s.cards[id]).map(([id, k]) => [id, skillToCode(k)])),
         dictee: s.dictee,
-        xp: s.xp, newSeen: s.newSeen, lessons: s.lessons, dialogues: s.dialogues, readings: s.readings, missions: s.missions,
+        xp: s.xp, newSeen: s.newSeen, lessons: s.lessons, dialogues: s.dialogues, readings: s.readings, missions: s.missions, places: s.places,
       };
       let bytes = new TextEncoder().encode(JSON.stringify(data)), kind = 'j';
       if (typeof CompressionStream === 'function') { bytes = await gzip(bytes, CompressionStream); kind = 'z'; }
@@ -284,8 +286,8 @@ const Store = (() => {
       try {
         const raw = JSON.parse(e.newValue), other = sanitize(raw);
         api.state = { ...merge(api.state, other).state, settings: other.settings };
-        // L'autre fenêtre a encore l'ancienne version : elle a réécrit la sauvegarde sans les scores, on les remet
-        if (raw && raw.skills === undefined) api.save();
+        // L'autre fenêtre a encore une ancienne version : elle a réécrit la sauvegarde sans les champs récents, on les remet
+        if (isObj(raw) && Object.keys(defaults()).some(k => !(k in raw))) api.save();
       } catch (err) { console.warn(err); }
     }
     document.dispatchEvent(new CustomEvent('store-sync'));
