@@ -170,6 +170,15 @@ function progressBar(p, cls = '') {
   return `<div class="bar ${cls}" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><span style="width:${pct}%"></span></div>`;
 }
 const levelBadge = l => `<span class="badge lvl-${l.toLowerCase()}">${l}</span>`;
+/** Genre d'un nom espagnol (« fém. », « masc. pl. »…) ; rien pour les autres mots. */
+function genderBadge(w) {
+  if (!w.gender) return '';
+  const parts = w.gender.split('/');
+  const label = parts.map(g => (g[0] === 'f' ? 'fém.' : 'masc.') + (g.endsWith('pl') ? ' pl.' : '')).join(' / ');
+  let title = `Nom ${parts.map(g => (g[0] === 'f' ? 'féminin' : 'masculin') + (g.endsWith('pl') ? ' pluriel' : '')).join(' ou ')} en espagnol`;
+  if (w.gender === 'f' && /^(el|un) /i.test(w.es)) title += ' (« el » devant un a- accentué, comme el agua)';
+  return `<span class="gender" title="${title}">${label}</span>`;
+}
 
 /** Bandeau de résultat vert / rouge. */
 function feedbackBox(ok, title, body = '', btns = '') {

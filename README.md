@@ -22,7 +22,7 @@ de la barre d'adresse (ou *Réglages → Installer l'application* dans l'app).
 | Section | Contenu |
 |---|---|
 | 🏠 **Accueil** | Compte à rebours avant le départ, série de jours, objectif quotidien, révisions du jour, phrase du jour et astuce culturelle |
-| 📚 **Vocabulaire** | ~1 575 mots et expressions en 46 thèmes de la vie à Barcelone (logement, vie de quartier, bar, métro, démarches NIE, santé, vêtements, ménage, sport, plage, espagnol familier, faux amis, catalan de survie… et pour aller plus loin : donner son avis, fêtes et traditions, escapades, relations, expressions idiomatiques, actualité, culture, fac, écologie, travail), avec recherche et filtre par niveau |
+| 📚 **Vocabulaire** | ~1 575 mots et expressions en 46 thèmes de la vie à Barcelone (logement, vie de quartier, bar, métro, démarches NIE, santé, vêtements, ménage, sport, plage, espagnol familier, faux amis, catalan de survie… et pour aller plus loin : donner son avis, fêtes et traditions, escapades, relations, expressions idiomatiques, actualité, culture, fac, écologie, travail), avec recherche, filtre par niveau et le genre de chaque nom (masc. / fém.) |
 | 🃏 **Cartes mémoire** | Répétition espacée : les mots reviennent juste avant que tu les oublies |
 | 👁️ 🗣️ | Pour chaque thème, les **mots** et les **phrases** à part, avec deux compteurs : **reconnaître** (QCM, dictée avec son score) et **restituer** (écriture, prononciation) |
 | 📖 **Grammaire** | 42 leçons courtes (A1 → B2) avec exercices corrigés : des bases (tu ou vous, prépositions, *hace* / *desde*…) jusqu'au subjonctif passé, aux hypothèses (*si tuviera…*), aux suppositions (*estará*, *habrá salido*), au discours indirect et à la voix passive |

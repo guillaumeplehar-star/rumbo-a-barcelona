@@ -4,15 +4,37 @@
    « a / b » côté espagnol = deux réponses acceptées ; « (x) » = partie facultative. */
 
 /** Phrase complète (« ¿cómo te llamas? », « estoy aprendiendo español ») plutôt qu'un mot ou une courte
-    expression (« el billete », « por favor ») : 3 mots ou plus sans l'article, ou une question / exclamation. */
+    expression (« el billete », « por favor ») : 3 mots ou plus, ou une question / exclamation.
+    Un groupe nominal (« la tarjeta de transporte ») reste du vocabulaire, sauf avec un verbe (« el agua está helada »). */
 function isPhrase(es) {
-  const n = norm(es.split(ALT_SEP)[0].replace(OPTIONAL, ' ')).replace(ARTICLES, '').split(' ').filter(Boolean).length;
-  return n >= 3 || (n >= 2 && /[¿?¡!]/.test(es));
+  const s = norm(es.split(ALT_SEP)[0].replace(OPTIONAL, ' '));
+  const asked = /[¿?¡!]/.test(es);
+  if (ARTICLES.test(s) && !asked && !es.includes(',') && !/ (es|está|están|son|hay|era|fue) /.test(` ${s} `)) return false;
+  const n = s.replace(ARTICLES, '').split(' ').filter(Boolean).length;
+  return n >= 3 || (n >= 2 && asked);
+}
+
+// Noms féminins qui prennent « el » au singulier (a- accentué) : el agua, el aula…
+const FEM_WITH_EL = /^(agua|aula|área|arma|alma|águila|hambre|hacha|hada|ala|ancla|arpa|asa|haba)$/;
+/** Genre d'un nom espagnol, d'après son article : 'm', 'f', 'm pl', 'f pl', ou plusieurs
+    séparés par « / » (« el amigo / la amiga » → 'm/f'). '' si ce n'est pas un nom avec article. */
+function nounGender(es) {
+  const genders = new Set();
+  for (const form of es.split(ALT_SEP)) {
+    const m = form.trim().toLowerCase().match(/^(el|la|los|las|un|una|unos|unas) ([^\s(]+)/);
+    if (!m) return '';
+    const fem = /^(la|las|una|unas)$/.test(m[1]) || FEM_WITH_EL.test(m[2]);
+    genders.add((fem ? 'f' : 'm') + (m[1].endsWith('s') ? ' pl' : ''));
+  }
+  return [...genders].join('/');
 }
 
 function V(id, icon, title, level, raw, extra = {}) {
   const lang = extra.lang || 'es';
-  const words = parseRows(raw).map(([es, fr, ex, exFr]) => ({ id: `${id}::${es}`, theme: id, es, fr, ex, exFr, lang, phrase: isPhrase(es) }));
+  const words = parseRows(raw).map(([es, fr, ex, exFr]) => {
+    const phrase = isPhrase(es);
+    return { id: `${id}::${es}`, theme: id, es, fr, ex, exFr, lang, phrase, gender: lang === 'es' && !phrase ? nounGender(es) : '' };
+  });
   return { id, icon, title, level, words, ...extra };
 }
 

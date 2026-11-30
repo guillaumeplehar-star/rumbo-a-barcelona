@@ -89,7 +89,7 @@ function wordRow(w, { dot = true, theme = false } = {}) {
   return `<div class="word-row">
     ${st ? `<span class="dot dot-${st}" title="${STATUS_LABEL[st]}"></span>` : ''}
     <div class="word-main">
-      <div class="word-es">${esc(w.es)}</div>
+      <div class="word-es">${esc(w.es)} ${genderBadge(w)}</div>
       <div class="word-fr">${esc(w.fr)}</div>
       ${exampleHtml(w)}
       ${t ? `<a class="muted small" href="#/vocab/${t.id}">${t.icon} ${esc(t.title)}</a>` : ''}

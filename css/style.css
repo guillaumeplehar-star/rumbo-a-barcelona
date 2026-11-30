@@ -551,3 +551,6 @@ mark.miss { background: var(--red-soft); color: var(--red); font-weight: 750; bo
 .toast.out { opacity: 0; transform: translateY(-8px); }
 
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+/* Genre des noms espagnols (masc. / fém.) */
+.gender { display: inline-block; padding: 1px 7px; border-radius: 99px; background: var(--bg2); color: var(--muted); font-size: .72rem; font-weight: 650; font-style: normal; line-height: 1.4; vertical-align: middle; white-space: nowrap; }
+.fc-gender { margin: -2px 0 8px; }

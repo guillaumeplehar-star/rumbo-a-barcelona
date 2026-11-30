@@ -78,10 +78,11 @@ function runSession(el, cfg) {
       const isNew = SRS.isNew(w.id);
       const backHtml = `
         <div class="fc-word">${esc(w.es)} ${sayBtn(w.es, w.lang)}</div>
+        ${w.gender ? `<div class="fc-gender">${genderBadge(w)}</div>` : ''}
         <div class="fc-trans">${esc(w.fr)}</div>
         ${exampleHtml(w, 'fc-ex')}`;
       const frontHtml = front === 'es'
-        ? `<div class="fc-word">${esc(w.es)} ${sayBtn(w.es, w.lang)}</div><div class="muted small">Que veut dire ce mot ?</div>`
+        ? `<div class="fc-word">${esc(w.es)} ${sayBtn(w.es, w.lang)}</div>${w.gender ? `<div class="fc-gender">${genderBadge(w)}</div>` : ''}<div class="muted small">Que veut dire ce mot ?</div>`
         : `<div class="fc-trans big">${esc(w.fr)}</div><div class="muted small">Comment dit-on en ${langName(w.lang)} ?</div>`;
       frame(`<div class="flashcard" id="fc">${isNew ? '<span class="badge badge-new">Nouveau</span>' : ''}<div id="fc-content">${frontHtml}</div></div>`,
         `<button class="btn btn-primary btn-lg wide" id="flip">Voir la réponse <kbd>Espace</kbd></button>`);
@@ -145,7 +146,7 @@ function runSession(el, cfg) {
         revealChoice($$('.option', el), isRight, i);
         record(w, ok, 3);
         Speech.speak(w.es, { lang: w.lang });
-        feedback(ok, ok ? '' : `<b>${esc(w.es)}</b> = ${esc(w.fr)}`);
+        feedback(ok, ok ? '' : `<b>${esc(w.es)}</b> ${genderBadge(w)} = ${esc(w.fr)}`);
       };
       $$('.option', el).forEach(b => { b.onclick = () => choose(+b.dataset.i); });
       keyFn = e => { const n = digitKey(e); if (n >= 1 && n <= shown.length) choose(n - 1); };
@@ -301,9 +302,9 @@ function runSession(el, cfg) {
       record(w, ok, 4);
       const hint = answerHint(res);
       const parts = [];
-      if (ok && hint) parts.push(`${hint} : <b>${esc(w.es)}</b>`);
+      if (ok && hint) parts.push(`${hint} : <b>${esc(w.es)}</b> ${genderBadge(w)}`);
       if (!ok) {
-        parts.push(diff ? `${diff.hits}/${diff.total} mots justes · ${diff.html}` : `Réponse : <b>${esc(w.es)}</b>`);
+        parts.push(diff ? `${diff.hits}/${diff.total} mots justes · ${diff.html}` : `Réponse : <b>${esc(w.es)}</b> ${genderBadge(w)}`);
         if (given) parts.push(`<span class="muted">Ta réponse : ${esc(given)}</span>${hint ? ` — ${hint}` : ''}`);
       }
       if (listen) parts.push(`<span class="muted">${esc(w.es)} = ${esc(w.fr)}</span>`);
