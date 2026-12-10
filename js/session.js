@@ -4,33 +4,52 @@
 const PRAISE = ['¡Muy bien!', '¡Perfecto!', '¡Genial!', '¡Eso es!', '¡Bravo!', '¡Fenomenal!', '¡Olé!'];
 const langName = l => (l === 'ca' ? 'catalan' : 'espagnol');
 
+/** Cadre commun des séances (exercices, test de niveau) : ✕ ou Échap pour quitter vers back, barre de progression.
+    shell.key : la touche attendue à cette étape (ou null) ; shell.alive passe à false quand on quitte la page. */
+function sessionShell(el, back) {
+  const shell = {
+    key: null, alive: true,
+    frame(body, actions, done, total) {
+      el.innerHTML = `<div class="session">
+      <div class="session-top">
+        <a class="icon-btn" href="${back}" title="Quitter (Échap)" aria-label="Quitter">✕</a>
+        ${progressBar(done / total, 'grow')}
+        <span class="muted small nowrap">${Math.min(done + 1, total)} / ${total}</span>
+      </div>
+      <div class="session-body">${body}</div>
+      <div class="session-actions">${actions}</div>
+    </div>`;
+    },
+  };
+  const onKey = e => {
+    if (e.repeat || e.ctrlKey || e.metaKey || e.altKey || $('.modal')) return;
+    // Échap = quitter la séance (déjà traité si la fenêtre d'aide était ouverte)
+    if (e.key === 'Escape' && !e.defaultPrevented) { e.preventDefault(); location.hash = back; return; }
+    if (!shell.key) return;
+    if (e.target instanceof Element && e.target.matches('input, textarea, select') && e.key !== 'Enter') return;
+    shell.key(e);
+  };
+  document.addEventListener('keydown', onKey);
+  document.body.classList.add('in-session');
+  setCleanup(() => {
+    shell.alive = false;
+    document.removeEventListener('keydown', onKey);
+    document.body.classList.remove('in-session');
+  });
+  return shell;
+}
+
 function runSession(el, cfg) {
   const { mode, back } = cfg;
   const queue = cfg.items.slice();
   const total = queue.length;
   let completed = 0, correct = 0, partial = 0, xpEarned = 0;   // partial : part juste des phrases de dictée ratées
-  let step = 0, alive = true;   // step change à chaque question ; alive passe à false quand on quitte la page
+  let step = 0;   // change à chaque question
   const mistakes = new Map();
-  let keyFn = null;
-
-  const onKey = e => {
-    if (e.repeat || e.ctrlKey || e.metaKey || e.altKey || $('#kbd-help')) return;
-    // Échap = quitter la séance (déjà traité si la fenêtre d'aide était ouverte)
-    if (e.key === 'Escape' && !e.defaultPrevented) { e.preventDefault(); location.hash = back; return; }
-    if (!keyFn) return;
-    if (e.target instanceof Element && e.target.matches('input, textarea, select') && e.key !== 'Enter') return;
-    keyFn(e);
-  };
-  document.addEventListener('keydown', onKey);
-  document.body.classList.add('in-session');
-  setCleanup(() => {
-    alive = false;
-    document.removeEventListener('keydown', onKey);
-    document.body.classList.remove('in-session');
-  });
+  const shell = sessionShell(el, back);
 
   /** Lance fn plus tard, seulement si on est toujours sur la même question. */
-  const later = (fn, ms) => { const s = step; setTimeout(() => { if (alive && s === step) fn(); }, ms); };
+  const later = (fn, ms) => { const s = step; setTimeout(() => { if (shell.alive && s === step) fn(); }, ms); };
   const gain = n => { xpEarned += n; Store.addXp(n); };
   // Ce que l'exercice entraîne : reconnaître (r) ou restituer (p). Les phrases (build, dictee) ne comptent pas ;
   // les cartes mémoire dépendent du sens de chaque carte.
@@ -46,20 +65,10 @@ function runSession(el, cfg) {
   };
   const autoplay = (text, lang) => { if (Store.settings.autoplay) Speech.speak(text, { lang }); };
 
-  function frame(body, actions = '') {
-    el.innerHTML = `<div class="session">
-      <div class="session-top">
-        <a class="icon-btn" href="${back}" title="Quitter (Échap)" aria-label="Quitter">✕</a>
-        ${progressBar(completed / total, 'grow')}
-        <span class="muted small nowrap">${Math.min(completed + 1, total)} / ${total}</span>
-      </div>
-      <div class="session-body">${body}</div>
-      <div class="session-actions">${actions}</div>
-    </div>`;
-  }
+  const frame = (body, actions = '') => shell.frame(body, actions, completed, total);
   function next() {
     step++;
-    keyFn = null;
+    shell.key = null;
     if (document.activeElement && document.activeElement !== document.body) document.activeElement.blur();
     if (!queue.length) return finish();
     R[mode](queue.shift());
@@ -69,7 +78,7 @@ function runSession(el, cfg) {
       `${extraBtn}<button class="btn ${ok ? 'btn-success' : 'btn-danger'}" id="cont">Continuer <kbd>Entrée</kbd></button>`);
     $('#cont', el).onclick = next;
     // La touche qui a validé la réponse a déjà été traitée : pas de risque de double déclenchement.
-    keyFn = e => { if (e.key === 'Enter') { e.preventDefault(); next(); } };
+    shell.key = e => { if (e.key === 'Enter') { e.preventDefault(); next(); } };
   }
 
   const R = {
@@ -93,11 +102,13 @@ function runSession(el, cfg) {
       const grade = g => {
         if (isNew) Store.markNewSeen();
         SRS.review(w.id, g);
-        // Espagnol → français = reconnaître ; français → espagnol = restituer. Sauf à la découverte du mot,
-        // ou quand il revient après un « À revoir » : la réponse vient d'être montrée.
-        if (!isNew && !mistakes.has(w.id)) {
-          Store.markSkill(w.id, front === 'es' ? 'r' : 'p', g > 0);
-          Store.markError(w.id, g === 0);
+        // Espagnol → français = reconnaître ; français → espagnol = restituer. Sauf quand il revient
+        // après un « À revoir » : la réponse vient d'être montrée.
+        if (!mistakes.has(w.id)) {
+          // À la découverte, le score ne compte pas, et « À revoir » n'est pas une erreur ;
+          // mais un mot raté ailleurs (QCM, écriture) et réussi ici sort de « Mes erreurs »
+          if (!isNew) Store.markSkill(w.id, front === 'es' ? 'r' : 'p', g > 0);
+          if (!isNew || g > 0) Store.markError(w.id, g === 0);
         }
         if (g === 0) { mistakes.set(w.id, w); queue.splice(Math.min(3, queue.length), 0, w); gain(1); }
         else { completed++; gain(2); }
@@ -111,10 +122,10 @@ function runSession(el, cfg) {
         $('.session-actions', el).innerHTML = `<div class="grade-row">${labels.map((l, g) =>
           `<button class="btn grade g${g}" data-g="${g}"><b>${l}</b><span>${SRS.previewLabel(w.id, g)}</span><kbd>${g + 1}</kbd></button>`).join('')}</div>`;
         $$('.grade', el).forEach(b => { b.onclick = () => grade(+b.dataset.g); });
-        keyFn = e => { const n = digitKey(e); if (n >= 1 && n <= 4) grade(n - 1); };
+        shell.key = e => { const n = digitKey(e); if (n >= 1 && n <= 4) grade(n - 1); };
       };
       $('#flip', el).onclick = flip;
-      keyFn = e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); flip(); } };
+      shell.key = e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); flip(); } };
     },
 
     /* ---------- QCM ---------- */
@@ -154,7 +165,7 @@ function runSession(el, cfg) {
         feedback(ok, ok ? '' : `<b>${esc(w.es)}</b> ${genderBadge(w)} = ${esc(w.fr)}`);
       };
       $$('.option', el).forEach(b => { b.onclick = () => choose(+b.dataset.i); });
-      keyFn = e => { const n = digitKey(e); if (n >= 1 && n <= shown.length) choose(n - 1); };
+      shell.key = e => { const n = digitKey(e); if (n >= 1 && n <= shown.length) choose(n - 1); };
     },
 
     write(w) { typed(w, false); },
@@ -196,7 +207,7 @@ function runSession(el, cfg) {
       };
       $('#undo', el).onclick = undo;
       check.onclick = verify;
-      keyFn = e => {
+      shell.key = e => {
         if (e.key === 'Enter') { e.preventDefault(); verify(); }
         else if (e.key === 'Backspace') { e.preventDefault(); undo(); }
       };
@@ -207,7 +218,7 @@ function runSession(el, cfg) {
     dictee(w) {
       frame(`<div class="prompt">
           <div class="prompt-label">Écris la phrase que tu entends</div>
-          <div class="listen-btns"><button type="button" class="btn-round" id="play" title="Écouter">🔊</button><button type="button" class="btn-round soft" id="slow" title="Plus lentement">🐢</button></div>
+          ${listenBtns()}
         </div>
         <form id="af" class="answer" autocomplete="off">
           ${answerInput('id="ans" class="sentence" placeholder="Ta phrase…"')}
@@ -255,7 +266,7 @@ function runSession(el, cfg) {
       mic.onclick = async () => {
         const s = step;
         const alts = await Speech.capture(mic, heard, w.lang);
-        if (!alts || !alive || s !== step) return;
+        if (!alts || !shell.alive || s !== step) return;
         tries++;
         const ok = speechMatches(alts, w.es);
         if (ok || tries >= 3) {
@@ -267,7 +278,7 @@ function runSession(el, cfg) {
         }
       };
       $('#skip', el).onclick = () => { completed++; next(); };
-      keyFn = e => { if (e.key === ' ') { e.preventDefault(); mic.click(); } };
+      shell.key = e => { if (e.key === ' ') { e.preventDefault(); mic.click(); } };
     },
   };
 
@@ -277,7 +288,7 @@ function runSession(el, cfg) {
     frame(`<div class="prompt">
         ${listen
           ? `<div class="prompt-label">Écris ${w.phrase ? 'la phrase' : 'ce'} que tu entends</div>
-             <div class="listen-btns"><button type="button" class="btn-round" id="play" title="Écouter">🔊</button><button type="button" class="btn-round soft" id="slow" title="Plus lentement">🐢</button></div>`
+             ${listenBtns()}`
           : `<div class="prompt-label">Traduis en ${langName(w.lang)}</div><div class="prompt-${w.phrase ? 'sentence' : 'word fr'}">${esc(w.fr)}</div>`}
       </div>
       <form id="af" class="answer" autocomplete="off">
@@ -370,7 +381,7 @@ function runSession(el, cfg) {
     const go = hash => { if (location.hash === hash) route(); else location.hash = hash; };
     if (more) $('#more', el).onclick = () => go(cfg.moreHref);
     $('#again', el).onclick = () => route();
-    keyFn = e => { if (e.key === 'Enter') { e.preventDefault(); more ? go(cfg.moreHref) : route(); } };
+    shell.key = e => { if (e.key === 'Enter') { e.preventDefault(); more ? go(cfg.moreHref) : route(); } };
   }
 
   next();

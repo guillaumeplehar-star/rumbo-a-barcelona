@@ -35,7 +35,7 @@ function V(id, icon, title, level, raw, extra = {}) {
     const phrase = isPhrase(es);
     return { id: `${id}::${es}`, theme: id, es, fr, ex, exFr, lang, phrase, gender: lang === 'es' && !phrase ? nounGender(es) : '' };
   });
-  return { id, icon, title, level, words, ...extra };
+  return { id, icon, title, level, href: `#/vocab/${id}`, words, ...extra };
 }
 
 const VOCAB = [

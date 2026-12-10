@@ -53,9 +53,8 @@ Views.mine = el => {
     toast(editing ? 'Mot modifié ✓'
       : builtin ? `Ajouté ✓ Il est aussi dans le thème « ${Vocab.theme(builtin.theme).title} »`
       : 'Ajouté ✓ Il arrivera dans tes cartes mémoire', 'ok');
-    const wasEditing = editing;
-    Views.mine(el);
-    if (!wasEditing) $('#mf-es', el).focus();   // pour en ajouter un autre à la suite
+    Views.mine(el);   // nouveau rendu, nouvel « editing » : celui-ci ne change pas
+    if (!editing) $('#mf-es', el).focus();   // pour en ajouter un autre à la suite
   };
   $('#mf-cancel', el).onclick = () => { editing = null; f.reset(); formMode('➕ Ajouter un mot', 'Ajouter', false); };
 
@@ -72,12 +71,7 @@ Views.mine = el => {
     } else if (del) {
       const id = del.dataset.del;
       if (!confirm(`Supprimer « ${Store.state.mine[id].es} » de tes mots ?`)) return;
-      // Une trace datée reste : la fusion avec un autre appareil ne le fera pas revenir
-      Store.state.mine[id] = { x: 1, t: Date.now() };
-      delete Store.state.cards[id];
-      delete Store.state.skills[id];
-      delete Store.state.errors[id];
-      Store.save();
+      Store.removeEntry('mine', id);
       toast('Mot supprimé');
       Views.mine(el);
     }
@@ -211,7 +205,7 @@ function genDate() {
   const when = `el ${numEs(d)} de ${MESES[mo - 1]}`;
   const say = y ? `Nací ${when} de ${numEs(y)}.` : pick([`Mi cumpleaños es ${when}.`, `La fiesta es ${when}.`, `El vuelo sale ${when}.`, `Nos vemos ${when}.`]);
   const ok = v => { const [a, b, c] = parseDate(v); return a === d && b === mo && (!y || c === y || c === y % 100); };
-  return { say, show: `${d}/${mo}${y ? '/' + y : ''}`, ok, hint: 'jour/mois, ex. 23/4', im: 'text' };
+  return { say, show: `${d}/${mo}${y ? '/' + y : ''}`, ok, hint: y ? 'jour/mois/année, ex. 23/4/1998' : 'jour/mois, ex. 23/4', im: 'text' };
 }
 function genNumber() {
   const kind = pick(['año', 'calle', 'm2', 'gente']);
@@ -246,9 +240,9 @@ Views.chiffres = el => {
   <div class="chip-row level-chips" id="nk">${NUM_KINDS.map(([k, l]) => `<button class="chip" type="button" data-k="${k}">${l}</button>`).join('')}</div>
   <div class="card drill-card">
     <div class="drill-score" id="ns"></div>
-    <div class="listen-btns"><button type="button" class="btn-round" id="n-play" title="Écouter">🔊</button><button type="button" class="btn-round soft" id="n-slow" title="Plus lentement">🐢</button></div>
+    ${listenBtns('n-')}
     <form id="nf" class="drill-form" autocomplete="off">
-      <input type="text" id="na" autocomplete="off" aria-label="Ta réponse en chiffres">
+      ${answerInput('id="na" aria-label="Ta réponse en chiffres"', 'fr')}
       <button class="btn btn-primary" id="n-ok">OK</button>
     </form>
     <div id="nfb"></div>
@@ -311,17 +305,14 @@ function testLevel(pct) {
   return lvl;
 }
 const levelTag = lvl => (lvl ? levelBadge(lvl) : '<span class="badge">débutant</span>');
-/** Dernier test passé : { day, pct, level } ou null. */
-function lastTest() {
-  const day = Object.keys(Store.state.tests).sort().at(-1);
-  return day ? { day, pct: Store.state.tests[day], level: testLevel(Store.state.tests[day]) } : null;
-}
+/** Tests passés, du plus récent au plus ancien : [['AAAA-MM-JJ', pct], …]. */
+const testHistory = () => newestFirst(Object.entries(Store.state.tests));
 const testBars = pct => `<div class="test-bars">${TEST_LEVELS.map((l, i) =>
   `<span>${l}</span>${progressBar(pct[i] / 100, `bar-xs ${testGood(pct[i]) >= TEST_PASS ? '' : 'bar-low'}`)}<small>${testGood(pct[i])}/${TEST_PER_LEVEL}</small>`).join('')}</div>`;
 const testRow = (day, pct) => `<div class="test-row"><div class="row-between gap-s"><b>${formatDay(keyToIndex(day), { day: 'numeric', month: 'long', year: 'numeric' })}</b>${levelTag(testLevel(pct))}</div>${testBars(pct)}</div>`;
 
 Views.levelTest = el => {
-  const hist = Object.entries(Store.state.tests).sort(([a], [b]) => (a < b ? 1 : -1));
+  const hist = testHistory();
   el.innerHTML = `
   ${pageHead('', '🎓 Test de niveau', `${LEVEL_TEST.length} questions de A1 à B2 : grammaire, vocabulaire et compréhension orale. Compte une dizaine de minutes.`)}
   <section class="card card-accent">
@@ -341,35 +332,23 @@ Views.levelTest = el => {
 Views.levelTestRun = el => {
   const qs = LEVEL_TEST.map(([lvl, q, opts, say]) => ({ lvl, q, say, opts: shuffle(opts.map((o, j) => ({ o, right: j === 0 }))) }));
   const good = TEST_LEVELS.map(() => 0), missed = [];
-  let i = 0, alive = true, keyFn = null;
-  const onKey = e => {
-    if (e.repeat || e.ctrlKey || e.metaKey || e.altKey || $('#kbd-help')) return;
-    if (e.key === 'Escape' && !e.defaultPrevented) { e.preventDefault(); location.hash = '#/test'; return; }
-    if (keyFn) keyFn(e);
-  };
-  document.addEventListener('keydown', onKey);
-  document.body.classList.add('in-session');
-  setCleanup(() => {
-    alive = false;
-    document.removeEventListener('keydown', onKey);
-    document.body.classList.remove('in-session');
-  });
+  let i = 0;
+  const shell = sessionShell(el, '#/test');
 
   const finish = () => {
-    keyFn = null;
+    shell.key = null;
     document.body.classList.remove('in-session');
     const pct = good.map(g => Math.round(g / TEST_PER_LEVEL * 100));
-    const day = todayKey(), prev = Store.state.tests[day], sum = a => a.reduce((x, y) => x + y, 0);
-    if (!prev || sum(pct) > sum(prev)) Store.state.tests[day] = pct;   // deux tests le même jour : le meilleur compte
-    Store.save();
+    const day = todayKey();
+    Store.saveTest(day, pct);
     Store.addXp(20);
     const lvl = testLevel(pct), [name, desc] = LEVEL_INFO[lvl];
     const next = TEST_LEVELS[TEST_LEVELS.indexOf(lvl) + 1];
     const lessons = next ? GRAMMAR.filter(g => g.level === next && !Store.lessonPassed(g.id)).slice(0, 4) : [];
-    const first = Object.keys(Store.state.tests).sort()[0];
+    const [first, firstPct] = testHistory().at(-1);
     el.innerHTML = endScreen('🎓', esc(name), `<p>${desc}</p>
       <div class="card left">${testBars(pct)}</div>
-      ${first !== day ? `<p class="muted">Ton premier test, le ${formatDay(keyToIndex(first))} : ${levelTag(testLevel(Store.state.tests[first]))}</p>` : ''}
+      ${first !== day ? `<p class="muted">Ton premier test, le ${formatDay(keyToIndex(first))} : ${levelTag(testLevel(firstPct))}</p>` : ''}
       ${lessons.length ? `<div class="card left"><h3>Pour viser le ${next}</h3><div class="todo-list">${lessons.map(g => planItemRow({ type: 'grammar', id: g.id, done: false })).join('')}</div></div>` : ''}
       ${missed.length ? `<div class="card left"><h3>Les réponses attendues</h3><ol class="test-missed">${missed.map(q => `<li>${levelBadge(q.lvl)} ${esc(q.q)}${q.say ? ` <span lang="es">« ${esc(q.say)} »</span> ${sayBtn(q.say, 'es', 'say-sm')}` : ''}<br>→ <b>${esc(q.opts.find(o => o.right).o)}</b></li>`).join('')}</ol></div>` : ''}`,
       '<a class="btn btn-primary btn-lg" href="#/progress">Voir mes progrès</a><a class="btn btn-ghost btn-lg" href="#/test">Retour</a>');
@@ -379,22 +358,13 @@ Views.levelTestRun = el => {
   const show = () => {
     if (i === qs.length) return finish();
     const q = qs[i], n = i;
-    el.innerHTML = `<div class="session">
-      <div class="session-top">
-        <a class="icon-btn" href="#/test" title="Quitter (Échap)" aria-label="Quitter">✕</a>
-        ${progressBar(i / qs.length, 'grow')}
-        <span class="muted small nowrap">${i + 1} / ${qs.length}</span>
-      </div>
-      <div class="session-body">
-        <div class="prompt">
+    shell.frame(`<div class="prompt">
           <div class="prompt-label">${levelBadge(q.lvl)} Question ${i + 1}</div>
-          ${q.say ? '<div class="listen-btns"><button type="button" class="btn-round" id="t-play" title="Écouter">🔊</button><button type="button" class="btn-round soft" id="t-slow" title="Plus lentement">🐢</button></div>' : ''}
+          ${q.say ? listenBtns('t-') : ''}
           <div class="prompt-sentence">${esc(q.q)}</div>
         </div>
-        <div class="options">${q.opts.map((o, j) => `<button class="option" data-j="${j}"><kbd>${j + 1}</kbd><span>${esc(o.o)}</span></button>`).join('')}</div>
-      </div>
-      <div class="session-actions"><button class="btn btn-ghost btn-lg wide" id="t-idk">🤷 Je ne sais pas</button></div>
-    </div>`;
+        <div class="options">${q.opts.map((o, j) => `<button class="option" data-j="${j}"><kbd>${j + 1}</kbd><span>${esc(o.o)}</span></button>`).join('')}</div>`,
+      '<button class="btn btn-ghost btn-lg wide" id="t-idk">🤷 Je ne sais pas</button>', i, qs.length);
     const answer = j => {
       if (n !== i) return;
       if (j >= 0 && q.opts[j].right) good[TEST_LEVELS.indexOf(q.lvl)]++;
@@ -409,9 +379,9 @@ Views.levelTestRun = el => {
       const play = rate => Speech.speak(q.say, { rate });
       $('#t-play', el).onclick = () => play();
       $('#t-slow', el).onclick = () => play(0.65);
-      setTimeout(() => { if (alive && n === i) play(); }, 300);
+      setTimeout(() => { if (shell.alive && n === i) play(); }, 300);
     }
-    keyFn = e => { const k = digitKey(e); if (k >= 1 && k <= q.opts.length) answer(k - 1); };
+    shell.key = e => { const k = digitKey(e); if (k >= 1 && k <= q.opts.length) answer(k - 1); };
     window.scrollTo(0, 0);
   };
   show();
@@ -481,9 +451,10 @@ Views.antiseche = el => {
   const refresh = () => {
     $('#as-card', el).innerHTML = antisecheHtml(a) || '<p class="muted">Remplis tes infos ci-dessous : ta fiche en espagnol apparaîtra ici.</p>';
   };
-  $$('[data-a]', el).forEach(inp => inp.addEventListener('input', () => { a[inp.dataset.a] = inp.value; Antiseche.save(a); refresh(); }));
+  const update = () => { Antiseche.save(a); refresh(); };
+  $$('[data-a]', el).forEach(inp => inp.addEventListener('input', () => { a[inp.dataset.a] = inp.value; update(); }));
   $$('[data-al]', el).forEach(cb => {
-    cb.onchange = () => { a.allergies = $$('[data-al]:checked', el).map(x => x.dataset.al); Antiseche.save(a); refresh(); };
+    cb.onchange = () => { a.allergies = $$('[data-al]:checked', el).map(x => x.dataset.al); update(); };
   });
   $('#as-clear', el).onclick = () => {
     if (!confirm('Effacer ta fiche (adresse, allergies, contact) ?')) return;
@@ -494,15 +465,7 @@ Views.antiseche = el => {
   $('#as-show', el).onclick = () => {
     const html = antisecheHtml(a);
     if (!html) { toast('Remplis d’abord tes infos', 'ko'); return; }
-    document.body.insertAdjacentHTML('beforeend', `<div class="modal" id="as-big" role="dialog" aria-modal="true" aria-label="Ma fiche">
-      <div class="modal-box card as-card big">${html}<button class="btn btn-primary btn-lg wide" id="as-close" type="button">Fermer</button></div></div>`);
-    const m = $('#as-big');
-    const onEsc = e => { if (e.key === 'Escape') { e.preventDefault(); close(); } };
-    const close = () => { m.remove(); document.removeEventListener('keydown', onEsc); };
-    m.addEventListener('click', e => { if (e.target === m || e.target.closest('#as-close')) close(); });
-    document.addEventListener('keydown', onEsc);
-    setCleanup(close);
-    $('#as-close').focus();
+    openModal('as-big', `${html}<button class="btn btn-primary btn-lg wide" type="button" data-close>Fermer</button>`, 'aria-label="Ma fiche"', 'as-card big');
   };
   playButton($('#as-play', el), '▶ Tout écouter', () => ({
     items: KEY_PHRASES.map(([es]) => ({ text: es })),
@@ -514,13 +477,17 @@ Views.antiseche = el => {
 /* ================= JOURNAL ================= */
 const JOURNAL_XP_WORDS = 15;   // à partir de ce nombre de mots, la page du jour rapporte 10 XP
 const wordCount = s => (String(s).match(/[\p{L}\p{N}]+/gu) || []).length;
-const readAloud = text => Speech.sequence(splitSentences(text).map(t => ({ text: t })), { gap: 200 });
+/** Pour playButton : le texte lu phrase par phrase, en surlignant node. */
+const textSteps = (text, node) => {
+  const parts = splitSentences(text);
+  return { items: parts.map(t => ({ text: t })), nodes: parts.map(() => node) };
+};
 
 Views.journal = el => {
-  const key = todayKey(), today = Store.state.journal[key];
+  const key = todayKey(), all = newestFirst(Store.journalPages());
+  const today = all.find(([k]) => k === key)?.[1], pages = all.filter(([k]) => k !== key);
   let pi = today ? JOURNAL_PROMPTS.findIndex(p => p[0] === today.p) : -1;
   if (pi < 0) pi = dayIndex() % JOURNAL_PROMPTS.length;   // un sujet par jour
-  const pages = Object.entries(Store.state.journal).filter(([k]) => k !== key).sort(([a], [b]) => (a < b ? 1 : -1));
   const long = { weekday: 'long', day: 'numeric', month: 'long' };
   el.innerHTML = `
   ${carnetHead()}
@@ -537,7 +504,7 @@ Views.journal = el => {
   <div id="jn-pages">${pages.map(([k, j]) => `<details class="card fiche">
       <summary><span class="fiche-title"><b>${capitalize(formatDay(keyToIndex(k), { ...long, year: 'numeric' }))}</b><span class="muted small" lang="es">${esc(j.p)}</span></span></summary>
       <div class="fiche-body"><p class="jn-x" lang="es">${esc(j.x)}</p>
-        <div class="row gap-s wrap"><button class="btn btn-ghost btn-sm" type="button" data-jsay="${k}">🔊 Écouter</button><button class="btn btn-danger-ghost btn-sm" type="button" data-jdel="${k}">🗑️ Supprimer</button></div>
+        <div class="row gap-s wrap"><button class="btn btn-ghost btn-sm" type="button" data-jsay>🔊 Écouter</button><button class="btn btn-danger-ghost btn-sm" type="button" data-jdel="${k}">🗑️ Supprimer</button></div>
       </div></details>`).join('')}</div>`
     : '<p class="muted small center">Tes pages des jours précédents apparaîtront ici, pour les relire plus tard.</p>'}`;
 
@@ -553,7 +520,7 @@ Views.journal = el => {
     timer = 0;
     const x = ta.value;
     if (!x.trim()) {
-      if (Store.state.journal[key]) { delete Store.state.journal[key]; Store.save(); }
+      if (Store.journalPages().some(([k]) => k === key)) Store.removeEntry('journal', key);   // texte effacé : la page aussi
       status.textContent = counted();
       return;
     }
@@ -573,18 +540,17 @@ Views.journal = el => {
     showPrompt();
     if (ta.value.trim()) save();
   };
-  playButton($('#jn-listen', el), '🔊 Écouter mon texte', () => {
-    const parts = splitSentences(ta.value);
-    return { items: parts.map(text => ({ text })), nodes: parts.map(() => ta) };
-  }, { gap: 200 });
+  playButton($('#jn-listen', el), '🔊 Écouter mon texte', () => textSteps(ta.value, ta), { gap: 200 });
+  $$('[data-jsay]', el).forEach(b => {
+    const x = b.closest('.fiche-body').querySelector('.jn-x');
+    playButton(b, '🔊 Écouter', () => textSteps(x.textContent, x), { gap: 200 });
+  });
   const box = $('#jn-pages', el);
   if (box) box.onclick = e => {
-    const s = e.target.closest('[data-jsay]'), d = e.target.closest('[data-jdel]');
-    if (s) readAloud(Store.state.journal[s.dataset.jsay].x);
-    else if (d && confirm('Supprimer cette page de ton journal ?')) {
+    const d = e.target.closest('[data-jdel]');
+    if (d && confirm('Supprimer cette page de ton journal ?')) {
       if (timer) save();
-      delete Store.state.journal[d.dataset.jdel];
-      Store.save();
+      Store.removeEntry('journal', d.dataset.jdel);
       Views.journal(el);
     }
   };

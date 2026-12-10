@@ -324,7 +324,7 @@ a.stat:hover { border-color: var(--primary); }
 .answer input, .drill-form input {
   width: 100%; padding: 15px 16px; font-size: 1.2rem; border-radius: 14px; border: 2px solid var(--line); background: var(--card); outline: none; text-align: center;
 }
-.answer input:focus, .drill-form input:focus { border-color: var(--sea); box-shadow: 0 0 0 4px var(--sea-soft); }
+.answer input:focus, .drill-form input:focus, .jn-text:focus { border-color: var(--sea); box-shadow: 0 0 0 4px var(--sea-soft); }
 .answer.locked input { opacity: .8; }
 .listen-btns { display: flex; gap: 14px; margin: 6px 0; }
 .btn-round { width: 78px; height: 78px; border-radius: 50%; border: 0; background: var(--sea); color: #fff; font-size: 2rem; cursor: pointer; box-shadow: 0 5px 0 #17578c; }
@@ -620,7 +620,6 @@ mark.miss { background: var(--red-soft); color: var(--red); font-weight: 750; bo
 .as-num span { font-size: .8rem; color: var(--muted); }
 .jn-prompt { margin: 10px 0 12px; padding: 12px 14px; border-radius: 12px; background: var(--sea-soft); }
 .jn-prompt p { margin: 3px 0; }
-.jn-text { display: block; width: 100%; min-height: 190px; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--line); background: var(--card); color: var(--text); font: inherit; font-size: 1.05rem; line-height: 1.6; resize: vertical; }
-.jn-text:focus { outline: none; border-color: var(--sea); box-shadow: 0 0 0 4px var(--sea-soft); }
+.jn-text { display: block; width: 100%; min-height: 190px; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--line); background: var(--card); color: var(--text); font: inherit; font-size: 1.05rem; line-height: 1.6; resize: vertical; outline: none; }
 .jn-text.speaking { background: var(--sun-soft); }
 .jn-x { white-space: pre-wrap; }

@@ -68,7 +68,11 @@ const Vocab = {
   mineWords() {
     return Object.entries(Store.state.mine).filter(([, m]) => !m.x).sort(([a], [b]) => (a < b ? -1 : 1)).map(([id, m]) => mineWord(id, m));
   },
-  mineTheme() { return { id: MINE, icon: '📝', title: 'Mes mots', level: '', href: '#/carnet', words: this.mineWords() }; },
+  /** Le thème « Mes mots » ; ses mots ne sont calculés qu'à la première lecture (un lien n'en a pas besoin). */
+  mineTheme() {
+    let words;
+    return { id: MINE, icon: '📝', title: 'Mes mots', level: '', href: '#/carnet', get words() { return (words ||= Vocab.mineWords()); } };
+  },
   /** Tous les mots révisables : ceux des thèmes et Mes mots. */
   allWords() { return [...ALL_WORDS, ...this.mineWords()]; },
   dueIds(themeId) {

@@ -27,7 +27,7 @@ const ROUTES = [
   [/^$/, el => Views.home(el), ''],
   [/^vocab$/, el => Views.vocab(el), 'vocab'],
   [/^vocab\/([\w-]+)$/, (el, m) => Views.theme(el, m[1]), 'vocab'],
-  [/^study\/(\w+)\/([\w-]+)$/, (el, m, q) => Views.study(el, m[1], m[2], q), m => ({ review: '', hard: 'progress', errors: 'progress', [MINE]: 'carnet' }[m[2]] ?? 'vocab')],
+  [/^study\/(\w+)\/([\w-]+)$/, (el, m, q) => Views.study(el, m[1], m[2], q), m => STUDY_SETS[m[2]]?.nav ?? (m[2] === MINE ? 'carnet' : 'vocab')],
   [/^grammar$/, el => Views.grammar(el), 'grammar'],
   [/^grammar\/([\w-]+)$/, (el, m) => Views.lesson(el, m[1]), 'grammar'],
   [/^conj(?:\/(table|drill))?(?:\/(.*))?$/, (el, m) => Views.conj(el, m[1] || 'table', m[2] ? decodeURIComponent(m[2]) : ''), 'conj'],
@@ -123,32 +123,24 @@ const SHORTCUTS = [
 ];
 function openHelp() {
   if ($('#kbd-help')) return;
-  document.body.insertAdjacentHTML('beforeend', `
-    <div class="modal" id="kbd-help" role="dialog" aria-modal="true" aria-labelledby="kbd-title">
-      <div class="modal-box card">
-        <div class="row-between"><h2 id="kbd-title">⌨️ Raccourcis clavier</h2><button class="icon-btn" id="kbd-close" type="button" aria-label="Fermer">✕</button></div>
+  openModal('kbd-help', `
+        <div class="row-between"><h2 id="kbd-title">⌨️ Raccourcis clavier</h2><button class="icon-btn" type="button" aria-label="Fermer" data-close>✕</button></div>
         <table class="kbd-tbl">${SHORTCUTS.map(([k, d]) => `<tr><td>${k}</td><td>${d}</td></tr>`).join('')}</table>
-        <p class="muted small">Les chiffres marchent aussi sans Maj sur un clavier AZERTY.</p>
-      </div>
-    </div>`);
-  const m = $('#kbd-help');
-  m.addEventListener('click', e => { if (e.target === m || e.target.closest('#kbd-close')) closeHelp(); });
-  $('#kbd-close').focus();
+        <p class="muted small">Les chiffres marchent aussi sans Maj sur un clavier AZERTY.</p>`, 'aria-labelledby="kbd-title"');
 }
-function closeHelp() { $('#kbd-help')?.remove(); }
 
 document.addEventListener('keydown', e => {
   if (e.defaultPrevented || e.repeat) return;
-  if (e.key === 'Escape' && $('#kbd-help')) { e.preventDefault(); closeHelp(); return; }
+  if (e.key === 'Escape' && $('.modal')) { e.preventDefault(); closeModal(); return; }
   // Alt + chiffre (Alt Gr = Ctrl + Alt : ignoré)
   if (e.altKey && !e.ctrlKey && !e.metaKey) {
     const n = /^(Digit|Numpad)0$/.test(e.code) ? 10 : digitKey(e);
     const target = n && NAV.find(x => x.alt === n);
-    if (target) { e.preventDefault(); closeHelp(); location.hash = target.href; }
+    if (target) { e.preventDefault(); closeModal(); location.hash = target.href; }
     return;
   }
   if (e.ctrlKey || e.metaKey || (e.target instanceof Element && e.target.matches('input, textarea, select, [contenteditable]'))) return;
-  if (e.key === '?') { e.preventDefault(); if ($('#kbd-help')) closeHelp(); else openHelp(); return; }
+  if (e.key === '?') { e.preventDefault(); if ($('#kbd-help')) closeModal(); else openHelp(); return; }
   if (e.key === '/' && !document.body.classList.contains('in-session')) {
     e.preventDefault();
     if ($('#q')) { $('#q').focus(); return; }
@@ -161,6 +153,7 @@ function route() {
   if (currentCleanup) { try { currentCleanup(); } catch (e) { console.warn(e); } }
   currentCleanup = null;
   Speech.stop();
+  closeModal();
   lastInput = null;
   const [path, qs] = location.hash.replace(/^#\/?/, '').split('?');
   const el = $('#app');

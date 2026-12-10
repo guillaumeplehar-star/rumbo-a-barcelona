@@ -20,6 +20,8 @@ function dayIndex(d = new Date()) { return Math.floor(Date.UTC(d.getFullYear(), 
 function keyToIndex(k) { const [y, m, d] = String(k).split('-').map(Number); return Math.floor(Date.UTC(y, m - 1, d) / 864e5); }
 const indexToKey = i => new Date(i * 864e5).toISOString().slice(0, 10);
 const todayKey = () => indexToKey(dayIndex());
+/** Entrées ['AAAA-MM-JJ', valeur] triées du jour le plus récent au plus ancien. */
+const newestFirst = entries => entries.sort(([a], [b]) => (a < b ? 1 : -1));
 function formatDay(i, opts = { day: 'numeric', month: 'long' }) {
   return new Date(i * 864e5).toLocaleDateString('fr-FR', { ...opts, timeZone: 'UTC' });
 }
@@ -165,6 +167,18 @@ function closeMeaning(a, b) {
 function sayBtn(text, lang = 'es', cls = '') {
   return `<button type="button" class="say ${cls}" data-say="${esc(text)}" data-lang="${lang}" title="Écouter" aria-label="Écouter">🔊</button>`;
 }
+/** Fenêtre par-dessus la page, une seule à la fois. Elle se ferme par un bouton [data-close], un clic à côté,
+    Échap ou un changement de page (app.js). aria : son nom (aria-label ou aria-labelledby). */
+function openModal(id, html, aria, cls = '') {
+  closeModal();
+  document.body.insertAdjacentHTML('beforeend', `<div class="modal" id="${id}" role="dialog" aria-modal="true" ${aria}><div class="modal-box card ${cls}">${html}</div></div>`);
+  const m = $('#' + id);
+  m.addEventListener('click', e => { if (e.target === m || e.target.closest('[data-close]')) closeModal(); });
+  m.querySelector('[data-close]')?.focus();
+}
+function closeModal() { $('.modal')?.remove(); }
+/** Boutons 🔊 et 🐢 (plus lentement) des exercices à l'oreille : #<p>play et #<p>slow. */
+const listenBtns = (p = '') => `<div class="listen-btns"><button type="button" class="btn-round" id="${p}play" title="Écouter">🔊</button><button type="button" class="btn-round soft" id="${p}slow" title="Plus lentement">🐢</button></div>`;
 function progressBar(p, cls = '') {
   const pct = Math.round(Math.max(0, Math.min(1, p || 0)) * 100);
   return `<div class="bar ${cls}" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><span style="width:${pct}%"></span></div>`;
@@ -215,20 +229,22 @@ const ACCENT_KEYS = {
   ':': { u: 'ü', U: 'Ü' },
 };
 ACCENT_KEYS['’'] = ACCENT_KEYS["'"];
+const TEXT_FIELD = 'input[type=text], input:not([type]), textarea';   // les champs où l'on écrit
+// En phase de capture : la lettre est déjà remplacée quand le champ reçoit l'événement (et l'enregistre)
 document.addEventListener('input', e => {
   const inp = e.target;
-  if (!(inp instanceof HTMLInputElement || inp instanceof HTMLTextAreaElement) || inp.lang !== 'es' || e.inputType !== 'insertText') return;
+  if (!inp.matches?.(TEXT_FIELD) || inp.lang !== 'es' || e.inputType !== 'insertText') return;
   const pos = inp.selectionStart;
   if (pos == null || pos < 2 || pos !== inp.selectionEnd) return;
   const v = inp.value, rep = ACCENT_KEYS[v[pos - 1]]?.[v[pos - 2]];
   if (!rep) return;
   inp.value = v.slice(0, pos - 2) + rep + v.slice(pos);
   inp.setSelectionRange(pos - 1, pos - 1);
-});
+}, true);
 
 let lastInput = null;   // remis à null à chaque changement de page (app.js)
 document.addEventListener('focusin', e => {
-  if (e.target.matches('input[type=text], input:not([type]), textarea')) lastInput = e.target;
+  if (e.target.matches(TEXT_FIELD)) lastInput = e.target;
 });
 // Empêche le bouton d'accent de voler le focus (le clavier mobile reste ouvert)
 document.addEventListener('pointerdown', e => { if (e.target.closest('.acc')) e.preventDefault(); });
@@ -236,7 +252,7 @@ document.addEventListener('click', e => {
   const b = e.target.closest('.acc');
   if (!b) return;
   let inp = lastInput && lastInput.isConnected && !lastInput.disabled ? lastInput : null;
-  if (!inp) inp = b.closest('section, form, .card, .session')?.querySelector('input[type=text]:not([disabled]), textarea:not([disabled])');
+  if (!inp) inp = [...(b.closest('section, form, .card, .session')?.querySelectorAll(TEXT_FIELD) || [])].find(x => !x.disabled);
   if (!inp) return;
   const s = inp.selectionStart ?? inp.value.length, en = inp.selectionEnd ?? inp.value.length;
   const c = b.dataset.acc;

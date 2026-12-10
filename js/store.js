@@ -94,17 +94,20 @@ const Store = (() => {
     const flags = x => Object.fromEntries(entries(x).filter(([, done]) => done).map(([k]) => [k, true]));
     const numbers = (x, fix = n => n) => Object.fromEntries(entries(x).filter(([, n]) => isNum(n)).map(([k, n]) => [k, fix(n)]));
     const percent = n => Math.max(0, Math.min(100, Math.round(n)));
-    // Mes mots : un mot supprimé garde une trace datée, pour que la fusion avec un autre appareil ne le fasse pas revenir
+    // Mes mots, journal : un élément supprimé garde une trace datée { x: 1, t } (voir removeEntry),
+    // pour que la fusion avec un autre appareil ou une autre fenêtre ne le fasse pas revenir
     const mine = {};
     for (const [id, m] of entries(raw.mine)) {
       if (!MINE_ID.test(id) || !isObj(m) || !isNum(m.t)) continue;
-      if (m.x) { mine[id] = { x: 1, t: m.t }; continue; }
+      if (m.x === 1) { mine[id] = { x: 1, t: m.t }; continue; }
       const es = str(m.es, 120), fr = str(m.fr, 160);
       if (es && fr) mine[id] = { es, fr, ex: str(m.ex, 300), t: m.t };
     }
     const journal = {};
     for (const [k, j] of entries(raw.journal)) {
-      if (DATE.test(k) && isObj(j) && isNum(j.t) && typeof j.x === 'string' && j.x.trim()) journal[k] = { p: str(j.p, 200), x: j.x.slice(0, 5000), t: j.t };
+      if (!DATE.test(k) || !isObj(j) || !isNum(j.t)) continue;
+      if (j.x === 1) journal[k] = { x: 1, t: j.t };
+      else if (typeof j.x === 'string' && j.x.trim()) journal[k] = { p: str(j.p, 200), x: j.x.slice(0, 5000), t: j.t };
     }
     const tests = {};
     for (const [k, a] of entries(raw.tests)) if (DATE.test(k) && Array.isArray(a) && a.length === 4 && a.every(isNum)) tests[k] = a.map(percent);
@@ -280,6 +283,20 @@ const Store = (() => {
       const prev = api.state[store][key];
       if (prev == null || pct > prev) { api.state[store][key] = pct; api.save(); }
       return prev;
+    },
+    /** Test de niveau du jour : deux tests le même jour, le meilleur compte (comme à la fusion). */
+    saveTest(day, pct) {
+      const prev = api.state.tests[day];
+      if (!prev || testSum(pct) > testSum(prev)) { api.state.tests[day] = pct; api.save(); }
+    },
+    /** Pages du journal, sans celles qui ont été supprimées : [['AAAA-MM-JJ', { p, x, t }], …]. */
+    journalPages() { return Object.entries(api.state.journal).filter(([, j]) => j.x !== 1); },
+    /** Supprime un mot de Mes mots (store = 'mine') ou une page du journal ('journal'). Une trace datée reste :
+        la fusion avec un autre appareil ou une autre fenêtre ne le fera pas revenir. */
+    removeEntry(store, id) {
+      api.state[store][id] = { x: 1, t: Date.now() };
+      if (store === 'mine') for (const k of ['cards', 'skills', 'errors']) delete api.state[k][id];
+      api.save();
     },
     planStart() { return api.state.settings.planStart || api.state.created; },
 
