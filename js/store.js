@@ -30,6 +30,10 @@ const Store = (() => {
     readings: {},   // id lecture -> true quand lue (quiz réussi)
     missions: {},   // id mission sur place -> true quand accomplie
     places: {},     // id sortie à Barcelone -> true quand faite
+    mine: {},       // « mine::… » -> mot ajouté soi-même { es, fr, ex, t } ; { x: 1, t } une fois supprimé
+    errors: {},     // id du mot -> date de la dernière erreur (ms), en négatif quand le mot a été réussi depuis
+    journal: {},    // 'AAAA-MM-JJ' -> page du journal { p : sujet, x : texte, t }
+    tests: {},      // 'AAAA-MM-JJ' -> test de niveau : % de réussite en A1, A2, B1, B2
   });
 
   const DATE = /^\d{4}-\d{2}-\d{2}$/;
@@ -40,6 +44,10 @@ const Store = (() => {
   const isObj = x => !!x && typeof x === 'object' && !Array.isArray(x);
   const isNum = x => typeof x === 'number' && Number.isFinite(x);
   const entries = x => Object.entries(isObj(x) ? x : {});
+  const str = (x, max) => (typeof x === 'string' ? x.trim().slice(0, max) : '');
+  const MINE_ID = /^mine::[a-z0-9]+$/;
+  const ERRORS_KEPT = 90 * 864e5;   // une erreur plus vieille ne sert plus (la liste montre 30 jours)
+  const testSum = a => a.reduce((x, y) => x + y, 0);
 
   /** Ne garde que des valeurs du bon type : une sauvegarde abîmée ou piégée
       ne peut ni bloquer l'app ni injecter du HTML dans les pages. */
@@ -86,6 +94,21 @@ const Store = (() => {
     const flags = x => Object.fromEntries(entries(x).filter(([, done]) => done).map(([k]) => [k, true]));
     const numbers = (x, fix = n => n) => Object.fromEntries(entries(x).filter(([, n]) => isNum(n)).map(([k, n]) => [k, fix(n)]));
     const percent = n => Math.max(0, Math.min(100, Math.round(n)));
+    // Mes mots : un mot supprimé garde une trace datée, pour que la fusion avec un autre appareil ne le fasse pas revenir
+    const mine = {};
+    for (const [id, m] of entries(raw.mine)) {
+      if (!MINE_ID.test(id) || !isObj(m) || !isNum(m.t)) continue;
+      if (m.x) { mine[id] = { x: 1, t: m.t }; continue; }
+      const es = str(m.es, 120), fr = str(m.fr, 160);
+      if (es && fr) mine[id] = { es, fr, ex: str(m.ex, 300), t: m.t };
+    }
+    const journal = {};
+    for (const [k, j] of entries(raw.journal)) {
+      if (DATE.test(k) && isObj(j) && isNum(j.t) && typeof j.x === 'string' && j.x.trim()) journal[k] = { p: str(j.p, 200), x: j.x.slice(0, 5000), t: j.t };
+    }
+    const tests = {};
+    for (const [k, a] of entries(raw.tests)) if (DATE.test(k) && Array.isArray(a) && a.length === 4 && a.every(isNum)) tests[k] = a.map(percent);
+    const recent = Date.now() - ERRORS_KEPT;
     return {
       v: 1,
       created: DATE.test(raw.created) ? raw.created : d.created,
@@ -100,6 +123,10 @@ const Store = (() => {
       readings: flags(raw.readings),
       missions: flags(raw.missions),
       places: flags(raw.places),
+      mine,
+      errors: Object.fromEntries(entries(raw.errors).filter(([, t]) => isNum(t) && Math.abs(t) > recent)),
+      journal,
+      tests,
     };
   }
 
@@ -111,7 +138,7 @@ const Store = (() => {
   /** Fusionne la progression b dans a sans rien perdre, et compte ce que b a apporté.
       Chaque mot garde sa version la plus récente (à égalité, celle de a) ; XP, nouveaux mots et scores : le maximum par jour. */
   function merge(a, b) {
-    const n = { cards: 0, lessons: 0, dialogues: 0, readings: 0, missions: 0, places: 0, dictee: 0 };
+    const n = { cards: 0, lessons: 0, dialogues: 0, readings: 0, missions: 0, places: 0, dictee: 0, mine: 0, journal: 0, tests: 0 };
     const words = new Set();   // mots mis à jour (révision ou score)
     const cards = { ...a.cards };
     for (const [id, c] of Object.entries(b.cards)) {
@@ -138,6 +165,22 @@ const Store = (() => {
       for (const k of Object.keys(b[key])) if (!out[k]) { out[k] = true; n[key]++; }
       return out;
     };
+    // Mes mots, journal : la version la plus récente de chaque élément (ajout, modification ou suppression)
+    const newest = key => {
+      const out = { ...a[key] };
+      for (const [k, v] of Object.entries(b[key])) {
+        if (out[k] && v.t <= out[k].t) continue;
+        out[k] = v;
+        if (v.x !== 1) n[key]++;   // une suppression ne compte pas comme un apport
+      }
+      return out;
+    };
+    // Erreurs : la plus récente (ratée ou réussie depuis) l'emporte
+    const errors = { ...a.errors };
+    for (const [id, t] of Object.entries(b.errors)) if (!(id in errors) || Math.abs(t) > Math.abs(errors[id])) errors[id] = t;
+    // Tests de niveau : deux tests le même jour, on garde le meilleur
+    const tests = { ...a.tests };
+    for (const [k, v] of Object.entries(b.tests)) if (!tests[k] || testSum(v) > testSum(tests[k])) { tests[k] = v; n.tests++; }
     const sa = a.settings, sb = b.settings;
     const settings = {
       ...sa,   // voix, vitesse, objectif… restent propres à chaque appareil
@@ -151,6 +194,7 @@ const Store = (() => {
         dictee: max(a.dictee, b.dictee, 'dictee'),
         xp: max(a.xp, b.xp), newSeen: max(a.newSeen, b.newSeen), lessons: max(a.lessons, b.lessons, 'lessons'),
         dialogues: union('dialogues'), readings: union('readings'), missions: union('missions'), places: union('places'),
+        mine: newest('mine'), errors, journal: newest('journal'), tests,
       },
       changes: n,
     };
@@ -223,6 +267,14 @@ const Store = (() => {
       s.t = Date.now();
       api.save();
     },
+    /** Mot raté (wrong) : il entre dans « Revoir mes erreurs » ; réussi ensuite : il en sort. */
+    markError(id, wrong) {
+      const e = api.state.errors;
+      if (wrong) e[id] = Date.now();
+      else if (e[id] > 0) e[id] = -Date.now();
+      else return;
+      api.save();
+    },
     /** Garde le meilleur score (%) d'une leçon (store = 'lessons') ou d'une dictée ('dictee') ; renvoie l'ancien. */
     saveBest(store, key, pct) {
       const prev = api.state[store][key];
@@ -243,7 +295,8 @@ const Store = (() => {
       return changes;
     },
 
-    /** Code à copier sur l'autre appareil : progression seulement (pas les réglages de voix, etc.). */
+    /** Code à copier sur l'autre appareil : progression seulement (pas les réglages de voix, etc.).
+        Le journal n'y est pas (trop long pour une messagerie) : il passe par le fichier de sauvegarde. */
     async transferCode() {
       const s = api.state, st = s.settings;
       const data = {
@@ -257,6 +310,7 @@ const Store = (() => {
         sk: Object.fromEntries(Object.entries(s.skills).filter(([id]) => !s.cards[id]).map(([id, k]) => [id, skillToCode(k)])),
         dictee: s.dictee,
         xp: s.xp, newSeen: s.newSeen, lessons: s.lessons, dialogues: s.dialogues, readings: s.readings, missions: s.missions, places: s.places,
+        mine: s.mine, errors: s.errors, tests: s.tests,
       };
       let bytes = new TextEncoder().encode(JSON.stringify(data)), kind = 'j';
       if (typeof CompressionStream === 'function') { bytes = await gzip(bytes, CompressionStream); kind = 'z'; }

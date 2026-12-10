@@ -82,8 +82,9 @@ function exampleHtml(w, cls = 'word-ex') {
   if (!w.ex) return '';
   return `<div class="${cls}">${esc(w.ex)} ${sayBtn(w.ex, w.lang, 'say-sm')}<div class="muted">${esc(w.exFr || '')}</div></div>`;
 }
-/** Ligne de mot. dot : pastille d'état de révision ; theme : lien vers le thème (résultats de recherche). */
-function wordRow(w, { dot = true, theme = false } = {}) {
+/** Ligne de mot. dot : pastille d'état de révision ; theme : lien vers le thème (résultats de recherche) ;
+    actions : boutons en plus (modifier, supprimer). */
+function wordRow(w, { dot = true, theme = false, actions = '' } = {}) {
   const st = dot ? SRS.status(w.id) : null;
   const t = theme ? Vocab.theme(w.theme) : null;
   return `<div class="word-row">
@@ -92,9 +93,9 @@ function wordRow(w, { dot = true, theme = false } = {}) {
       <div class="word-es">${esc(w.es)} ${genderBadge(w)}</div>
       <div class="word-fr">${esc(w.fr)}</div>
       ${exampleHtml(w)}
-      ${t ? `<a class="muted small" href="#/vocab/${t.id}">${t.icon} ${esc(t.title)}</a>` : ''}
+      ${t ? `<a class="muted small" href="${t.href || `#/vocab/${t.id}`}">${t.icon} ${esc(t.title)}</a>` : ''}
     </div>
-    ${sayBtn(w.es, w.lang)}
+    ${actions}${sayBtn(w.es, w.lang)}
   </div>`;
 }
 /** Carte cliquable des grilles (thèmes, dialogues). */
@@ -205,6 +206,16 @@ Views.home = el => {
   // Sur place : une mission par jour, tirée parmi celles qui restent
   const todo = MISSION_LIST.filter(m => !Store.state.missions[m.id]);
   const mission = days <= 0 && todo.length ? dailyPick(todo, 5) : null;
+  const errs = Vocab.errors().length;
+  const review = [
+    ...(sum.seen >= 8 ? ['<a class="chip" href="#/study/qcm/review">✅ Quiz mélangé</a>', '<a class="chip" href="#/study/write/review">✍️ Écriture</a>', '<a class="chip" href="#/study/listen/review">🎧 Dictée</a>'] : []),
+    ...(sum.seen >= 8 && Speech.canListen ? ['<a class="chip" href="#/study/speak/review">🎤 Prononciation</a>'] : []),
+    ...(errs ? [`<a class="chip" href="#/erreurs">❌ Mes erreurs <small>${errs}</small></a>`] : []),
+    '<a class="chip" href="#/chiffres">🔢 Chiffres à l’oreille</a>',
+  ];
+  // Test de niveau : proposé tant qu'il n'a jamais été fait, puis tous les deux mois
+  const test = lastTest();
+  const testDue = !test || dayIndex() - keyToIndex(test.day) >= 60;
 
   let title, sub;
   if (days > 1) { title = `J-${days} avant Barcelone`; sub = days > 14 ? `Encore ${spanLabel(days)} pour te préparer. ¡Vamos!` : 'Dernière ligne droite, tu vas y arriver !'; }
@@ -237,7 +248,7 @@ Views.home = el => {
       </div>
       ${due ? `<a class="btn btn-primary btn-lg" href="#/study/flash/review">Réviser</a>` : `<a class="btn btn-primary btn-lg" href="#/vocab/${nextTheme}">Apprendre</a>`}
     </div>
-    ${sum.seen >= 8 ? `<div class="chip-row"><a class="chip" href="#/study/qcm/review">✅ Quiz mélangé</a><a class="chip" href="#/study/write/review">✍️ Écriture</a><a class="chip" href="#/study/listen/review">🎧 Dictée</a>${Speech.canListen ? '<a class="chip" href="#/study/speak/review">🎤 Prononciation</a>' : ''}</div>` : ''}
+    <div class="chip-row">${review.join('')}</div>
   </section>
 
   ${mission ? `<section class="card mission-card">
@@ -254,6 +265,14 @@ Views.home = el => {
     <div class="todo-list">${pending.length ? pending.map(planItemRow).join('')
       : `<p class="center">✅ ${cur.phase === 1 ? 'Étape terminée' : 'Mois terminé'}, bravo ! Avance dans le plan, révise ou relève une mission.</p>`}</div>
   </section>
+
+  ${testDue ? `<section class="card">
+    <div class="row-between wrap gap-s">
+      <div><h2>🎓 Test de niveau</h2>
+        <p class="muted">${test ? `Ton dernier test date du ${formatDay(keyToIndex(test.day))} (${test.level || 'débutant'}) : refais-le pour mesurer tes progrès.` : 'Où en es-tu, de A1 à B2 ? Une dizaine de minutes pour le savoir, et à refaire en juin.'}</p></div>
+      <a class="btn btn-ghost" href="#/test">Faire le test</a>
+    </div>
+  </section>` : ''}
 
   <div class="grid-2">
     <section class="card">
@@ -279,6 +298,7 @@ Views.home = el => {
     <a class="tile" href="#/vocab/catalan"><span>🟨</span>Catalan<small>de survie</small></a>
     <a class="tile" href="#/plan"><span>🗓️</span>Mon plan<small>avant & sur place</small></a>
     <a class="tile" href="#/progress"><span>📈</span>Progrès<small>tes stats</small></a>
+    <a class="tile" href="#/carnet"><span>📓</span>Mon carnet<small>mots, fiche, journal</small></a>
   </section>`;
 
   const md = $('#mission-done', el);
@@ -295,11 +315,19 @@ function completeMission(id) {
 let searchIndex = null;   // [mot, texte replié espagnol + français], construit à la première recherche
 
 Views.vocab = el => {
+  searchIndex = null;   // « Mes mots » ont pu changer depuis la dernière visite
+  const mine = Vocab.mineWords().length, errs = Vocab.errors().length;
   el.innerHTML = `
   ${pageHead('', '📚 Vocabulaire', `${ALL_WORDS.length} mots et expressions classés par situations de ta vie à Barcelone.`)}
   <div class="search"><input id="q" type="search" placeholder="🔎 Chercher un mot en français ou en espagnol…" autocomplete="off"></div>
   <div id="results"></div>
-  <div id="browse">${levelChips('vocab', VOCAB)}
+  <div id="browse">
+  <div class="chip-row tool-row">
+    <a class="chip" href="#/carnet">📝 Mes mots <small>${mine}</small></a>
+    <a class="chip" href="#/erreurs">❌ Mes erreurs <small>${errs}</small></a>
+    <a class="chip" href="#/chiffres">🔢 Chiffres à l’oreille</a>
+  </div>
+  ${levelChips('vocab', VOCAB)}
   <div class="legend muted small"><span><i class="bar-key"></i> vus en cartes mémoire</span><span><i class="bar-key bar-r"></i> 👁️ compréhension (reconnaître)</span><span><i class="bar-key bar-p"></i> 🗣️ expression (restituer)</span></div>
   <div class="theme-grid" id="grid">${VOCAB.map(t => {
     const s = Vocab.stats(t);
@@ -311,7 +339,7 @@ Views.vocab = el => {
   q.addEventListener('input', () => {
     const v = fold(q.value);
     if (v.length < 2) { res.innerHTML = ''; grid.hidden = false; return; }
-    searchIndex ||= ALL_WORDS.map(w => [w, fold(w.es) + '\n' + fold(w.fr)]);
+    searchIndex ||= Vocab.allWords().map(w => [w, fold(w.es) + '\n' + fold(w.fr)]);
     const hits = [];
     for (const [w, text] of searchIndex) {
       if (text.includes(v) && hits.push(w) === 60) break;
@@ -328,11 +356,11 @@ const plural = (n, word) => `${n} ${word}${n > 1 ? 's' : ''}`;
 /** Clé du meilleur score de dictée d'un thème : ses mots, ou ses phrases. */
 const dicteeKey = (t, phrases) => (phrases ? `${t.id}:phrases` : t.id);
 
-Views.theme = (el, id) => {
-  const t = Vocab.theme(id);
-  if (!t) return Views.notFound(el);
+/** Le cœur d'une page de thème (aussi « Mes mots ») : cartes mémoire, mots ou phrases, exercices, liste.
+    row : affichage d'un mot de la liste ; rerender : réaffiche la page (changement mots / phrases). */
+function themeStudy(t, { row = w => wordRow(w), rerender }) {
   const s = Vocab.stats(t);
-  const due = Vocab.dueIds(id).length;
+  const due = Vocab.dueIds(t.id).length;
   const lang = t.words[0].lang;
   const nWords = Vocab.part(t.words, 'mots').length, nPhrases = t.words.length - nWords;
   // Partie affichée : celle choisie, sauf si le thème n'en a pas (que des phrases, ou aucune)
@@ -350,9 +378,9 @@ Views.theme = (el, id) => {
     </section>`;
   const partChip = (p, icon, label, n) => `<button class="chip ${p === part ? 'on' : ''}" type="button" data-part="${p}">${icon} ${label} <small>${n}</small></button>`;
 
-  el.innerHTML = `
-  <a class="back" href="#/vocab">← Vocabulaire</a>
-  ${pageHead(t.icon, esc(t.title), t.note || `${[nWords && plural(nWords, 'mot'), nPhrases && plural(nPhrases, 'phrase')].filter(Boolean).join(' et ')} · ${s.seen} vus · ${s.mastered} maîtrisés`, levelBadge(t.level))}
+  return {
+    summary: `${[nWords && plural(nWords, 'mot'), nPhrases && plural(nPhrases, 'phrase')].filter(Boolean).join(' et ')} · ${s.seen} vus · ${s.mastered} maîtrisés`,
+    html: `
   ${progressBar(s.seen / s.total, 'bar-lg')}
   ${mode('flash', '🃏', 'Cartes mémoire', `${newCount} nouveau${newCount > 1 ? 'x' : ''} · ${due} à revoir — mots et phrases, pour apprendre et réviser dans les deux sens`, 'main')}
   ${nWords && nPhrases ? `<div class="chip-row level-chips" id="parts">${partChip('mots', '📚', 'Mots', nWords)}${partChip('phrases', '💬', 'Phrases', nPhrases)}</div>` : ''}
@@ -369,42 +397,57 @@ Views.theme = (el, id) => {
   <p class="muted small">${isPh ? 'Une phrase' : 'Un mot'} compte comme reconnu${isPh ? 'e' : ''} ou restitué${isPh ? 'e' : ''} quand ta dernière réponse était juste. Les cartes mémoire comptent aussi : espagnol → français pour reconnaître, français → espagnol pour restituer.</p>
   <div class="row-between"><h2>Liste des ${isPh ? 'phrases' : 'mots'}</h2><button class="btn btn-ghost btn-sm" id="playall">▶ Tout écouter</button></div>
   <div class="legend muted small"><span><i class="dot dot-new"></i> nouveau</span><span><i class="dot dot-learning"></i> en cours</span><span><i class="dot dot-due"></i> à revoir</span><span><i class="dot dot-mastered"></i> maîtrisé</span></div>
-  <div class="card word-list">${words.map(w => wordRow(w)).join('')}</div>`;
-
-  const chips = $('#parts', el);
-  if (chips) chips.onclick = e => {
-    const c = e.target.closest('[data-part]');
-    if (!c || c.dataset.part === part) return;
-    themePart = c.dataset.part;
-    Speech.stop();
-    Views.theme(el, id);
+  <div class="card word-list" id="theme-words">${words.map(row).join('')}</div>`,
+    bind(el) {
+      const chips = $('#parts', el);
+      if (chips) chips.onclick = e => {
+        const c = e.target.closest('[data-part]');
+        if (!c || c.dataset.part === part) return;
+        themePart = c.dataset.part;
+        Speech.stop();
+        rerender();
+      };
+      playButton($('#playall', el), '▶ Tout écouter', () => ({
+        items: words.map(w => ({ text: w.es, lang: w.lang })),
+        nodes: $$('#theme-words .word-row', el),
+      }));
+    },
   };
-  playButton($('#playall', el), '▶ Tout écouter', () => ({
-    items: words.map(w => ({ text: w.es, lang: w.lang })),
-    nodes: $$('.word-row', el),
-  }));
+}
+
+Views.theme = (el, id) => {
+  if (id === MINE) return Views.mine(el);
+  const t = Vocab.theme(id);
+  if (!t) return Views.notFound(el);
+  const body = themeStudy(t, { rerender: () => Views.theme(el, id) });
+  el.innerHTML = `
+  <a class="back" href="#/vocab">← Vocabulaire</a>
+  ${pageHead(t.icon, esc(t.title), t.note || body.summary, levelBadge(t.level))}
+  ${id === 'numeros' ? '<p class="tip">🔢 Pour comprendre les prix, les heures et les numéros de téléphone dits à toute vitesse : <a class="link" href="#/chiffres">Chiffres à l’oreille →</a></p>' : ''}
+  ${body.html}`;
+  body.bind(el);
 };
 
 Views.study = (el, mode, id, query) => {
   if (!['flash', 'qcm', 'write', 'listen', 'speak'].includes(mode)) return Views.notFound(el);
-  // review = révisions toutes thématiques ; hard = les mots qui résistent (page Progrès)
-  const special = id === 'review' || id === 'hard';
+  // review = révisions toutes thématiques ; hard = les mots qui résistent (page Progrès) ; errors = mes erreurs récentes
+  const special = ['review', 'hard', 'errors'].includes(id);
   const theme = special ? null : Vocab.theme(id);
   if (!special && !theme) return Views.notFound(el);
-  const back = { review: '#/', hard: '#/progress' }[id] || `#/vocab/${id}`;
+  const back = { review: '#/', hard: '#/progress', errors: '#/erreurs', [MINE]: '#/carnet' }[id] || `#/vocab/${id}`;
   const moreHref = theme && `#/study/flash/${theme.id}?more`;   // nouveaux mots au-delà de la limite du jour
   const isPh = query.has('phrases');
-  let items, pool = theme ? theme.words : ALL_WORDS;
+  let items, pool = theme ? theme.words : Vocab.allWords();
 
-  if (id === 'hard') {
-    items = shuffle(Vocab.hard(15));
+  if (id === 'hard' || id === 'errors') {
+    items = shuffle(id === 'hard' ? Vocab.hard(15) : Vocab.errors().slice(0, 20));
     if (!items.length) {
-      el.innerHTML = endScreen('👏', 'Aucun mot difficile', '<p class="muted">Les mots où tu te trompes apparaîtront ici pour que tu les retravailles.</p>',
+      el.innerHTML = endScreen('👏', id === 'hard' ? 'Aucun mot difficile' : 'Aucune erreur à corriger', '<p class="muted">Les mots où tu te trompes apparaîtront ici pour que tu les retravailles.</p>',
         `<a class="btn btn-primary btn-lg" href="${back}">Retour</a>`);
       return;
     }
   } else if (mode === 'flash') {
-    const due = shuffle(Vocab.dueIds(theme && theme.id).map(i => WORD_BY_ID.get(i))).slice(0, 150);
+    const due = shuffle(Vocab.dueIds(theme && theme.id).map(i => Vocab.word(i))).slice(0, 150);
     const newWords = theme ? Vocab.newWords(theme) : [];
     items = [...due, ...newWords.slice(0, query.has('more') ? NEW_BATCH : Store.newQuota())];
     if (!items.length) {
@@ -418,7 +461,7 @@ Views.study = (el, mode, id, query) => {
       return;
     }
   } else if (!theme) {
-    const seen = ALL_WORDS.filter(w => !SRS.isNew(w.id));
+    const seen = pool.filter(w => !SRS.isNew(w.id));
     items = sample(seen.length >= 4 ? seen : Vocab.theme('bases').words, 15);
   } else {
     // QCM, écrire, écouter, dire : les mots ou les phrases du thème (« ?phrases »),
@@ -871,8 +914,10 @@ Views.lecture = (el, id) => {
 };
 
 /* ================= CULTURE & SORTIES ================= */
-const cultureTabs = cur => `<div class="chip-row level-chips">${[['culture', '🎭 Culture espagnole', '#/culture'], ['barcelone', '🏙️ Que faire à Barcelone', '#/culture/barcelone']]
+/** Onglets d'une rubrique : [clé, libellé, adresse] ; cur = clé de la page affichée. */
+const tabChips = (tabs, cur) => `<div class="chip-row level-chips">${tabs
   .map(([k, label, href]) => `<a class="chip ${k === cur ? 'on' : ''}" href="${href}"${k === cur ? ' aria-current="page"' : ''}>${label}</a>`).join('')}</div>`;
+const cultureTabs = cur => tabChips([['culture', '🎭 Culture espagnole', '#/culture'], ['barcelone', '🏙️ Que faire à Barcelone', '#/culture/barcelone']], cur);
 
 Views.culture = el => {
   const fiche = f => `<details class="card fiche">
@@ -1046,28 +1091,33 @@ Views.progress = el => {
   // État des mots
   const order = ['mastered', 'learning', 'due', 'new'];
   const counts = { new: 0, learning: 0, due: 0, mastered: 0 };
-  for (const w of ALL_WORDS) counts[SRS.status(w.id, today)]++;
+  const all = Vocab.allWords();   // avec « Mes mots »
+  for (const w of all) counts[SRS.status(w.id, today)]++;
   // Révisions des 7 prochains jours (le retard compte pour aujourd'hui)
   const forecast = Array(7).fill(0);
   for (const [id, c] of Object.entries(s.cards)) {
     const d = Math.max(0, c.due - today);
-    if (d < 7 && WORD_BY_ID.has(id)) forecast[d]++;
+    if (d < 7 && Vocab.word(id)) forecast[d]++;
   }
   const fTop = Math.max(1, ...forecast);
   const lessons = GRAMMAR.filter(g => Store.lessonPassed(g.id)).length;
   const dials = DIALOGUES.filter(d => s.dialogues[d.id]).length;
   const reads = READINGS.filter(r => s.readings[r.id]).length;
   const missions = MISSION_LIST.filter(m => s.missions[m.id]).length;
-  const hard = Vocab.hard(12);
+  const hard = Vocab.hard(12), errs = Vocab.errors().length;
+  const mine = Vocab.mineTheme(), journal = Object.keys(s.journal).length;
+  const tests = Object.entries(s.tests).sort(([a], [b]) => (a < b ? 1 : -1));
   const dayLabel = d => (d === 0 ? 'auj.' : d === 1 ? 'dem.' : formatDay(today + d, { weekday: 'short' }));
   // Reconnaître / restituer, pour les mots et pour les phrases
-  const kinds = [['📚 Mots', 'mots'], ['💬 Phrases', 'phrases']].map(([label, p]) => [label, Vocab.count(Vocab.part(ALL_WORDS, p))]);
+  const kinds = [['📚 Mots', 'mots'], ['💬 Phrases', 'phrases']].map(([label, p]) => [label, Vocab.count(Vocab.part(all, p))]);
   // Meilleurs scores de dictée : mots et phrases de chaque thème, puis phrases de tous les dialogues, puis de chaque dialogue
   const dictRows = [
     ...VOCAB.flatMap(t => [
       [`${t.icon} ${esc(t.title)}`, s.dictee[dicteeKey(t, false)], `#/vocab/${t.id}`],
       [`${t.icon} ${esc(t.title)} · phrases`, s.dictee[dicteeKey(t, true)], `#/vocab/${t.id}`],
     ]),
+    [`${mine.icon} ${mine.title}`, s.dictee[dicteeKey(mine, false)], mine.href],
+    [`${mine.icon} ${mine.title} · phrases`, s.dictee[dicteeKey(mine, true)], mine.href],
     ['🧩 Phrases de tous les dialogues', s.dictee[phraseKey('all')], '#/dialogues'],
     ...DIALOGUES.map(d => [`${d.icon} Phrases · ${esc(d.title)}`, s.dictee[phraseKey(d.id)], `#/dialogues/${d.id}`]),
   ].filter(r => r[1] != null);
@@ -1092,7 +1142,7 @@ Views.progress = el => {
 
   <div class="grid-2">
     <section class="card">
-      <h2>📚 Tes ${ALL_WORDS.length} mots</h2>
+      <h2>📚 Tes ${all.length} mots</h2>
       <div class="stack" role="img" aria-label="Répartition des mots par état">${order.map(k => (counts[k] ? `<span class="dot-${k}" style="flex:${counts[k]}" title="${STATUS_LABEL[k]} : ${counts[k]}"></span>` : '')).join('')}</div>
       <div class="legend muted small">${order.map(k => `<span><i class="dot dot-${k}"></i> ${STATUS_LABEL[k].toLowerCase()} : <b>${counts[k]}</b></span>`).join('')}</div>
       <table class="tbl skill-tbl"><thead><tr><th></th><th>👁️ Reconnus</th><th>🗣️ Restitués</th></tr></thead>
@@ -1102,6 +1152,8 @@ Views.progress = el => {
       <div class="kv"><span>💬 Dialogues terminés</span><b>${dials} / ${DIALOGUES.length}</b></div>${progressBar(dials / DIALOGUES.length, 'bar-xs')}
       <div class="kv"><span>📰 Lectures lues</span><b>${reads} / ${READINGS.length}</b></div>${progressBar(reads / READINGS.length, 'bar-xs')}
       <div class="kv"><span>🎯 Missions accomplies</span><b>${missions} / ${MISSION_LIST.length}</b></div>${progressBar(missions / MISSION_LIST.length, 'bar-xs')}
+      <div class="kv"><a class="link" href="#/carnet">📝 Mots ajoutés par toi</a><b>${mine.words.length}</b></div>
+      <div class="kv"><a class="link" href="#/carnet/journal">📔 Pages de journal</a><b>${journal}</b></div>
     </section>
     <section class="card">
       <h2>🗓️ Révisions à venir</h2>
@@ -1116,6 +1168,13 @@ Views.progress = el => {
       ${hard.length ? `<div class="chip-row no-mt"><a class="chip" href="#/study/write/hard">✍️ Les écrire</a><a class="chip" href="#/study/qcm/hard">✅ QCM</a><a class="chip" href="#/study/listen/hard">🎧 Dictée</a></div>` : ''}</div>
     ${hard.length ? `<div class="word-list flush">${hard.map(w => wordRow(w, { theme: true })).join('')}</div>`
       : '<p class="muted">Aucun pour l’instant 👏 Les mots où tu te trompes apparaîtront ici.</p>'}
+    <p class="small"><a class="link" href="#/erreurs">❌ Revoir mes erreurs des 30 derniers jours (${errs}) →</a></p>
+  </section>
+
+  <section class="card">
+    <div class="row-between wrap gap-s"><h2>🎓 Test de niveau</h2><a class="link" href="#/test">${tests.length ? 'Refaire le test →' : 'Faire le test →'}</a></div>
+    ${tests.length ? tests.slice(0, 3).map(([k, p]) => testRow(k, p)).join('')
+      : '<p class="muted">Pas encore de test. Fais-le avant de partir, puis refais-le en juin : tu verras ton niveau monter, de A1 à B2.</p>'}
   </section>
 
   <section class="card">
@@ -1136,6 +1195,9 @@ const mergeMessage = ch => {
   if (ch.missions) parts.push(`${ch.missions} mission${ch.missions > 1 ? 's' : ''}`);
   if (ch.places) parts.push(`${ch.places} sortie${ch.places > 1 ? 's' : ''}`);
   if (ch.dictee) parts.push(`${ch.dictee} score${ch.dictee > 1 ? 's' : ''} de dictée`);
+  if (ch.mine) parts.push(`${ch.mine} mot${ch.mine > 1 ? 's' : ''} perso`);
+  if (ch.journal) parts.push(`${ch.journal} page${ch.journal > 1 ? 's' : ''} de journal`);
+  if (ch.tests) parts.push(`${ch.tests} test${ch.tests > 1 ? 's' : ''} de niveau`);
   return parts.length ? `Fusion réussie ✓ Mis à jour : ${parts.join(', ')}` : 'Fusion réussie ✓ tu étais déjà à jour';
 };
 Views.settings = el => {
@@ -1178,6 +1240,7 @@ Views.settings = el => {
       <li>Sur l’autre appareil, ouvre les réglages, colle le code ci-dessous et touche <b>« Fusionner »</b>.</li>
     </ol>
     <p class="muted small">Rien n’est effacé : pour chaque mot, c’est la révision la plus récente qui est gardée. Fais-le dans les deux sens pour que tes deux appareils soient à jour.</p>
+    <p class="muted small">Le code transporte aussi tes mots perso et tes tests de niveau. Ton journal, trop long pour un code, passe par le fichier de sauvegarde ci-dessous ; ton antisèche, elle, reste sur chaque appareil.</p>
     <div class="row gap-s wrap">
       <button class="btn btn-primary" id="code-copy" type="button">📋 Copier mon code</button>
       ${navigator.share ? '<button class="btn btn-ghost" id="code-share" type="button">📤 Envoyer…</button>' : ''}
@@ -1194,7 +1257,7 @@ Views.settings = el => {
   </section>
   <section class="card form">
     <h2>💾 Sauvegarde</h2>
-    <p class="muted small">Tu peux aussi garder une copie de ta progression dans un fichier. L’importer la fusionne avec celle-ci, sans rien effacer.</p>
+    <p class="muted small">Tu peux aussi garder une copie de ta progression dans un fichier (journal compris, mais sans ton antisèche). L’importer la fusionne avec celle-ci, sans rien effacer.</p>
     <div class="row gap-s wrap">
       <button class="btn btn-ghost" id="export" type="button">⬇️ Exporter un fichier</button>
       <label class="btn btn-ghost">⬆️ Importer un fichier<input type="file" id="import" accept="application/json,.json" hidden></label>

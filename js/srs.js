@@ -49,13 +49,39 @@ const SRS = {
 };
 const STATUS_LABEL = { new: 'Nouveau', learning: 'En cours', due: 'À revoir', mastered: 'Maîtrisé' };
 
+const MINE = 'mine';   // id du thème « Mes mots »
+/** Un mot de « Mes mots » au même format que ceux des thèmes. */
+function mineWord(id, m) {
+  const phrase = isPhrase(m.es);
+  return { id, theme: MINE, es: m.es, fr: m.fr, ex: m.ex, exFr: '', lang: 'es', phrase, gender: phrase ? '' : nounGender(m.es) };
+}
+
 const Vocab = {
-  theme(id) { return THEME_BY_ID.get(id); },
+  theme(id) { return id === MINE ? this.mineTheme() : THEME_BY_ID.get(id); },
+  /** Un mot d'un thème ou de « Mes mots » (undefined s'il n'existe pas ou plus). */
+  word(id) {
+    if (WORD_BY_ID.has(id)) return WORD_BY_ID.get(id);
+    const m = Store.state.mine[id];
+    return m && !m.x ? mineWord(id, m) : undefined;
+  },
+  /** Mes mots, du plus ancien au plus récent (l'identifiant commence par la date d'ajout). */
+  mineWords() {
+    return Object.entries(Store.state.mine).filter(([, m]) => !m.x).sort(([a], [b]) => (a < b ? -1 : 1)).map(([id, m]) => mineWord(id, m));
+  },
+  mineTheme() { return { id: MINE, icon: '📝', title: 'Mes mots', level: '', href: '#/carnet', words: this.mineWords() }; },
+  /** Tous les mots révisables : ceux des thèmes et Mes mots. */
+  allWords() { return [...ALL_WORDS, ...this.mineWords()]; },
   dueIds(themeId) {
     const today = dayIndex();
     return Object.entries(Store.state.cards)
-      .filter(([id, c]) => c.due <= today && WORD_BY_ID.has(id) && (!themeId || WORD_BY_ID.get(id).theme === themeId))
+      .filter(([id, c]) => { if (c.due > today) return false; const w = this.word(id); return w && (!themeId || w.theme === themeId); })
       .map(([id]) => id);
+  },
+  /** Mots ratés ces 30 derniers jours et pas réussis depuis, du plus récent au plus ancien. */
+  errors() {
+    const since = Date.now() - 30 * 864e5;
+    return Object.entries(Store.state.errors).filter(([, t]) => t > since).sort(([, a], [, b]) => b - a)
+      .map(([id]) => this.word(id)).filter(Boolean);
   },
   newWords(theme) { return theme.words.filter(w => SRS.isNew(w.id)); },
   /** Les mots (part = 'mots') ou les phrases complètes (part = 'phrases') d'une liste. */
@@ -77,9 +103,9 @@ const Vocab = {
   /** Les mots où l'on s'est le plus trompé (les plus fragiles d'abord). */
   hard(n = 15) {
     return Object.entries(Store.state.cards)
-      .filter(([id, c]) => c.lapses > 0 && WORD_BY_ID.has(id))
+      .filter(([id, c]) => c.lapses > 0 && this.word(id))
       .sort(([, a], [, b]) => b.lapses - a.lapses || a.ease - b.ease)
       .slice(0, n)
-      .map(([id]) => WORD_BY_ID.get(id));
+      .map(([id]) => this.word(id));
   },
 };

@@ -213,7 +213,6 @@ a.stat:hover { border-color: var(--primary); }
 
 .tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
 @media (min-width: 1200px) { .tiles { grid-template-columns: repeat(6, 1fr); } }
-.tile:last-child { grid-column: span 2; }   /* 11 tuiles : la dernière complète la rangée (3 ou 6 colonnes) */
 .tile { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 14px 6px; font-weight: 700; font-size: .9rem; text-align: center; }
 .tile span { font-size: 1.7rem; }
 .tile small { color: var(--muted); font-weight: 500; font-size: .75rem; }
@@ -592,3 +591,36 @@ mark.miss { background: var(--red-soft); color: var(--red); font-weight: 750; bo
 .price-free { background: var(--green-soft); color: var(--green); }
 .price-mix { background: var(--sun-soft); color: var(--sun-d); }
 .price-paid { background: var(--bg2); color: var(--muted); }
+
+/* ===== Outils : mon carnet, mes erreurs, chiffres, test de niveau ===== */
+.tool-row { margin: 0 0 4px; }
+.drill-card .listen-btns { justify-content: center; }
+.chip small { color: var(--muted); font-weight: 700; }
+.word-row > .icon-btn { width: 34px; height: 34px; font-size: 1rem; margin-top: 2px; }
+.test-bars { display: grid; grid-template-columns: auto 1fr auto; gap: 6px 10px; align-items: center; margin-top: 8px; font-weight: 700; font-size: .88rem; }
+.test-bars .bar { margin: 0; }
+.test-bars small { color: var(--muted); font-weight: 600; }
+.bar-low > span { background: color-mix(in srgb, var(--muted) 55%, transparent); }
+.test-row + .test-row { border-top: 1px solid var(--line); margin-top: 14px; padding-top: 14px; }
+.test-missed { margin: 8px 0 0; padding-left: 1.3em; display: flex; flex-direction: column; gap: 10px; font-size: .95rem; }
+.session-end .card h3 { margin: 0 0 8px; }
+.as-card { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; padding: 14px 16px; border-radius: 14px; background: var(--bg2); border: 1px dashed var(--line); }
+.as-line { margin: 0; font-size: 1.05rem; line-height: 1.45; }
+.as-warn { color: var(--red); font-weight: 700; }
+.modal .as-card.big { gap: 14px; padding: 22px; border-style: solid; background: var(--card); }
+.as-card.big .as-line { font-size: clamp(1.35rem, 5.5vw, 1.9rem); line-height: 1.3; }
+.as-card.big .say { display: none; }
+.as-allergies { border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px 12px; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 10px 14px; }
+.as-allergies legend { font-weight: 600; font-size: .92rem; padding: 0 6px; }
+.as-allergies .check { display: flex; align-items: center; gap: 8px; font-size: .92rem; cursor: pointer; }
+.as-nums { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; margin-top: 10px; }
+.as-num { display: flex; flex-direction: column; gap: 2px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; text-decoration: none; color: var(--text); }
+.as-num:hover { border-color: var(--red); }
+.as-num b { font-size: 1.45rem; color: var(--red); }
+.as-num span { font-size: .8rem; color: var(--muted); }
+.jn-prompt { margin: 10px 0 12px; padding: 12px 14px; border-radius: 12px; background: var(--sea-soft); }
+.jn-prompt p { margin: 3px 0; }
+.jn-text { display: block; width: 100%; min-height: 190px; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--line); background: var(--card); color: var(--text); font: inherit; font-size: 1.05rem; line-height: 1.6; resize: vertical; }
+.jn-text:focus { outline: none; border-color: var(--sea); box-shadow: 0 0 0 4px var(--sea-soft); }
+.jn-text.speaking { background: var(--sun-soft); }
+.jn-x { white-space: pre-wrap; }

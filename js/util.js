@@ -217,7 +217,7 @@ const ACCENT_KEYS = {
 ACCENT_KEYS['’'] = ACCENT_KEYS["'"];
 document.addEventListener('input', e => {
   const inp = e.target;
-  if (!(inp instanceof HTMLInputElement) || inp.lang !== 'es' || e.inputType !== 'insertText') return;
+  if (!(inp instanceof HTMLInputElement || inp instanceof HTMLTextAreaElement) || inp.lang !== 'es' || e.inputType !== 'insertText') return;
   const pos = inp.selectionStart;
   if (pos == null || pos < 2 || pos !== inp.selectionEnd) return;
   const v = inp.value, rep = ACCENT_KEYS[v[pos - 1]]?.[v[pos - 2]];
@@ -228,7 +228,7 @@ document.addEventListener('input', e => {
 
 let lastInput = null;   // remis à null à chaque changement de page (app.js)
 document.addEventListener('focusin', e => {
-  if (e.target.matches('input[type=text], input:not([type])')) lastInput = e.target;
+  if (e.target.matches('input[type=text], input:not([type]), textarea')) lastInput = e.target;
 });
 // Empêche le bouton d'accent de voler le focus (le clavier mobile reste ouvert)
 document.addEventListener('pointerdown', e => { if (e.target.closest('.acc')) e.preventDefault(); });
@@ -236,7 +236,7 @@ document.addEventListener('click', e => {
   const b = e.target.closest('.acc');
   if (!b) return;
   let inp = lastInput && lastInput.isConnected && !lastInput.disabled ? lastInput : null;
-  if (!inp) inp = b.closest('section, form, .card, .session')?.querySelector('input[type=text]:not([disabled])');
+  if (!inp) inp = b.closest('section, form, .card, .session')?.querySelector('input[type=text]:not([disabled]), textarea:not([disabled])');
   if (!inp) return;
   const s = inp.selectionStart ?? inp.value.length, en = inp.selectionEnd ?? inp.value.length;
   const c = b.dataset.acc;

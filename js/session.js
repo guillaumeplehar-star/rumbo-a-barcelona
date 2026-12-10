@@ -38,6 +38,8 @@ function runSession(el, cfg) {
   /** Enregistre le résultat d'une question (hors cartes mémoire). */
   const record = (w, ok, xp, lapse = true) => {
     completed++;
+    // Mots seulement (pas les phrases des dialogues) : une erreur entre dans « Revoir mes erreurs », une réussite l'en sort
+    if (!w.sentence) Store.markError(w.id, !ok);
     if (ok) { correct++; gain(xp); }
     else { mistakes.set(w.id, w); if (lapse) SRS.lapse(w.id); }
     if (SKILL) Store.markSkill(w.id, SKILL, ok);
@@ -93,7 +95,10 @@ function runSession(el, cfg) {
         SRS.review(w.id, g);
         // Espagnol → français = reconnaître ; français → espagnol = restituer. Sauf à la découverte du mot,
         // ou quand il revient après un « À revoir » : la réponse vient d'être montrée.
-        if (!isNew && !mistakes.has(w.id)) Store.markSkill(w.id, front === 'es' ? 'r' : 'p', g > 0);
+        if (!isNew && !mistakes.has(w.id)) {
+          Store.markSkill(w.id, front === 'es' ? 'r' : 'p', g > 0);
+          Store.markError(w.id, g === 0);
+        }
         if (g === 0) { mistakes.set(w.id, w); queue.splice(Math.min(3, queue.length), 0, w); gain(1); }
         else { completed++; gain(2); }
         next();
@@ -316,6 +321,7 @@ function runSession(el, cfg) {
           // Annule l'erreur comptée par record(), puis compte la réponse comme juste
           if (card) { Object.assign(card, before, { t: Date.now() }); Store.save(); }
           Store.markSkill(w.id, SKILL, true);
+          Store.markError(w.id, false);
           correct++; partial -= share; gain(4); mistakes.delete(w.id); next();
         };
       }

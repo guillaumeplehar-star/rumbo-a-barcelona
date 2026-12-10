@@ -33,7 +33,11 @@ de la barre d'adresse (ou *Réglages → Installer l'application* dans l'app).
 | 🎭 **Culture & sorties** | Culture espagnole : 26 fiches (vie quotidienne, fêtes, arts, histoire…) avec mots utiles et quiz. Que faire à Barcelone : 52 idées à cocher (monuments, quartiers, musées, plages, sorties, escapades), filtre gratuit, astuces petit budget et agenda de janvier à juin 2027 |
 | 🎯 **Missions** | 36 défis à relever sur place (commander, téléphoner, débattre…), avec une mission du jour une fois arrivé |
 | 🗓️ **Mon plan** | 8 étapes réparties jusqu'à ta date de départ (elles s'adaptent si tu la changes, et l'étape suivante s'affiche dès que tu as fini, même en avance), avec le rythme de mots conseillé, puis 6 mois à Barcelone pour passer du B1 au B2 : vocabulaire, grammaire, dialogues et lectures |
-| 📈 **Progrès** | XP des 4 dernières semaines, état de tes mots (reconnus, restitués), révisions à venir, scores de dictée, et les mots qui te résistent (à retravailler en un clic) |
+| 📓 **Mon carnet** | **Mes mots** : ajoute les mots que tu croises (bar, affiches, colocs) ; ils entrent dans tes cartes mémoire et tes exercices. **Antisèche** : ta fiche en espagnol (adresse, allergies, personne à prévenir) à montrer en grand, les numéros d'urgence et les phrases de secours ; elle reste sur l'appareil. **Journal** : quelques lignes en espagnol chaque jour sur un sujet proposé, que la voix espagnole te relit |
+| ❌ **Mes erreurs** | Les mots ratés ces 30 derniers jours, tous exercices confondus, à retravailler jusqu'à ce que tu les réussisses |
+| 🔢 **Chiffres à l'oreille** | Prix, heures, numéros de téléphone, dates et nombres dits en espagnol, à écrire en chiffres |
+| 🎓 **Test de niveau** | 32 questions de A1 à B2 (grammaire, vocabulaire, oral) : ton niveau, les leçons à travailler ensuite, et l'historique pour comparer avant le départ et en juin |
+| 📈 **Progrès** | XP des 4 dernières semaines, état de tes mots (reconnus, restitués), révisions à venir, scores de dictée, les mots qui te résistent (à retravailler en un clic) et tes tests de niveau |
 
 ## Au clavier (ordinateur)
 
@@ -65,6 +69,9 @@ Elle est enregistrée **sur chaque appareil** (rien n'est envoyé sur internet).
 
 La fusion n'efface rien : pour chaque mot, la révision la plus récente est gardée. Fais-le dans les deux sens.
 Tu peux aussi garder une copie dans un fichier (*Réglages → Sauvegarde*).
+
+Le code transporte aussi tes mots perso et tes tests de niveau. Ton **journal** passe seulement par le fichier de sauvegarde
+(il serait trop long pour un code). Ton **antisèche** n'est ni dans le code ni dans le fichier : elle reste sur l'appareil où tu l'as remplie.
 
 ## Pour les curieux
 
